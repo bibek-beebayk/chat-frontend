@@ -152,8 +152,13 @@ export function usePlayerDashboardData(): PlayerDashboardData {
         if (!isPlayer) return;
         setPosts((prev) => ({ ...prev, loading: true, error: null }));
         try {
-            const data = await postApi.listFeed({ limit: 3 });
-            setPosts({ data, loading: false, error: null });
+            const pinned = await postApi.listPinned();
+            if (pinned.length > 0) {
+                setPosts({ data: pinned.slice(0, 3), loading: false, error: null });
+                return;
+            }
+            const feed = await postApi.listFeed({ limit: 3 });
+            setPosts({ data: feed.slice(0, 3), loading: false, error: null });
         } catch (err: any) {
             setPosts({ data: null, loading: false, error: err?.message || 'Unable to load community posts.' });
         }

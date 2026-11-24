@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { gamesApi } from '@/lib/games';
 import { PlinkoRound, SlotRound } from '@/types';
-import { SkeletonText } from '@/components/ui/Skeleton';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { buildRecentGameEntries, formatRelativeTime } from './recentGames';
+import { GamepadIcon } from './HomeIcons';
 import styles from './ContinuePlayingCard.module.css';
 
 interface ContinuePlayingCardProps {
@@ -15,40 +17,21 @@ interface ContinuePlayingCardProps {
     onRetry: () => void;
 }
 
-const MODE_LABEL: Record<string, string> = {
-    classic: 'Plinko',
-    free_drop: 'Plinko: Free Drop',
-};
-
-// Emoji fallback only for a game with no thumbnail uploaded - previously
-// this card just hardcoded the slots emoji for every entry regardless of
-// game, which was a leftover bug from when Plinko was the only game.
-const ICON_FALLBACK: Record<string, string> = {
-    plinko: '🔴',
-    slots: '🎰',
-};
-
-interface Entry {
-    key: string;
-    slug: string;
-    label: string;
-    href: string;
-    createdAt: string;
-}
-
-/**
- * Derives "recently played" from real round history across every playable
- * game (Plinko's two modes + Slots), not just Plinko - this used to be
- * Plinko-only back when it was the sole playable game, but Slots (Rollin
- * 3x3) shipped later and this card was never updated to include it.
- */
-export function ContinuePlayingCard({ plinkoRounds, slotsRounds, loading, error, onRetry }: ContinuePlayingCardProps) {
+export function ContinuePlayingCard({
+    plinkoRounds,
+    slotsRounds,
+    loading,
+    error,
+    onRetry,
+}: ContinuePlayingCardProps) {
     const hasAnyData = plinkoRounds !== null || slotsRounds !== null;
-    const entries = buildEntries(plinkoRounds, slotsRounds);
+    const entries = buildRecentGameEntries(plinkoRounds, slotsRounds).slice(0, 2);
 
     const [thumbnails, setThumbnails] = useState<Record<string, string | null>>({});
+
     useEffect(() => {
-        gamesApi.list()
+        gamesApi
+            .list()
             .then((games) => {
                 const map: Record<string, string | null> = {};
                 for (const game of games) map[game.slug] = game.thumbnail;
@@ -58,85 +41,77 @@ export function ContinuePlayingCard({ plinkoRounds, slotsRounds, loading, error,
     }, []);
 
     return (
-        <div className={styles.card}>
+        <section className={styles.card} aria-label="Continue playing">
             <div className={styles.header}>
-                <h3>Continue Playing</h3>
+                <h2 className={styles.heading}>Continue playing</h2>
+                <Link href="/games" className={styles.headerLink}>
+                    All games
+                </Link>
             </div>
 
             {loading && !hasAnyData ? (
-                <div className={styles.track}><SkeletonText lines={3} /></div>
+                <div className={styles.tilesGrid}>
+                    <Skeleton height="220px" borderRadius="22px" />
+                    <Skeleton height="220px" borderRadius="22px" />
+                </div>
             ) : error && !hasAnyData ? (
                 <div className={styles.emptyState}>
-                    <p>Unable to load recent games.</p>
-                    <button type="button" className={styles.retryBtn} onClick={onRetry}>Retry</button>
+                    <p className={styles.errorText}>Unable to load recent games.</p>
+                    <button type="button" className={styles.retryBtn} onClick={onRetry}>
+                        Retry
+                    </button>
                 </div>
             ) : entries.length === 0 ? (
                 <div className={styles.emptyState}>
-                    Start playing to see your recent games here.
-                    <Link href="/games" className={styles.exploreLink}>Explore games</Link>
+                    <span className={styles.emptyIcon} aria-hidden="true">
+                        <GamepadIcon size={24} />
+                    </span>
+                    <p className={styles.emptyText}>Start playing to see your recent games here.</p>
+                    <Link href="/games" className={styles.exploreLink}>
+                        Explore games
+                    </Link>
                 </div>
             ) : (
-                <div className={styles.track}>
+                <div className={styles.tilesGrid}>
                     {entries.map((entry) => {
                         const thumbnail = thumbnails[entry.slug];
+                        const fallbackClass =
+                            entry.slug === 'slots'
+                                ? styles.fallbackSlots
+                                : entry.slug === 'plinko'
+                                  ? styles.fallbackPlinko
+                                  : styles.fallbackNeutral;
+
                         return (
-                            <div key={entry.key} className={styles.tile}>
+                            <Link key={entry.key} href={entry.href} className={`${styles.tile} ${!thumbnail ? fallbackClass : ''}`}>
                                 {thumbnail ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img src={thumbnail} alt="" className={styles.thumbImg} />
-                                ) : (
-                                    <div className={styles.thumb} aria-hidden="true">{ICON_FALLBACK[entry.slug] || '🎮'}</div>
-                                )}
-                                <span className={styles.label}>{entry.label}</span>
-                                <span className={styles.status}>Last played {formatRelativeTime(entry.createdAt)}</span>
-                                <Link href={entry.href} className={styles.playBtn}>Play</Link>
-                            </div>
+                                    <>
+                                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                                        <img src={thumbnail} alt="" className={styles.coverImg} />
+                                        <span className={styles.coverScrim} aria-hidden="true" />
+                                    </>
+                                ) : entry.slug === 'slots' ? (
+                                    <span className={styles.slotsPattern} aria-hidden="true">
+                                        {Array.from({ length: 9 }).map((_, idx) => (
+                                            <span key={idx} className={styles.slotsSquare} />
+                                        ))}
+                                    </span>
+                                ) : null}
+
+                                <div className={styles.tileFooter}>
+                                    <div className={styles.tileInfo}>
+                                        <span className={styles.gameName}>{entry.label}</span>
+                                        <span className={styles.lastPlayed}>
+                                            Last played {formatRelativeTime(entry.createdAt)}
+                                        </span>
+                                    </div>
+                                    <span className={styles.playPill}>Play</span>
+                                </div>
+                            </Link>
                         );
                     })}
                 </div>
             )}
-        </div>
+        </section>
     );
-}
-
-function buildEntries(plinkoRounds: PlinkoRound[] | null, slotsRounds: SlotRound[] | null): Entry[] {
-    const entries: Entry[] = [];
-
-    if (plinkoRounds) {
-        const byMode = new Map<string, PlinkoRound>();
-        for (const round of plinkoRounds) {
-            const existing = byMode.get(round.mode);
-            if (!existing || new Date(round.created_at) > new Date(existing.created_at)) {
-                byMode.set(round.mode, round);
-            }
-        }
-        for (const round of byMode.values()) {
-            entries.push({
-                key: `plinko-${round.mode}`,
-                slug: 'plinko',
-                label: MODE_LABEL[round.mode] || round.mode,
-                href: '/games/plinko',
-                createdAt: round.created_at,
-            });
-        }
-    }
-
-    if (slotsRounds && slotsRounds.length > 0) {
-        const latest = slotsRounds.reduce((a, b) => (new Date(b.created_at) > new Date(a.created_at) ? b : a));
-        entries.push({ key: 'slots', slug: 'slots', label: 'Rollin 3x3', href: '/games/slots', createdAt: latest.created_at });
-    }
-
-    return entries.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-}
-
-function formatRelativeTime(value: string): string {
-    const seconds = Math.max(1, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
-    if (seconds < 60) return 'just now';
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes}m ago`;
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours}h ago`;
-    const days = Math.floor(hours / 24);
-    if (days < 7) return `${days}d ago`;
-    return new Date(value).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import { Inter } from 'next/font/google';
+import { Inter, Space_Grotesk } from 'next/font/google';
 import { AuthProvider } from '@/contexts/AuthContext';
 import '@/styles/globals.css';
 import { FloatingChat } from '@/components/chat/FloatingChat';
@@ -15,6 +15,11 @@ import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker';
 import { CelebrationManager } from '@/components/celebrations/CelebrationManager';
 
 const inter = Inter({ subsets: ['latin'] });
+const spaceGrotesk = Space_Grotesk({
+    subsets: ['latin'],
+    weight: ['600', '700'],
+    variable: '--font-display',
+});
 
 export const metadata: Metadata = {
     title: 'Rollin Community',
@@ -77,7 +82,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en">
+        <html lang="en" className={spaceGrotesk.variable}>
             <body className={inter.className} style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
                 <ErrorBoundary>
                     <PWAManager />

@@ -24,6 +24,10 @@
   --color-bg-tertiary: #1C1333;
   --color-bg-glass: rgba(19, 13, 38, 0.6);
   --color-bg-glass-hover: rgba(28, 19, 51, 0.8);
+  --surface-glass: rgba(24, 15, 48, 0.72);
+  --surface-glass-border: rgba(168, 110, 255, 0.18);
+  --surface-track: #2a1d4d;
+  --gradient-primary: linear-gradient(90deg, #7a2df0, #b13fd6);
 
   /* Text colors */
   --color-text-primary: hsl(0, 0%, 100%);
@@ -74,6 +78,10 @@ html[data-theme='light'] {
   --color-bg-secondary: hsl(0, 0%, 100%);
   --color-bg-tertiary: hsl(220, 20%, 94%);
   --color-bg-glass: hsla(0, 0%, 100%, 0.78);
+  --surface-glass: rgba(255, 255, 255, 0.88);
+  --surface-glass-border: rgba(99, 102, 241, 0.2);
+  --surface-track: rgba(99, 102, 241, 0.14);
+  --gradient-primary: linear-gradient(90deg, #6d28d9, #9333ea);
 
   --color-text-primary: hsl(222, 45%, 14%);
   --color-text-secondary: hsl(222, 20%, 36%);

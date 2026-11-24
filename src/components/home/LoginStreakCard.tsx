@@ -6,6 +6,7 @@ import { rewardsApi } from '@/lib/rewards';
 import { LoginStreakStatus } from '@/types';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Toast } from '@/components/ui/Toast';
+import { CheckIcon, FlameIcon } from './HomeIcons';
 import styles from './LoginStreakCard.module.css';
 
 interface LoginStreakCardProps {
@@ -14,19 +15,9 @@ interface LoginStreakCardProps {
     error: string | null;
     onRetry: () => void;
     onRedeemed: () => void;
-    /** Renders without its own card background/border/padding, for embedding as one column of PlayerStatsBar. The redeem modal/logic is unchanged. */
-    embedded?: boolean;
 }
 
-/**
- * Dashboard-main streak card - distinct from RightSidebar.tsx's own streak
- * widget (which stays untouched for agent). Unlike that widget, this always
- * renders the reward amount dynamically from streak.reward_amount instead
- * of a hardcoded "$5 Credit" string. Also owns the actual redeem-request
- * flow (mirroring RightSidebar's modal) since players no longer see that
- * sidebar widget - this is the one place the action needs to live for them.
- */
-export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed, embedded }: LoginStreakCardProps) {
+export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed }: LoginStreakCardProps) {
     const { user } = useAuth();
     const [modalOpen, setModalOpen] = useState(false);
     const [username, setUsername] = useState('');
@@ -36,26 +27,32 @@ export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed, e
 
     if (loading && !streak) {
         return (
-            <div className={embedded ? styles.embedded : styles.card}>
-                <Skeleton width="50%" height="1rem" />
-                <Skeleton width="30%" height="1.6rem" />
-                <Skeleton height="1.6rem" />
-            </div>
+            <section className={styles.card} aria-label="Login streak">
+                <div className={styles.topRow}>
+                    <Skeleton width="52%" height="1.4rem" />
+                    <Skeleton width="32%" height="1rem" />
+                </div>
+                <Skeleton height="38px" borderRadius="12px" />
+            </section>
         );
     }
 
     if (error && !streak) {
         return (
-            <div className={embedded ? styles.embedded : styles.card}>
+            <section className={styles.card} aria-label="Login streak">
+                <h2 className={styles.title}>Login streak</h2>
                 <p className={styles.errorText}>Unable to load your streak.</p>
-                <button type="button" className={styles.retryBtn} onClick={onRetry}>Retry</button>
-            </div>
+                <button type="button" className={styles.retryBtn} onClick={onRetry}>
+                    Retry
+                </button>
+            </section>
         );
     }
 
     if (!streak) return null;
 
-    const rewardLabel = `$${Number(streak.reward_amount).toFixed(2)} credit`;
+    const rewardAmountFormatted = `$${Number(streak.reward_amount).toFixed(2)}`;
+    const rewardLabel = `${rewardAmountFormatted} credit`;
     const currentDay = Math.min(streak.current_streak, streak.target_days);
 
     const openModal = () => {
@@ -86,28 +83,37 @@ export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed, e
     };
 
     return (
-        <div className={embedded ? styles.embedded : styles.card}>
-            {!embedded && (
-                <div className={styles.header}>
-                    <span className={styles.flame} aria-hidden="true">🔥</span>
-                    <h3>Login Streak</h3>
+        <section className={styles.card} aria-label="Login streak">
+            <div className={styles.topRow}>
+                <div className={styles.headerLeft}>
+                    <span className={styles.flameTile} aria-hidden="true">
+                        <FlameIcon size={18} />
+                    </span>
+                    <div className={styles.headerText}>
+                        <h2 className={styles.title}>Login streak</h2>
+                        <p className={styles.dayCount}>
+                            {streak.current_streak} {streak.current_streak === 1 ? 'day' : 'days'}
+                        </p>
+                    </div>
                 </div>
-            )}
-            {!embedded && (
-                <p className={styles.dayCount}>{streak.current_streak} {streak.current_streak === 1 ? 'Day' : 'Days'}</p>
-            )}
-            <p className={styles.subtext}>
-                {streak.reward_available
-                    ? `${rewardLabel} ready to redeem.`
-                    : `Keep it up! Day ${streak.target_days} reward: ${rewardLabel}`}
-            </p>
-            <div className={styles.pipRow}>
+                <span className={styles.targetBadge}>
+                    Day {streak.target_days}: {rewardLabel}
+                </span>
+            </div>
+
+            <div className={styles.dayGrid} aria-label={`${currentDay} of ${streak.target_days} days completed`}>
                 {Array.from({ length: streak.target_days }).map((_, i) => {
                     const day = i + 1;
                     const done = day <= currentDay;
+                    const isLast = day === streak.target_days;
                     return (
-                        <span key={day} className={`${styles.pip} ${done ? styles.pipDone : ''}`}>
-                            {done ? '✓' : day}
+                        <span
+                            key={day}
+                            className={`${styles.dayTile} ${
+                                done ? styles.dayDone : isLast ? styles.dayLast : styles.dayUpcoming
+                            }`}
+                        >
+                            {done ? <CheckIcon size={15} /> : day}
                         </span>
                     );
                 })}
@@ -115,20 +121,44 @@ export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed, e
 
             {streak.active_redemption_request ? (
                 <p className={styles.pendingText}>
-                    Redeem request: <strong>{streak.active_redemption_request.status_label || streak.active_redemption_request.status}</strong>
+                    Redeem request:{' '}
+                    <strong>
+                        {streak.active_redemption_request.status_label ||
+                            streak.active_redemption_request.status}
+                    </strong>
                 </p>
             ) : streak.reward_available ? (
-                <button type="button" className={styles.redeemBtn} onClick={openModal}>Request Redeem</button>
+                <button type="button" className={styles.redeemBtn} onClick={openModal}>
+                    Request redeem ({rewardLabel})
+                </button>
             ) : null}
 
             {modalOpen && (
-                <div className={styles.modalBackdrop} role="presentation" onMouseDown={() => !submitting && setModalOpen(false)}>
-                    <form className={styles.modal} onSubmit={submitRedemption} onMouseDown={(e) => e.stopPropagation()}>
+                <div
+                    className={styles.modalBackdrop}
+                    role="presentation"
+                    onMouseDown={() => !submitting && setModalOpen(false)}
+                >
+                    <form
+                        className={styles.modal}
+                        onSubmit={submitRedemption}
+                        onMouseDown={(e) => e.stopPropagation()}
+                    >
                         <div className={styles.modalHeader}>
-                            <h4>Hi-Rollin account</h4>
-                            <button type="button" onClick={() => setModalOpen(false)} disabled={submitting} aria-label="Close">×</button>
+                            <h3>Hi-Rollin account</h3>
+                            <button
+                                type="button"
+                                onClick={() => setModalOpen(false)}
+                                disabled={submitting}
+                                aria-label="Close"
+                            >
+                                ×
+                            </button>
                         </div>
-                        <p>Enter the Hi-Rollin account username where the {rewardLabel} should be applied.</p>
+                        <p>
+                            Enter the Hi-Rollin account username where the {rewardLabel} should be
+                            applied.
+                        </p>
                         <label className={styles.field}>
                             <span>Hi-Rollin username</span>
                             <input
@@ -142,7 +172,13 @@ export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed, e
                         </label>
                         {formError && <p className={styles.errorText}>{formError}</p>}
                         <div className={styles.modalActions}>
-                            <button type="button" onClick={() => setModalOpen(false)} disabled={submitting}>Cancel</button>
+                            <button
+                                type="button"
+                                onClick={() => setModalOpen(false)}
+                                disabled={submitting}
+                            >
+                                Cancel
+                            </button>
                             <button type="submit" disabled={submitting || !username.trim()}>
                                 {submitting ? 'Submitting...' : 'Submit Request'}
                             </button>
@@ -151,7 +187,9 @@ export function LoginStreakCard({ streak, loading, error, onRetry, onRedeemed, e
                 </div>
             )}
 
-            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-        </div>
+            {toast && (
+                <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
+            )}
+        </section>
     );
 }

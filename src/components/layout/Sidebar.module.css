@@ -52,9 +52,18 @@
 }
 
 .navItem.active {
-    background: rgba(var(--color-primary-rgb), 0.15);
-    color: var(--color-primary-light);
-    border-left: 3px solid var(--color-primary);
+    background: var(--gradient-primary);
+    color: #ffffff;
+    border-radius: 9999px;
+    border-left: none;
+    padding-left: var(--spacing-sm);
+    padding-right: var(--spacing-sm);
+    box-shadow: 0 4px 16px rgba(122, 45, 240, 0.32);
+}
+
+.navItem.active:hover {
+    background: var(--gradient-primary);
+    color: #ffffff;
 }
 
 .navIcon {
