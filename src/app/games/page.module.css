@@ -1,363 +1,994 @@
-.loadingArea,
-.emptyState {
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.emptyState,
+.filterEmpty {
     align-items: center;
     color: var(--color-text-muted);
     display: flex;
     justify-content: center;
-    min-height: 220px;
+    min-height: 180px;
     text-align: center;
+    font-size: 0.95rem;
 }
 
-.gameGrid {
-    display: grid;
-    gap: var(--spacing-md);
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-}
-
-.gameCard {
-    background: linear-gradient(180deg, rgba(20, 10, 35, 0.88), rgba(13, 8, 24, 0.92));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.16);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: var(--spacing-lg);
-}
-
-.gameIcon {
-    align-items: center;
-    background: rgba(var(--color-accent-rgb), 0.14);
-    border-radius: 14px;
-    color: var(--color-accent);
-    display: inline-flex;
-    height: 46px;
-    justify-content: center;
-    width: 46px;
-}
-
-.gameThumbnail {
-    border-radius: var(--radius-md);
-    display: block;
-    height: 120px;
-    object-fit: cover;
-    width: 100%;
-}
-
-.gameCard h3 {
-    color: var(--color-text-primary);
-    font-size: 1.05rem;
-    font-weight: 900;
-    margin: 0;
-}
-
-.gameCard p {
-    color: var(--color-text-secondary);
-    font-size: 0.86rem;
-    line-height: 1.45;
-    margin: 0;
-    flex-grow: 1;
-}
-
-.playButton {
-    background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-    border-radius: 999px;
-    color: #fff;
-    font-size: 0.86rem;
-    font-weight: 850;
-    padding: 0.65rem 1rem;
-    text-align: center;
-    text-decoration: none;
-}
-
-.comingSoon {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-    color: var(--color-text-muted);
-    font-size: 0.82rem;
-    font-weight: 800;
-    padding: 0.6rem 1rem;
-    text-align: center;
-}
-
-:global(html[data-theme='light']) .gameCard {
-    background: linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
-    box-shadow: 0 10px 28px rgba(86, 42, 145, 0.08);
-}
-
-:global(html[data-theme='light']) .comingSoon {
-    background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.12);
-}
-
-/* ================= Mobile-only "Continue Playing" / "All Games" redesign =================
- * Both this and .gameGrid above are always rendered - the media query below
- * just swaps which one is visible, matching this codebase's existing
- * CSS-only breakpoint convention (see RocketMobileControls/RocketControls).
- */
-
-.mobileView {
-    display: none;
-}
-
-@media (max-width: 768px) {
-    .gameGrid {
-        display: none;
-    }
-
-    .mobileView {
-        display: flex;
-        flex-direction: column;
-        gap: 1.7rem;
-    }
-}
-
-.sectionHeader {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.75rem;
-}
-
-.sectionHeader h2,
-.allGamesSection > h2 {
-    color: var(--color-text-primary);
-    font-size: 1.05rem;
-    font-weight: 850;
-    margin: 0;
-}
-
-.allGamesSection > h2 {
-    margin-bottom: 0.75rem;
-}
-
-.continueTrack {
-    display: flex;
-    gap: 0.75rem;
-    overflow-x: auto;
-    padding-bottom: 0.15rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-}
-
-.continueTrack::-webkit-scrollbar {
-    display: none;
-}
-
-.continueCard {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1.5px solid rgba(var(--color-primary-rgb), 0.35);
-    border-radius: 16px;
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    overflow: hidden;
-    scroll-snap-align: start;
-    width: 134px;
-}
-
-.continueThumb {
-    align-items: center;
-    background-color: rgba(var(--color-primary-rgb), 0.35);
-    background-image: linear-gradient(150deg, rgba(var(--color-primary-rgb), 0.55), rgba(var(--brand-gold-rgb, 245 197 66), 0.35));
-    background-position: center;
-    background-size: cover;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    height: 96px;
-    justify-content: flex-end;
-    padding: 0.55rem 0.5rem;
-    position: relative;
-    text-align: center;
-}
-
-.continueThumbScrim {
-    background: linear-gradient(180deg, transparent 30%, rgba(6, 3, 14, 0.85) 100%);
-    inset: 0;
-    position: absolute;
-}
-
-.continueThumbIcon {
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
-    font-size: 1.8rem;
-    line-height: 1;
-    position: relative;
-    z-index: 1;
-}
-
-.continueGameName {
-    color: var(--brand-gold, #f5c542);
-    font-size: 0.8rem;
-    font-weight: 900;
-    letter-spacing: 0.02em;
-    position: relative;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-    text-transform: uppercase;
-    z-index: 1;
-}
-
-.continueMeta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.05rem;
-    padding: 0.55rem 0.65rem 0;
-}
-
-.continueLastPlayed {
-    color: var(--color-text-muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-}
-
-.continueTime {
-    color: var(--color-text-primary);
-    font-size: 0.76rem;
-    font-weight: 800;
-}
-
-.continuePlayBtn {
-    background: var(--color-primary);
-    border-radius: 9px;
-    color: #fff;
-    display: block;
-    font-size: 0.76rem;
-    font-weight: 850;
-    margin: 0.6rem 0.65rem 0.65rem;
-    padding: 0.42rem 0;
-    text-align: center;
-    text-decoration: none;
-}
-
-.continueEmpty {
-    color: var(--color-text-muted);
-    font-size: 0.85rem;
-    padding: 0.4rem 0;
-}
-
+/* Filter pills (all screen sizes) */
 .filterRow {
     display: flex;
-    gap: 0.5rem;
-    margin: 0 0 1rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.filterRow::-webkit-scrollbar {
-    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .filterPill {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: var(--color-text-secondary);
-    flex: 0 0 auto;
-    font-size: 0.8rem;
-    font-weight: 750;
-    padding: 0.4rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.filterPill:hover {
+    color: var(--color-text-primary);
+    border-color: rgba(var(--color-primary-rgb), 0.45);
 }
 
 .filterPillActive {
-    background: var(--color-primary);
+    background: linear-gradient(90deg, #7a2df0, #b13fd6);
     border-color: transparent;
-    color: #fff;
+    color: #ffffff;
 }
 
-.gameList {
+.filterPillActive:hover {
+    color: #ffffff;
+}
+
+.filterPill:focus-visible,
+.heroPlayBtn:focus-visible,
+.heroDetailsBtn:focus-visible,
+.challengeTile:focus-visible,
+.continueTile:focus-visible,
+.cardMediaLink:focus-visible,
+.cardTitleLink:focus-visible,
+.heartBtn:focus-visible,
+.cardPlayBtn:focus-visible,
+.cardDetailsBtn:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+/* Skeleton loading grid */
+.skeletonGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.skeletonCard {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
+    gap: 12px;
+    animation: skeletonPulse 1.4s ease-in-out infinite;
 }
 
-.gameRow {
-    align-items: center;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 14px;
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.6rem 0.75rem;
-}
-
-.gameRowIcon {
-    align-items: center;
-    background: linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.35), rgba(var(--color-accent-rgb), 0.3));
+.skeletonThumb {
+    aspect-ratio: 5 / 3;
     border-radius: 12px;
-    display: flex;
-    flex-shrink: 0;
-    font-size: 1.4rem;
-    height: 46px;
-    justify-content: center;
-    overflow: hidden;
-    width: 46px;
+    background: rgba(255, 255, 255, 0.08);
 }
 
-.gameRowThumbImg {
+.skeletonLineWide {
+    height: 18px;
+    width: 72%;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.skeletonLineShort {
+    height: 14px;
+    width: 48%;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.skeletonBtn {
+    height: 44px;
+    width: 100%;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    margin-top: auto;
+}
+
+@keyframes skeletonPulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeletonCard {
+        animation: none;
+    }
+}
+
+/* Featured Hero */
+.hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 280px;
+    border-radius: 22px;
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(120deg, #4a14a8 0%, #240d58 55%, #130833 100%);
+    border: 1px solid rgba(245, 197, 66, 0.32);
+    box-shadow: 0 18px 42px rgba(19, 8, 51, 0.45);
+    color: #ffffff;
+}
+
+.heroArtwork {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 52%;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-mask-image: linear-gradient(to left, black 45%, transparent 100%);
+    mask-image: linear-gradient(to left, black 45%, transparent 100%);
+}
+
+.heroImg {
+    width: 100%;
     height: 100%;
     object-fit: cover;
-    width: 100%;
+    display: block;
 }
 
-.gameRowInfo {
+.heroFallbackIcon {
+    font-size: 5rem;
+    opacity: 0.35;
+}
+
+.heroContent {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
     display: flex;
-    flex: 1;
     flex-direction: column;
-    gap: 0.1rem;
-    min-width: 0;
+    align-items: flex-start;
+    gap: 10px;
 }
 
-.gameRowName {
-    color: var(--color-text-primary);
-    font-size: 0.94rem;
+.heroPill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: rgba(74, 222, 128, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #86efac;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.heroTitle {
+    margin: 0;
+    font-family: var(--font-display, inherit);
+    font-size: 36px;
     font-weight: 800;
+    line-height: 1.08;
+    color: #ffffff;
 }
 
-.gameRowTag {
-    color: #4ade80;
-    font-size: 0.74rem;
-    font-weight: 750;
+.heroDesc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.85);
 }
 
-.gameRowPlay {
-    background: var(--color-primary);
-    border-radius: 10px;
-    color: #fff;
-    flex-shrink: 0;
-    font-size: 0.8rem;
-    font-weight: 850;
-    padding: 0.5rem 1.05rem;
+.heroMaxWin {
+    margin: 0;
+    font-family: var(--font-display, inherit);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--brand-gold);
+}
+
+.heroChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.heroChip,
+.heroChipGold {
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.heroChipGold {
+    background: rgba(245, 197, 66, 0.18);
+    color: var(--brand-gold);
+}
+
+.heroActions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+
+.heroPlayBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 24px;
+    border-radius: 9999px;
+    background: var(--brand-gold);
+    color: #1a1205;
+    font-size: 15px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(245, 197, 66, 0.35);
+}
+
+.heroPlayBtn:hover {
+    color: #1a1205;
+    filter: brightness(1.06);
+}
+
+.heroDetailsBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
     text-decoration: none;
 }
 
-.gameListEmpty {
+.heroDetailsBtn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+/* Your week strip + Daily challenge */
+.weekSection {
+    width: 100%;
+}
+
+.weekGrid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+}
+
+.weekStatsRow {
+    grid-column: span 6;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.weekGridStatsOnly .weekStatsRow {
+    grid-column: span 12;
+}
+
+.statTile {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.statLabel {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.statValue,
+.statValueGold {
+    font-family: var(--font-display, inherit);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+}
+
+.statValueGold {
+    color: var(--brand-gold);
+}
+
+.challengeTile {
+    grid-column: span 6;
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    transition: border-color var(--transition-fast);
+}
+
+.weekGridChallengeOnly .challengeTile {
+    grid-column: span 12;
+}
+
+a.challengeTile:hover {
+    border-color: var(--brand-gold);
+    color: var(--color-text-primary);
+}
+
+.challengeIcon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(var(--color-primary-rgb), 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.challengeBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.challengeLabel {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.challengeTrack {
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.challengeFill {
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--brand-gold);
+}
+
+.challengeMeta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.goldInline {
+    color: var(--brand-gold);
+    font-weight: 700;
+}
+
+/* Sections */
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-family: var(--font-display, inherit);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+}
+
+/* Continue playing */
+.continueEmpty {
+    margin: 0;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
-    padding: 1rem 0;
-    text-align: center;
+    font-size: 0.9rem;
 }
 
-:global(html[data-theme='light']) .continueCard {
-    background: #fff;
-    border-color: rgba(var(--color-primary-rgb), 0.2);
+.continueGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
 }
 
-:global(html[data-theme='light']) .gameRow {
-    background: #fff;
-    border-color: rgba(var(--color-primary-rgb), 0.12);
-    box-shadow: 0 4px 14px rgba(86, 42, 145, 0.06);
+.continueTile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    text-decoration: none;
+    color: var(--color-text-primary);
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
 }
 
+.continueTile:hover {
+    border-color: rgba(var(--color-primary-rgb), 0.5);
+    transform: translateY(-1px);
+    color: var(--color-text-primary);
+}
+
+.continueThumb {
+    width: 96px;
+    height: 64px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: linear-gradient(
+        135deg,
+        rgba(var(--color-primary-rgb), 0.35),
+        rgba(var(--brand-gold-rgb), 0.25)
+    );
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.continueThumbImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.continueIcon {
+    font-size: 1.7rem;
+}
+
+.continueInfo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.continueName {
+    font-family: var(--font-display, inherit);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.continueTime {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.continuePlayCircle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, #7a2df0, #b13fd6);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* All games grid */
+.gamesGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.gameCard {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.gameCard:hover {
+    border-color: rgba(var(--color-primary-rgb), 0.48);
+    transform: translateY(-2px);
+}
+
+.cardMediaWrap {
+    position: relative;
+    aspect-ratio: 5 / 3;
+    width: 100%;
+    overflow: hidden;
+    background: rgba(var(--color-primary-rgb), 0.14);
+}
+
+.cardMediaLink {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.cardThumbImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.cardThumbFallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    background: linear-gradient(
+        135deg,
+        rgba(var(--color-primary-rgb), 0.35),
+        rgba(var(--brand-gold-rgb), 0.2)
+    );
+}
+
+.tagBadge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.tagPopular {
+    background: var(--brand-gold);
+    color: #1a1205;
+}
+
+.tagNew {
+    background: #22c55e;
+    color: #052e16;
+}
+
+.heartBtn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(11, 8, 20, 0.62);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.heartBtn:hover {
+    background: rgba(11, 8, 20, 0.82);
+}
+
+.heartBtnActive {
+    color: #f472b6;
+    border-color: rgba(244, 114, 182, 0.55);
+}
+
+.cardBody {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.cardTitleLink {
+    text-decoration: none;
+    color: inherit;
+    border-radius: 6px;
+}
+
+.cardTitle {
+    margin: 0;
+    font-family: var(--font-display, inherit);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-text-primary);
+}
+
+.cardDesc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+    min-height: 2.9em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cardChipsDesktop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.statChip,
+.statChipGold {
+    padding: 3px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--color-text-secondary);
+}
+
+.statChipGold {
+    background: rgba(245, 197, 66, 0.14);
+    color: var(--brand-gold);
+}
+
+.cardStatsMobile {
+    display: none;
+    margin: 0;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+}
+
+.lastWinLine {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    min-width: 0;
+}
+
+.lastWinText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.winDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+}
+
+.cardActions {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cardPlayBtn {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #7a2df0, #b13fd6);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.cardPlayBtn:hover {
+    color: #ffffff;
+    filter: brightness(1.08);
+}
+
+.cardDetailsBtn {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.cardDetailsBtn:hover {
+    border-color: var(--color-primary-light);
+    color: var(--color-text-primary);
+}
+
+.comingSoon {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Recent wins strip */
+.winsStrip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+}
+
+.winsStrip::-webkit-scrollbar {
+    display: none;
+}
+
+.winPill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 9999px;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    font-size: 13px;
+}
+
+.winUser {
+    color: var(--color-text-primary);
+    font-weight: 700;
+}
+
+.winGame {
+    color: var(--color-text-secondary);
+}
+
+.winMult {
+    color: #4ade80;
+    font-weight: 800;
+}
+
+/* Medium desktop */
+@media (max-width: 1199px) {
+    .gamesGrid,
+    .skeletonGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Tablet / Mobile */
+@media (max-width: 768px) {
+    .hero {
+        min-height: 196px;
+        padding: 20px;
+    }
+
+    .heroArtwork {
+        width: 44%;
+        opacity: 0.72;
+    }
+
+    .heroTitle {
+        font-size: 24px;
+    }
+
+    .heroDesc {
+        font-size: 13px;
+    }
+
+    .weekGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .weekStatsRow {
+        grid-column: 1 / -1;
+        gap: 8px;
+    }
+
+    .statTile {
+        padding: 12px 10px;
+    }
+
+    .statValue,
+    .statValueGold {
+        font-size: 18px;
+    }
+
+    .challengeTile {
+        grid-column: 1 / -1;
+    }
+
+    .continueGrid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 12px;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+    }
+
+    .continueGrid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .continueTile {
+        flex: 0 0 152px;
+        width: 152px;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+        scroll-snap-align: start;
+        position: relative;
+    }
+
+    .continueThumb {
+        width: 100%;
+        height: 82px;
+    }
+
+    .continuePlayCircle {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .gamesGrid,
+    .skeletonGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .cardBody {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .cardTitle {
+        font-size: 16px;
+    }
+
+    .cardDesc {
+        display: none;
+    }
+
+    .cardChipsDesktop,
+    .cardDetailsBtn {
+        display: none;
+    }
+
+    .cardStatsMobile {
+        display: block;
+    }
+
+    .heartBtn {
+        width: 44px;
+        height: 44px;
+        background: rgba(11, 8, 20, 0.52);
+    }
+}
+
+/* Light theme overrides */
 :global(html[data-theme='light']) .filterPill {
     background: rgba(var(--color-primary-rgb), 0.06);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgba(var(--color-primary-rgb), 0.16);
+    color: var(--color-text-secondary);
 }
 
 :global(html[data-theme='light']) .filterPillActive {
-    background: var(--color-primary);
+    background: linear-gradient(90deg, #6d28d9, #9333ea);
     border-color: transparent;
-    color: #fff;
+    color: #ffffff;
+}
+
+:global(html[data-theme='light']) .statTile,
+:global(html[data-theme='light']) .challengeTile,
+:global(html[data-theme='light']) .continueTile,
+:global(html[data-theme='light']) .gameCard,
+:global(html[data-theme='light']) .winPill,
+:global(html[data-theme='light']) .skeletonCard {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+:global(html[data-theme='light']) .skeletonThumb,
+:global(html[data-theme='light']) .skeletonLineWide,
+:global(html[data-theme='light']) .skeletonLineShort,
+:global(html[data-theme='light']) .skeletonBtn,
+:global(html[data-theme='light']) .challengeTrack {
+    background: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .statChip {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .statChipGold {
+    background: rgba(245, 197, 66, 0.2);
+    color: #9a6700;
+}
+
+:global(html[data-theme='light']) .statValueGold,
+:global(html[data-theme='light']) .goldInline {
+    color: #9a6700;
+}
+
+:global(html[data-theme='light']) .winMult {
+    color: #15803d;
+}
+
+:global(html[data-theme='light']) .comingSoon {
+    background: rgba(15, 23, 42, 0.05);
 }
