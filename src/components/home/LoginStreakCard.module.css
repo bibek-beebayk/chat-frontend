@@ -1,119 +1,163 @@
 .card {
-    background: linear-gradient(180deg, rgba(20, 10, 35, 0.88), rgba(13, 8, 24, 0.92));
-    border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: var(--spacing-lg);
+    background: var(--surface-glass);
+    border: 1px solid var(--surface-glass-border);
+    border-radius: 22px;
+    padding: 22px;
+    min-height: 176px;
     height: 100%;
-    transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-@media (min-width: 1100px) and (hover: hover) {
-    .card:hover {
-        border-color: rgb(var(--color-primary-rgb) / 0.4);
-        box-shadow: var(--shadow-lg);
-        transform: translateY(-2px);
-    }
-}
-
-.embedded {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    width: 100%;
+    justify-content: space-between;
+    gap: 14px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
 }
 
-.header {
-    align-items: center;
+.topRow {
     display: flex;
-    gap: 0.4rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
 }
 
-.header h3 {
-    color: var(--color-text-primary);
-    font-size: 0.8rem;
-    font-weight: 850;
-    letter-spacing: 0.05em;
+.headerLeft {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.flameTile {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(249, 115, 22, 0.18);
+    color: #fb923c;
+}
+
+.headerText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.title {
     margin: 0;
-    text-transform: uppercase;
-}
-
-.flame {
-    font-size: 1rem;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b3b0c4;
+    line-height: 1.2;
 }
 
 .dayCount {
-    color: var(--color-text-primary);
-    font-size: 1.8rem;
-    font-weight: 900;
     margin: 0;
-}
-
-.subtext {
-    color: var(--color-text-secondary);
-    font-size: 0.8rem;
-    margin: 0 0 0.2rem;
-}
-
-.pipRow {
-    display: flex;
-    gap: 0.3rem;
-}
-
-.pip {
-    align-items: center;
-    background: rgba(255, 255, 255, 0.06);
-    border-radius: 50%;
-    color: var(--color-text-muted);
-    display: flex;
-    flex: 1 1 0;
-    aspect-ratio: 1;
-    font-size: 0.7rem;
+    font-family: var(--font-display), sans-serif;
+    font-size: 24px;
     font-weight: 700;
-    justify-content: center;
+    line-height: 1.1;
+    color: var(--color-text-primary);
 }
 
-.pipDone {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
-    color: #14061f;
+.targetBadge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b3b0c4;
+    text-align: right;
+    line-height: 1.3;
+    flex-shrink: 0;
+}
+
+.dayGrid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+}
+
+.dayTile {
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.dayDone {
+    background: var(--gradient-primary);
+    color: #ffffff;
+}
+
+.dayUpcoming {
+    background: var(--surface-track);
+    color: #b3b0c4;
+}
+
+.dayLast {
+    background: rgba(245, 197, 66, 0.08);
+    border: 1.5px solid var(--brand-gold);
+    color: var(--brand-gold);
+}
+
+.pendingText {
+    margin: 0;
+    font-size: 13px;
+    color: #b3b0c4;
+}
+
+.pendingText strong {
+    color: var(--brand-gold);
+}
+
+.redeemBtn {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    background: var(--brand-gold);
+    border: none;
+    color: #1a1205;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.redeemBtn:hover {
+    filter: brightness(1.06);
+}
+
+.redeemBtn:focus-visible,
+.retryBtn:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
 }
 
 .errorText {
     color: #fca5a5;
-    font-size: 0.86rem;
+    font-size: 14px;
     margin: 0;
 }
 
 .retryBtn {
     align-self: flex-start;
-    background: rgb(var(--color-primary-rgb) / 0.16);
-    border: 1px solid rgb(var(--color-primary-rgb) / 0.3);
-    border-radius: var(--radius-md);
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    background: rgba(153, 51, 255, 0.2);
+    border: 1px solid var(--surface-glass-border);
     color: var(--color-text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 0.4rem 0.9rem;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.pendingText {
-    color: var(--color-text-muted);
-    font-size: 0.78rem;
-    margin: 0;
-}
-
-.redeemBtn {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
-    border: 0;
-    border-radius: var(--radius-md);
-    color: #14061f;
-    font-size: 0.8rem;
-    font-weight: 800;
-    padding: 0.5rem 0.9rem;
-}
-
+/* Redeem modal (preserved) */
 .modalBackdrop {
     align-items: center;
     background: rgba(5, 2, 12, 0.7);
@@ -132,10 +176,11 @@
     box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
-    gap: 0.7rem;
-    max-width: 360px;
+    gap: 0.75rem;
+    max-width: 380px;
     padding: var(--spacing-lg);
     width: 100%;
+    color: #ffffff;
 }
 
 .modalHeader {
@@ -144,47 +189,56 @@
     justify-content: space-between;
 }
 
-.modalHeader h4 {
-    color: var(--color-text-primary);
-    font-size: 1rem;
+.modalHeader h3 {
+    color: #ffffff;
+    font-size: 1.05rem;
     margin: 0;
 }
 
 .modalHeader button {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.1);
     border: 0;
     border-radius: 999px;
-    color: #fff;
+    color: #ffffff;
     cursor: pointer;
-    height: 26px;
-    width: 26px;
+    height: 44px;
+    width: 44px;
+    font-size: 20px;
+}
+
+.modalHeader button:focus-visible,
+.modalActions button:focus-visible,
+.field input:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
 }
 
 .modal p {
-    color: var(--color-text-secondary);
-    font-size: 0.82rem;
+    color: #b3b0c4;
+    font-size: 0.875rem;
     margin: 0;
 }
 
 .field {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
+    gap: 0.35rem;
 }
 
 .field span {
-    color: var(--color-text-muted);
-    font-size: 0.74rem;
+    color: #b3b0c4;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
 }
 
 .field input {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--surface-glass-border);
     border-radius: var(--radius-md);
-    color: var(--color-text-primary);
-    padding: 0.55rem 0.7rem;
+    color: #ffffff;
+    padding: 0.65rem 0.75rem;
+    min-height: 44px;
 }
 
 .modalActions {
@@ -194,23 +248,24 @@
 }
 
 .modalActions button {
-    border-radius: var(--radius-md);
+    border-radius: 9999px;
     cursor: pointer;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     font-weight: 700;
-    padding: 0.45rem 0.9rem;
+    min-height: 44px;
+    padding: 0 18px;
 }
 
 .modalActions button[type='button'] {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid var(--color-border);
-    color: var(--color-text-secondary);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--surface-glass-border);
+    color: #ffffff;
 }
 
 .modalActions button[type='submit'] {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    background: var(--brand-gold);
     border: 0;
-    color: #14061f;
+    color: #1a1205;
 }
 
 .modalActions button:disabled {
@@ -218,7 +273,24 @@
     opacity: 0.6;
 }
 
-:global(html[data-theme='light']) .card {
-    background: linear-gradient(180deg, #ffffff, #f8f7fc);
-    border-color: rgb(var(--color-primary-rgb) / 0.14);
+:global(html[data-theme='light']) .title,
+:global(html[data-theme='light']) .targetBadge,
+:global(html[data-theme='light']) .dayUpcoming,
+:global(html[data-theme='light']) .pendingText {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .dayLast,
+:global(html[data-theme='light']) .pendingText strong {
+    color: #9a6700;
+    border-color: #d97706;
+}
+
+:global(html[data-theme='light']) .flameTile {
+    background: rgba(249, 115, 22, 0.14);
+    color: #c2410c;
+}
+
+:global(html[data-theme='light']) .errorText {
+    color: #b91c1c;
 }

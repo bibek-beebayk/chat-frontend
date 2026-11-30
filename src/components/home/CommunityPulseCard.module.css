@@ -1,0 +1,252 @@
+.card {
+    background: var(--surface-glass);
+    border: 1px solid var(--surface-glass-border);
+    border-radius: 24px;
+    padding: 24px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+.heading {
+    margin: 0;
+    font-family: var(--font-display), sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pulseRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.iconTile {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--surface-track);
+    color: var(--color-primary-light);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.rowBody {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rowTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.2;
+}
+
+.rowSubtitle {
+    font-size: 13px;
+    color: #b3b0c4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.friendsInline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.avatarStack {
+    display: inline-flex;
+    align-items: center;
+}
+
+.miniAvatar,
+.miniAvatarFallback {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--color-bg-secondary);
+    object-fit: cover;
+    margin-left: -6px;
+}
+
+.miniAvatar:first-child,
+.miniAvatarFallback:first-child {
+    margin-left: 0;
+}
+
+.miniAvatarFallback {
+    background: var(--gradient-primary);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.actionLink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid var(--surface-glass-border);
+    color: var(--color-primary-light);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.actionLink:hover {
+    background: rgba(153, 51, 255, 0.14);
+    color: var(--color-text-primary);
+}
+
+.actionLink:focus-visible,
+.retryInline:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--surface-glass-border);
+    width: 100%;
+}
+
+.activitySection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.subHeading {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #b3b0c4;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.activityList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.activityRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.activityAvatar,
+.activityAvatarFallback {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.activityAvatarFallback {
+    background: var(--surface-track);
+    color: var(--color-primary-light);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.activityText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.activityDesc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.activityTime {
+    font-size: 12px;
+    color: #b3b0c4;
+}
+
+.emptyActivity {
+    margin: 0;
+    font-size: 13px;
+    color: #b3b0c4;
+}
+
+.inlineError {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #fca5a5;
+}
+
+.retryInline {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-primary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 1099px) {
+    .card {
+        padding: 20px 18px;
+        border-radius: 20px;
+    }
+}
+
+:global(html[data-theme='light']) .rowSubtitle,
+:global(html[data-theme='light']) .subHeading,
+:global(html[data-theme='light']) .activityTime,
+:global(html[data-theme='light']) .emptyActivity {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .inlineError {
+    color: #b91c1c;
+}

@@ -62,14 +62,14 @@
 }
 
 .item.active {
-    color: var(--brand-gold);
-    background: rgba(var(--brand-gold-rgb), 0.16);
-    border: 1px solid rgba(var(--brand-gold-rgb), 0.38);
+    color: var(--color-text-primary);
+    background: transparent;
+    border: none;
 }
 
 .item.active:hover {
-    color: var(--brand-gold);
-    background: rgba(var(--brand-gold-rgb), 0.16);
+    color: var(--color-text-primary);
+    background: transparent;
 }
 
 .iconWrap {
@@ -77,6 +77,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 52px;
+    height: 30px;
+    border-radius: 9999px;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.item.active .iconWrap {
+    background: var(--gradient-primary);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(122, 45, 240, 0.35);
+}
+
+.item.active .label {
+    font-weight: 700;
+    color: var(--color-text-primary);
 }
 
 .icon {
