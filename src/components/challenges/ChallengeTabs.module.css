@@ -1,0 +1,107 @@
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.tabList {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.tab:hover {
+    color: var(--color-text-primary);
+    border-color: rgba(168, 110, 255, 0.42);
+}
+
+.tabActive {
+    background: linear-gradient(90deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.tabActive:hover {
+    color: #ffffff;
+}
+
+.tab:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+.countBadge {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.countBadgeActive {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+    .bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
+:global(html[data-theme='light']) .tab {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.14);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .tabActive {
+    background: linear-gradient(90deg, #6d28d9, #9333ea);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+:global(html[data-theme='light']) .countBadge {
+    background: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .countBadgeActive {
+    background: rgba(255, 255, 255, 0.24);
+}
