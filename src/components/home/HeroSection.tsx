@@ -6,7 +6,7 @@ import { RecentGameEntry } from './recentGames';
 import { ArrowRightIcon } from './HomeIcons';
 import styles from './HeroSection.module.css';
 
-export const PLAY_NOW_URL = 'https://demo.hi-rollin.online/';
+export const PLAY_NOW_URL = 'https://play.hi-rollin.online/';
 
 interface HeroSectionProps {
     latestGame: RecentGameEntry | null;
