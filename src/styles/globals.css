@@ -22,6 +22,7 @@
   --color-bg-primary: #0B0814; /* Deep space dark purple */
   --color-bg-secondary: #130D26; /* Card background */
   --color-bg-tertiary: #1C1333;
+  --color-input-bg: #0F0A1F;
   --color-bg-glass: rgba(19, 13, 38, 0.6);
   --color-bg-glass-hover: rgba(28, 19, 51, 0.8);
   --surface-glass: rgba(24, 15, 48, 0.72);
@@ -77,6 +78,7 @@ html[data-theme='light'] {
   --color-bg-primary: hsl(0, 0%, 97%);
   --color-bg-secondary: hsl(0, 0%, 100%);
   --color-bg-tertiary: hsl(220, 20%, 94%);
+  --color-input-bg: #ffffff;
   --color-bg-glass: hsla(0, 0%, 100%, 0.78);
   --surface-glass: rgba(255, 255, 255, 0.88);
   --surface-glass-border: rgba(99, 102, 241, 0.2);

@@ -5,13 +5,21 @@ export class ApiError extends Error {
     public status?: number;
     public code?: string;
     public errors?: Record<string, any>;
+    public retryAfter?: number;
 
-    constructor(message: string, status?: number, code?: string, errors?: Record<string, any>) {
+    constructor(
+        message: string,
+        status?: number,
+        code?: string,
+        errors?: Record<string, any>,
+        retryAfter?: number
+    ) {
         super(message);
         this.name = 'ApiError';
         this.status = status;
         this.code = code;
         this.errors = errors;
+        this.retryAfter = retryAfter;
     }
 }
 
@@ -152,13 +160,23 @@ class ApiClient {
             const data = await response.json().catch(() => ({})); // Handle empty responses
 
             if (!response.ok) {
-                // Parse standard error format: { message, code, errors, ... }
+                // Parse standard error format: { message, code, errors, retry_after, ... }
                 // Fallback to legacy format if needed
                 const message = data.message || data.detail || data.error || 'An error occurred';
                 const code = data.code || 'unknown_error';
                 const errors = data.errors || null;
+                let retryAfter: number | undefined;
+                if (typeof data.retry_after === 'number' && Number.isFinite(data.retry_after)) {
+                    retryAfter = data.retry_after;
+                } else {
+                    const headerVal = response.headers.get('Retry-After');
+                    const parsed = headerVal ? Number.parseInt(headerVal, 10) : NaN;
+                    if (Number.isFinite(parsed) && parsed > 0) {
+                        retryAfter = parsed;
+                    }
+                }
 
-                throw new ApiError(message, response.status, code, errors);
+                throw new ApiError(message, response.status, code, errors, retryAfter);
             }
 
             // Standard Response Unwrapping

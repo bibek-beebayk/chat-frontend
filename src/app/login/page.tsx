@@ -5,28 +5,110 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { ApiError } from '@/lib/api';
 import { Input } from '@/components/forms/Input';
 import { Button } from '@/components/forms/Button';
-import styles from './page.module.css';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 import DownloadAppModal from '@/components/auth/DownloadAppModal';
+import {
+    AlertIcon,
+    ArrowRightIcon,
+    CapsLockIcon,
+    ChatIcon,
+    EventsIcon,
+    EyeIcon,
+    EyeOffIcon,
+    GoogleLogoIcon,
+    LockIcon,
+    RewardsIcon,
+    SupportIcon,
+    UserIcon,
+} from './LoginIcons';
+import styles from './page.module.css';
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 const REMEMBER_LOGIN_KEY = 'rollinRememberLogin';
 const REMEMBERED_IDENTIFIER_KEY = 'rollinRememberedIdentifier';
+const RESEND_COOLDOWN_SECONDS = 30;
+
+interface FeatureItem {
+    id: string;
+    title: string;
+    description: string;
+    shortDescription: string;
+    icon: React.ReactNode;
+    accent?: 'gold';
+}
+
+const FEATURES: FeatureItem[] = [
+    {
+        id: 'chat',
+        title: 'Live chat and discussions',
+        description: 'Join the rooms where players talk every day.',
+        shortDescription: 'Daily player rooms',
+        icon: <ChatIcon />,
+    },
+    {
+        id: 'rewards',
+        title: 'Weekly community rewards',
+        description: 'Earn points and claim rewards every week.',
+        shortDescription: 'Points & weekly drops',
+        icon: <RewardsIcon />,
+        accent: 'gold',
+    },
+    {
+        id: 'events',
+        title: 'Events and giveaways',
+        description: 'Take part in community events and prize drops.',
+        shortDescription: 'Tournaments & prizes',
+        icon: <EventsIcon />,
+    },
+    {
+        id: 'support',
+        title: 'Direct support',
+        description: 'Reach our team whenever you need help.',
+        shortDescription: 'Live team assistance',
+        icon: <SupportIcon />,
+    },
+];
+
+type BannerState =
+    | { kind: 'error'; message: string }
+    | { kind: 'unverified'; message: string; email: string }
+    | { kind: 'throttled' }
+    | null;
+
+function formatCountdown(totalSeconds: number): string {
+    const safe = Math.max(0, Math.ceil(totalSeconds));
+    const mins = Math.floor(safe / 60);
+    const secs = safe % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
 
 function LoginPageContent() {
     const [usernameOrEmail, setUsernameOrEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [capsLockOn, setCapsLockOn] = useState(false);
     const [rememberMe, setRememberMe] = useState(true);
-    const [error, setError] = useState('');
+    const [banner, setBanner] = useState<BannerState>(null);
+    const [fieldsInvalid, setFieldsInvalid] = useState(false);
+    const [throttleSeconds, setThrottleSeconds] = useState(0);
+    const [resendCooldown, setResendCooldown] = useState(0);
+    const [resendPending, setResendPending] = useState(false);
+    const [resendNote, setResendNote] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
     const [loading, setLoading] = useState(false);
     const [googleReady, setGoogleReady] = useState(false);
+    const [googleSlotWidth, setGoogleSlotWidth] = useState(0);
     const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
-    const googleButtonRef = useRef<HTMLDivElement>(null);
-    const { login, googleLogin } = useAuth();
+
+    const googleSlotRef = useRef<HTMLDivElement>(null);
+    const googleInitializedRef = useRef(false);
+    const usernameInputRef = useRef<HTMLInputElement>(null);
+    const bannerRef = useRef<HTMLDivElement>(null);
+
+    const { login, googleLogin, resendOTP } = useAuth();
     const router = useRouter();
     const searchParams = useSearchParams();
     const nextUrl = searchParams.get('next');
@@ -44,12 +126,127 @@ function LoginPageContent() {
         setRememberMe(remembered);
         if (rememberedIdentifier) {
             setUsernameOrEmail(rememberedIdentifier);
+        } else {
+            usernameInputRef.current?.focus();
         }
     }, []);
 
+    // Live countdown for 429 throttle
+    useEffect(() => {
+        if (throttleSeconds <= 0) return;
+        const intervalId = window.setInterval(() => {
+            setThrottleSeconds((prev) => {
+                if (prev <= 1) {
+                    setBanner((current) => (current?.kind === 'throttled' ? null : current));
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+        return () => window.clearInterval(intervalId);
+    }, [throttleSeconds > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // 30s cooldown for resend verification email
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const intervalId = window.setInterval(() => {
+            setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+        }, 1000);
+        return () => window.clearInterval(intervalId);
+    }, [resendCooldown > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Measure Google button container width (Google caps width at 400px)
+    useEffect(() => {
+        const el = googleSlotRef.current;
+        if (!el || !GOOGLE_CLIENT_ID) return;
+
+        const updateWidth = () => {
+            const nextWidth = Math.min(400, Math.floor(el.getBoundingClientRect().width));
+            if (nextWidth > 0) {
+                setGoogleSlotWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+            }
+        };
+
+        updateWidth();
+        if (typeof ResizeObserver === 'undefined') return;
+
+        const observer = new ResizeObserver(() => updateWidth());
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    const handleGoogleCredential = useCallback(async (credential: string) => {
+        setBanner(null);
+        setFieldsInvalid(false);
+        setResendNote(null);
+        setLoading(true);
+        try {
+            await googleLogin(credential);
+            finishLoginRedirect();
+        } catch (err: unknown) {
+            if (err instanceof ApiError && (err.status === 429 || err.code === 'throttled')) {
+                const seconds = Math.max(1, err.retryAfter || 60);
+                setThrottleSeconds(seconds);
+                setBanner({ kind: 'throttled' });
+                requestAnimationFrame(() => bannerRef.current?.focus());
+            } else {
+                const message = err instanceof Error ? err.message : 'Google login failed. Please try again.';
+                setBanner({ kind: 'error', message });
+                requestAnimationFrame(() => bannerRef.current?.focus());
+            }
+        } finally {
+            setLoading(false);
+        }
+    }, [finishLoginRedirect, googleLogin]);
+
+    const googleCallbackRef = useRef(handleGoogleCredential);
+    googleCallbackRef.current = handleGoogleCredential;
+
+    useEffect(() => {
+        if (!GOOGLE_CLIENT_ID || !googleReady || !googleSlotRef.current || googleSlotWidth <= 0) return;
+
+        const google = (window as unknown as {
+            google?: {
+                accounts?: {
+                    id?: {
+                        initialize: (config: Record<string, unknown>) => void;
+                        renderButton: (el: HTMLElement, options: Record<string, unknown>) => void;
+                    };
+                };
+            };
+        }).google;
+        if (!google?.accounts?.id) return;
+
+        if (!googleInitializedRef.current) {
+            google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: (response: { credential?: string }) => {
+                    if (response.credential) {
+                        googleCallbackRef.current(response.credential);
+                    }
+                },
+            });
+            googleInitializedRef.current = true;
+        }
+
+        googleSlotRef.current.innerHTML = '';
+        google.accounts.id.renderButton(googleSlotRef.current, {
+            theme: 'filled_black',
+            size: 'large',
+            type: 'standard',
+            shape: 'pill',
+            text: 'continue_with',
+            width: googleSlotWidth,
+        });
+    }, [googleReady, googleSlotWidth]);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError('');
+        if (throttleSeconds > 0) return;
+
+        setBanner(null);
+        setFieldsInvalid(false);
+        setResendNote(null);
         setLoading(true);
         const identifier = usernameOrEmail.trim();
 
@@ -63,53 +260,83 @@ function LoginPageContent() {
                 localStorage.removeItem(REMEMBERED_IDENTIFIER_KEY);
             }
             finishLoginRedirect();
-        } catch (err: any) {
-            setError(err.message || 'Login failed. Please check your credentials.');
+        } catch (err: unknown) {
+            if (err instanceof ApiError) {
+                if (err.status === 429 || err.code === 'throttled') {
+                    const seconds = Math.max(1, err.retryAfter || 60);
+                    setThrottleSeconds(seconds);
+                    setBanner({ kind: 'throttled' });
+                    requestAnimationFrame(() => bannerRef.current?.focus());
+                    return;
+                }
+                if (err.status === 403 && err.code === 'email_not_verified') {
+                    const email =
+                        typeof err.errors?.email === 'string' && err.errors.email
+                            ? err.errors.email
+                            : identifier;
+                    setBanner({
+                        kind: 'unverified',
+                        message:
+                            err.message ||
+                            "Your email isn't verified yet. Enter the code we sent to finish signing up.",
+                        email,
+                    });
+                    requestAnimationFrame(() => bannerRef.current?.focus());
+                    return;
+                }
+                setFieldsInvalid(true);
+                setBanner({
+                    kind: 'error',
+                    message: err.message || 'Incorrect username, email or password. Please try again.',
+                });
+                requestAnimationFrame(() => usernameInputRef.current?.focus());
+                return;
+            }
+
+            setFieldsInvalid(true);
+            setBanner({
+                kind: 'error',
+                message: err instanceof Error ? err.message : 'Login failed. Please try again.',
+            });
+            requestAnimationFrame(() => usernameInputRef.current?.focus());
         } finally {
             setLoading(false);
         }
     };
 
-    const handleGoogleCredential = useCallback(async (credential: string) => {
-        setError('');
-        setLoading(true);
+    const handleEnterCode = (email: string) => {
+        const params = new URLSearchParams();
+        if (email) params.set('email', email);
+        if (nextUrl) params.set('next', nextUrl);
+        router.push(`/verify-otp?${params.toString()}`);
+    };
+
+    const handleResendCode = async (email: string) => {
+        if (resendCooldown > 0 || resendPending || !email) return;
+        setResendPending(true);
+        setResendNote(null);
         try {
-            await googleLogin(credential);
-            finishLoginRedirect();
-        } catch (err: any) {
-            setError(err.message || 'Google login failed. Please try again.');
+            await resendOTP(email);
+            setResendCooldown(RESEND_COOLDOWN_SECONDS);
+            setResendNote({ kind: 'success', text: 'Verification code sent. Check your inbox.' });
+        } catch (err: unknown) {
+            const text = err instanceof Error ? err.message : 'Could not resend code. Try again.';
+            setResendNote({ kind: 'error', text });
         } finally {
-            setLoading(false);
+            setResendPending(false);
         }
-    }, [finishLoginRedirect, googleLogin]);
+    };
 
-    useEffect(() => {
-        if (!GOOGLE_CLIENT_ID || !googleReady || !googleButtonRef.current) return;
+    const handlePasswordKeyEvent = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (typeof e.getModifierState === 'function') {
+            setCapsLockOn(e.getModifierState('CapsLock'));
+        }
+    };
 
-        const google = (window as any).google;
-        if (!google?.accounts?.id) return;
-
-        googleButtonRef.current.innerHTML = '';
-        google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: (response: { credential?: string }) => {
-                if (response.credential) {
-                    handleGoogleCredential(response.credential);
-                }
-            },
-        });
-        google.accounts.id.renderButton(googleButtonRef.current, {
-            theme: 'outline',
-            size: 'large',
-            type: 'standard',
-            shape: 'pill',
-            text: 'continue_with',
-            width: 320,
-        });
-    }, [googleReady, handleGoogleCredential]);
+    const isThrottled = throttleSeconds > 0;
 
     return (
-        <div className={`${styles.container} ${styles.loginCentered}`}>
+        <div className={styles.page}>
             {GOOGLE_CLIENT_ID && (
                 <Script
                     src="https://accounts.google.com/gsi/client"
@@ -117,97 +344,221 @@ function LoginPageContent() {
                     onReady={() => setGoogleReady(true)}
                 />
             )}
-            <div className={styles.topLogoContainer}>
-                <img src="/logo-2.png" alt="Rollin Community Logo" className={styles.topLogoImage} />
-            </div>
 
-            <div className={`${styles.contentWrapper} ${styles.mainCard}`}>
-                <div className={styles.leftCol}>
-                    <div className={styles.hero}>
-                        {/* <p className={styles.welcomeText}>Welcome to the official</p> */}
-                        <div className={styles.titleRow}>
-                            <img src="/logo-2.png" alt="Icon" className={styles.inlineLogo} />
-                            <h1 className={`${styles.title} gradient-text`} style={{ textTransform: 'uppercase' }}>ROLLIN COMMUNITY</h1>
-                        </div>
-                        <p className={styles.subtitle}>The official community for Hi-Rollin players!</p>
+            <main className={styles.layout}>
+                {/* Mobile-only centered brand header */}
+                <header className={styles.mobileBrand}>
+                    <img src="/logo-2.png" alt="Rollin Community logo" className={styles.mobileLogo} />
+                    <span className={styles.mobileWordmark}>ROLLIN COMMUNITY</span>
+                </header>
+
+                {/* Desktop left column: brand + hero + 4 distinct feature rows */}
+                <section className={styles.leftCol} aria-label="About Rollin Community">
+                    <div className={styles.brandRow}>
+                        <img src="/logo-2.png" alt="Rollin Community logo" className={styles.brandLogo} />
+                        <span className={styles.brandWordmark}>ROLLIN COMMUNITY</span>
                     </div>
 
-                    <div className={styles.featureListContainer}>
-                        <div className={styles.featureList}>
-                            {[
-                                { value: '15,000+', label: 'Active Members', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg> },
-                                { value: '100+', label: 'Daily Discussions', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg> },
-                                { value: 'Weekly', label: 'Community Rewards', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg> },
-                                { value: 'Events', label: '& Giveaways', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10"></path><path d="M5 4h14a2 2 0 0 1 2 2v2a8 8 0 0 1-8 8h-2a8 8 0 0 1-8-8V6a2 2 0 0 1 2-2z"></path></svg> },
-                                { value: 'Direct Support', label: 'From Our Team', icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg> }
-                            ].flatMap((feature, _, array) => [feature, feature]).map((feature, idx) => (
-                                <div key={idx} className={`${styles.featureItem} ${idx >= 5 ? styles.duplicateItem : ''}`}>
-                                    <div className={styles.featureIcon}>{feature.icon}</div>
-                                    <div className={styles.featureText}>
-                                        <h4>{feature.value}</h4>
-                                        <p>{feature.label}</p>
+                    <h1 className={styles.heroHeading}>
+                        The official home for <span className={styles.heroGold}>Hi-Rollin</span> players.
+                    </h1>
+                    <p className={styles.heroLead}>
+                        Chat, climb the ranks and collect rewards with the community.
+                    </p>
+
+                    <ul className={styles.featureList}>
+                        {FEATURES.map((feature) => (
+                            <li key={feature.id} className={styles.featureRow}>
+                                <div
+                                    className={`${styles.featureIconTile} ${
+                                        feature.accent === 'gold' ? styles.featureIconTileGold : ''
+                                    }`}
+                                >
+                                    {feature.icon}
+                                </div>
+                                <div className={styles.featureBody}>
+                                    <h2 className={styles.featureTitle}>{feature.title}</h2>
+                                    <p className={styles.featureDesc}>{feature.description}</p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+
+                {/* Right column: auth card + mobile feature grid + footer */}
+                <section className={styles.rightCol} aria-label="Log in">
+                    <div className={styles.card}>
+                        <div className={styles.cardHeader}>
+                            <h2 className={styles.cardHeading}>Welcome back</h2>
+                            <p className={styles.cardSubtitleDesktop}>
+                                Log in to continue to Rollin Community.
+                            </p>
+                            <p className={styles.cardSubtitleMobile}>
+                                The official home for <span className={styles.heroGold}>Hi-Rollin</span> players.
+                            </p>
+                        </div>
+
+                        <div className={styles.googleSection}>
+                            {GOOGLE_CLIENT_ID ? (
+                                <div
+                                    ref={googleSlotRef}
+                                    className={styles.googleSlot}
+                                    aria-label="Continue with Google"
+                                />
+                            ) : (
+                                <button
+                                    type="button"
+                                    className={styles.googleFallbackBtn}
+                                    disabled
+                                    aria-label="Google sign-in unavailable"
+                                >
+                                    <GoogleLogoIcon />
+                                    <span>Continue with Google (unavailable)</span>
+                                </button>
+                            )}
+                        </div>
+
+                        <div className={styles.divider} role="separator">
+                            <span>or use your username or email</span>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className={styles.form} noValidate>
+                            {banner && (
+                                <div
+                                    ref={bannerRef}
+                                    role="alert"
+                                    tabIndex={-1}
+                                    className={`${styles.alertBanner} ${
+                                        banner.kind === 'unverified'
+                                            ? styles.alertAmber
+                                            : styles.alertRed
+                                    }`}
+                                >
+                                    <div className={styles.alertMain}>
+                                        <span className={styles.alertIcon}>
+                                            <AlertIcon />
+                                        </span>
+                                        <div className={styles.alertText}>
+                                            {banner.kind === 'throttled' ? (
+                                                <>
+                                                    <p>
+                                                        Too many login attempts. For your security, please
+                                                        wait {formatCountdown(throttleSeconds)} before trying
+                                                        again.
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        className={styles.bannerInlineLink}
+                                                        onClick={() => setIsForgotModalOpen(true)}
+                                                    >
+                                                        Reset your password instead
+                                                    </button>
+                                                </>
+                                            ) : banner.kind === 'unverified' ? (
+                                                <>
+                                                    <p>{banner.message}</p>
+                                                    <div className={styles.alertActions}>
+                                                        <button
+                                                            type="button"
+                                                            className={styles.alertActionPrimary}
+                                                            onClick={() => handleEnterCode(banner.email)}
+                                                        >
+                                                            Enter code
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            className={styles.alertActionSecondary}
+                                                            disabled={resendCooldown > 0 || resendPending}
+                                                            onClick={() => handleResendCode(banner.email)}
+                                                        >
+                                                            {resendPending
+                                                                ? 'Sending...'
+                                                                : resendCooldown > 0
+                                                                  ? `Resend in ${resendCooldown}s`
+                                                                  : 'Resend code'}
+                                                        </button>
+                                                    </div>
+                                                    {resendNote && (
+                                                        <p
+                                                            className={
+                                                                resendNote.kind === 'success'
+                                                                    ? styles.resendSuccess
+                                                                    : styles.resendError
+                                                            }
+                                                        >
+                                                            {resendNote.text}
+                                                        </p>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <p>{banner.message}</p>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                <div className={styles.rightCol}>
-                    <div className={`${styles.loginCard}`}>
-                        <div className={styles.cardHeader}>
-                            <h2>Welcome Back! 👋</h2>
-                            <p>Login to continue to Rollin Community</p>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className={styles.form}>
-                            {error && <div className={styles.error}>{error}</div>}
+                            )}
 
                             <Input
+                                ref={usernameInputRef}
                                 label="Username or email"
                                 name="username"
                                 type="text"
                                 value={usernameOrEmail}
-                                onChange={(e) => setUsernameOrEmail(e.target.value)}
+                                onChange={(e) => {
+                                    setUsernameOrEmail(e.target.value);
+                                    if (fieldsInvalid) setFieldsInvalid(false);
+                                }}
                                 placeholder="Enter username or email"
                                 autoComplete="username"
-                                leftElement={
-                                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                }
+                                invalid={fieldsInvalid}
+                                className={styles.loginInput}
+                                leftElement={<UserIcon />}
                                 required
                             />
 
-                            <Input
-                                label="Password"
-                                name="password"
-                                type={showPassword ? 'text' : 'password'}
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Enter your password"
-                                autoComplete="current-password"
-                                leftElement={
-                                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                }
-                                rightElement={(
-                                    <button
-                                        type="button"
-                                        className={styles.passwordToggle}
-                                        onClick={() => setShowPassword((prev) => !prev)}
-                                    >
-                                        {showPassword ? (
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-5 0-9-3-11-8a18.45 18.45 0 0 1 5.06-6.94" /><path d="M1 1l22 22" /><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c5 0 9 3 11 8a18.5 18.5 0 0 1-2.16 3.19" /><path d="M14.12 14.12a3 3 0 0 1-4.24-4.24" /></svg>
-                                        ) : (
-                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" /><circle cx="12" cy="12" r="3" /></svg>
-                                        )}
-                                    </button>
+                            <div className={styles.passwordFieldGroup}>
+                                <Input
+                                    label="Password"
+                                    name="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    value={password}
+                                    onChange={(e) => {
+                                        setPassword(e.target.value);
+                                        if (fieldsInvalid) setFieldsInvalid(false);
+                                    }}
+                                    onKeyDown={handlePasswordKeyEvent}
+                                    onKeyUp={handlePasswordKeyEvent}
+                                    placeholder="Enter your password"
+                                    autoComplete="current-password"
+                                    invalid={fieldsInvalid}
+                                    className={styles.loginInput}
+                                    leftElement={<LockIcon />}
+                                    rightElement={
+                                        <button
+                                            type="button"
+                                            className={styles.passwordToggle}
+                                            onClick={() => setShowPassword((prev) => !prev)}
+                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                            aria-pressed={showPassword}
+                                        >
+                                            {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                                        </button>
+                                    }
+                                    required
+                                />
+                                {capsLockOn && (
+                                    <p className={styles.capsLockHint} role="status">
+                                        <CapsLockIcon />
+                                        <span>Caps Lock is on</span>
+                                    </p>
                                 )}
-                                required
-                            />
+                            </div>
 
                             <div className={styles.optionsRow}>
-                                <label className={styles.checkbox}>
+                                <label className={styles.rememberLabel}>
                                     <input
                                         type="checkbox"
+                                        className={styles.rememberCheckbox}
                                         checked={rememberMe}
                                         onChange={(e) => {
                                             const checked = e.target.checked;
@@ -218,61 +569,97 @@ function LoginPageContent() {
                                             }
                                         }}
                                     />
-                                    Remember me
+                                    <span>Remember my username</span>
                                 </label>
                                 <button
                                     type="button"
                                     onClick={() => setIsForgotModalOpen(true)}
-                                    className={styles.link}
-                                    style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                                    className={styles.forgotBtn}
                                 >
-                                    Forgot Password?
+                                    Forgot password?
                                 </button>
                             </div>
 
-                            <Button type="submit" variant="primary" fullWidth loading={loading} size="lg">
-                                Login &rarr;
-                            </Button>
-
-                            <div className={styles.divider}>or continue with</div>
-
-                            <div className={styles.socialLogin}>
-                                {GOOGLE_CLIENT_ID ? (
-                                    <div className={styles.googleButtonSlot} ref={googleButtonRef} aria-label="Continue with Google" />
-                                ) : (
-                                    <button type="button" className={styles.socialBtn} disabled>
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" /><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" /><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" /><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" /></svg>
-                                        Google unavailable
-                                    </button>
-                                )}
-                            </div>
-
-                            <div style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.9rem' }}>
-                                <span style={{ color: 'var(--color-text-secondary)' }}>Don&apos;t have an account? </span>
-                                <Link href={registerHref} className={styles.link}>
-                                    Create Account &rarr;
-                                </Link>
-                            </div>
-
-                            <button 
-                                type="button" 
-                                onClick={() => setIsDownloadModalOpen(true)} 
-                                className={styles.downloadPrompt}
-                                style={{ background: 'rgba(153, 51, 255, 0.1)', cursor: 'pointer', textAlign: 'left', width: '100%', border: '1px solid rgba(153, 51, 255, 0.28)' }}
+                            <Button
+                                type="submit"
+                                variant="primary"
+                                fullWidth
+                                loading={loading}
+                                disabled={isThrottled}
+                                className={styles.submitBtn}
                             >
-                                <span>Prefer the mobile app?</span>
-                                <strong>Download App</strong>
-                            </button>
+                                {isThrottled ? (
+                                    `Try again in ${formatCountdown(throttleSeconds)}`
+                                ) : (
+                                    <span className={styles.submitContent}>
+                                        <span>Log in</span>
+                                        <ArrowRightIcon />
+                                    </span>
+                                )}
+                            </Button>
                         </form>
+
+                        <p className={styles.registerPrompt}>
+                            <span>New here? </span>
+                            <Link href={registerHref} className={styles.inlineLink}>
+                                Create an account
+                            </Link>
+                        </p>
+
+                        <div className={styles.appRow}>
+                            <span className={styles.appPromptText}>Prefer the mobile app?</span>
+                            <button
+                                type="button"
+                                onClick={() => setIsDownloadModalOpen(true)}
+                                className={styles.appPillBtn}
+                            >
+                                Get the app
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </div>
+
+                    {/* Mobile-only 2x2 compact feature grid */}
+                    <ul className={styles.mobileFeatureGrid} aria-label="Community highlights">
+                        {FEATURES.map((feature) => (
+                            <li key={feature.id} className={styles.mobileFeatureTile}>
+                                <div
+                                    className={`${styles.mobileFeatureIcon} ${
+                                        feature.accent === 'gold' ? styles.featureIconTileGold : ''
+                                    }`}
+                                >
+                                    {feature.icon}
+                                </div>
+                                <h3 className={styles.mobileFeatureTitle}>{feature.title}</h3>
+                                <p className={styles.mobileFeatureDesc}>{feature.shortDescription}</p>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <footer className={styles.cardFooter}>
+                        <div className={styles.responsibleRow}>
+                            <span className={styles.ageBadge}>18+</span>
+                            <span>For adults only. Please play responsibly.</span>
+                        </div>
+                        <div className={styles.legalLinks}>
+                            <Link href="/terms" className={styles.legalLink}>
+                                Terms of Service
+                            </Link>
+                            <span className={styles.legalDot} aria-hidden="true">
+                                &middot;
+                            </span>
+                            <Link href="/privacy" className={styles.legalLink}>
+                                Privacy Policy
+                            </Link>
+                        </div>
+                    </footer>
+                </section>
+            </main>
 
             <ForgotPasswordModal
                 isOpen={isForgotModalOpen}
                 onClose={() => setIsForgotModalOpen(false)}
             />
-            <DownloadAppModal 
+            <DownloadAppModal
                 isOpen={isDownloadModalOpen}
                 onClose={() => setIsDownloadModalOpen(false)}
             />
@@ -282,7 +669,13 @@ function LoginPageContent() {
 
 export default function LoginPage() {
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense
+            fallback={
+                <div className={styles.loadingFallback}>
+                    <span className="spinner" aria-label="Loading login page" />
+                </div>
+            }
+        >
             <LoginPageContent />
         </Suspense>
     );
