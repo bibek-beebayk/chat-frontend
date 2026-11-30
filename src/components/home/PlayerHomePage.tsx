@@ -96,7 +96,7 @@ export function PlayerHomePage() {
             <div className={styles.hero}><HeroPanel /></div>
 
             <div className={styles.playCtaArea}>
-                <a href="https://demo.hi-rollin.online/" target="_blank" rel="noopener noreferrer" className={styles.playCta}>
+                <a href="https://play.hi-rollin.online/" target="_blank" rel="noopener noreferrer" className={styles.playCta}>
                     <div className={styles.playCtaTop}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src="/hi-rollin_logo_2.png" alt="" className={styles.playCtaCrown} />
