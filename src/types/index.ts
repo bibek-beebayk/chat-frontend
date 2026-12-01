@@ -949,3 +949,38 @@ export interface StaffDashboard {
     };
     recent_messages: Message[];
 }
+
+// Leaderboards types
+export type LeaderboardBoard = 'xp' | 'wins' | 'activity';
+export type LeaderboardPeriod = 'all' | 'month' | 'week';
+export type LeaderboardGameSlug = 'plinko' | 'slots' | 'rocket' | 'hilo';
+
+export interface LeaderboardEntry {
+    rank: number;
+    user_id: number;
+    username: string;
+    avatar: string | null;
+    tier_slug: string;
+    tier_label: string;
+    score: number | string;
+    game: LeaderboardGameSlug | null;
+    achieved_at: string | null;
+}
+
+export interface LeaderboardMe {
+    rank: number | null;
+    score: number | string;
+    gap_to_next: number | string | null;
+    entry: LeaderboardEntry | null;
+}
+
+export interface LeaderboardResponse {
+    board: LeaderboardBoard;
+    period: LeaderboardPeriod;
+    game: LeaderboardGameSlug | null;
+    period_start: string | null;
+    resets_at: string | null;
+    total: number;
+    entries: LeaderboardEntry[];
+    me: LeaderboardMe | null;
+}

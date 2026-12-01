@@ -1,0 +1,244 @@
+.sidebarStack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.positionCard,
+.climbCard {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+}
+
+.positionCard {
+    border-color: rgba(245, 197, 66, 0.3);
+    background: linear-gradient(155deg, rgba(122, 45, 240, 0.16), rgba(255, 255, 255, 0.04));
+}
+
+.cardEyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d6c8f5;
+}
+
+.rankHeadline {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.bigRank {
+    font-family: var(--font-display), sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    color: #f5c542;
+    font-variant-numeric: tabular-nums;
+}
+
+.ofTotal {
+    font-size: 13px;
+    color: #b3b0c4;
+}
+
+.profileRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.14);
+}
+
+.profileText {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.username {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.tierChip {
+    padding: 2px 8px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.myScore {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.leaderBadge {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(245, 197, 66, 0.14);
+    border: 1px solid rgba(245, 197, 66, 0.34);
+    color: #f5c542;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.progressBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.progressTrack {
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.progressFill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #7a2df0, #f5c542);
+}
+
+.gapLine {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d6c8f5;
+}
+
+.unrankedText {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #b3b0c4;
+}
+
+.climbTitle {
+    margin: 0;
+    font-family: var(--font-display), sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.climbList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.climbLink {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(168, 110, 255, 0.14);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.climbLink:hover {
+    background: rgba(122, 45, 240, 0.16);
+    border-color: rgba(168, 110, 255, 0.36);
+}
+
+.climbLink:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+.climbIcon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.climbLabel {
+    flex: 1;
+}
+
+.climbArrow {
+    color: #b3b0c4;
+}
+
+@media (max-width: 1023px) {
+    .positionCard {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .climbLink {
+        transition: none;
+    }
+}
+
+:global(html[data-theme='light']) .climbCard {
+    background: #ffffff;
+    border-color: rgba(124, 58, 237, 0.16);
+}
+
+:global(html[data-theme='light']) .positionCard {
+    background: linear-gradient(155deg, rgba(122, 45, 240, 0.08), #ffffff);
+    border-color: rgba(217, 119, 6, 0.34);
+}
+
+:global(html[data-theme='light']) .cardEyebrow,
+:global(html[data-theme='light']) .gapLine {
+    color: #5b21b6;
+}
+
+:global(html[data-theme='light']) .bigRank,
+:global(html[data-theme='light']) .leaderBadge {
+    color: #9a6700;
+}
+
+:global(html[data-theme='light']) .ofTotal,
+:global(html[data-theme='light']) .unrankedText,
+:global(html[data-theme='light']) .climbArrow {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .profileRow,
+:global(html[data-theme='light']) .climbLink {
+    background: rgba(124, 58, 237, 0.03);
+    border-color: rgba(124, 58, 237, 0.14);
+}
+
+:global(html[data-theme='light']) .progressTrack {
+    background: rgba(124, 58, 237, 0.12);
+}

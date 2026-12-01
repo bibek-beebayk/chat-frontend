@@ -1,0 +1,278 @@
+.podiumSection {
+    width: 100%;
+}
+
+.podiumList {
+    list-style: none;
+    margin: 0;
+    padding: 14px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 16px;
+}
+
+.podiumOne {
+    grid-template-columns: minmax(0, 320px);
+    justify-content: center;
+}
+
+.podiumTwo {
+    grid-template-columns: repeat(2, minmax(0, 300px));
+    justify-content: center;
+}
+
+.podiumCard {
+    position: relative;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.podiumCard:hover {
+    transform: translateY(-2px);
+}
+
+.firstCard {
+    padding-top: 12px;
+    padding-bottom: 10px;
+    border-color: rgba(245, 197, 66, 0.55);
+    background: linear-gradient(
+        180deg,
+        rgba(245, 197, 66, 0.13) 0%,
+        rgba(122, 45, 240, 0.12) 60%,
+        rgba(255, 255, 255, 0.04) 100%
+    );
+    box-shadow: 0 0 32px rgba(245, 197, 66, 0.14);
+}
+
+.secondCard {
+    border-color: rgba(192, 199, 209, 0.38);
+}
+
+.thirdCard {
+    border-color: rgba(205, 127, 50, 0.4);
+}
+
+.meCard {
+    box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.65);
+}
+
+.crown {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 26px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 10px rgba(245, 197, 66, 0.45));
+    pointer-events: none;
+}
+
+.cardLink {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 22px 14px 18px;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 20px;
+}
+
+.cardLink:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+.avatarWrap {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.avatarFirst,
+.avatarOther {
+    border-radius: 9999px;
+    padding: 3px;
+}
+
+.firstCard .avatarFirst {
+    background: linear-gradient(135deg, #f5c542, #fde68a);
+}
+
+.secondCard .avatarOther {
+    background: linear-gradient(135deg, #c0c7d1, #94a3b8);
+}
+
+.thirdCard .avatarOther {
+    background: linear-gradient(135deg, #cd7f32, #9a5a1a);
+}
+
+.medalBadge {
+    margin-top: -12px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    background: #170d2c;
+    border: 1px solid rgba(168, 110, 255, 0.32);
+    font-size: 11px;
+    font-weight: 800;
+    color: #ffffff;
+    white-space: nowrap;
+    z-index: 2;
+}
+
+.firstCard .medalBadge {
+    border-color: rgba(245, 197, 66, 0.6);
+    color: #f5c542;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+.username {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+}
+
+.youPill {
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background: rgba(245, 197, 66, 0.18);
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    color: #f5c542;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.tierChip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.score {
+    font-family: var(--font-display), sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.firstCard .score {
+    font-size: 26px;
+    color: #f5c542;
+}
+
+.gameTag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #b3b0c4;
+}
+
+@media (max-width: 767px) {
+    .podiumList {
+        gap: 8px;
+        padding-top: 10px;
+    }
+
+    .cardLink {
+        padding: 16px 6px 12px;
+        gap: 5px;
+    }
+
+    .avatarFirst > * {
+        width: 56px !important;
+        height: 56px !important;
+    }
+
+    .avatarOther > * {
+        width: 46px !important;
+        height: 46px !important;
+    }
+
+    .crown {
+        font-size: 20px;
+        top: -12px;
+    }
+
+    .username {
+        font-size: 12px;
+        max-width: 96px;
+    }
+
+    .tierChip {
+        font-size: 10px;
+        padding: 1px 6px;
+    }
+
+    .score {
+        font-size: 14px;
+    }
+
+    .firstCard .score {
+        font-size: 16px;
+    }
+
+    .medalBadge {
+        font-size: 10px;
+        padding: 1px 7px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .podiumCard {
+        transition: none;
+    }
+}
+
+:global(html[data-theme='light']) .podiumCard {
+    background: #ffffff;
+    border-color: rgba(124, 58, 237, 0.16);
+}
+
+:global(html[data-theme='light']) .firstCard {
+    background: linear-gradient(180deg, rgba(245, 197, 66, 0.16) 0%, #ffffff 70%);
+    border-color: rgba(217, 119, 6, 0.45);
+}
+
+:global(html[data-theme='light']) .firstCard .score {
+    color: #b45309;
+}
+
+:global(html[data-theme='light']) .medalBadge {
+    background: #ffffff;
+    color: var(--color-text-primary);
+    border-color: rgba(124, 58, 237, 0.24);
+}
+
+:global(html[data-theme='light']) .firstCard .medalBadge {
+    color: #9a6700;
+    border-color: rgba(217, 119, 6, 0.45);
+}
+
+:global(html[data-theme='light']) .gameTag {
+    color: var(--color-text-secondary);
+}

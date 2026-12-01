@@ -1,0 +1,95 @@
+.stickyBar {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .stickyBar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        z-index: 1050;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: rgba(24, 14, 46, 0.94);
+        border: 1px solid rgba(245, 197, 66, 0.45);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
+
+    .rank {
+        font-family: var(--font-display), sans-serif;
+        font-size: 18px;
+        font-weight: 800;
+        color: #f5c542;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+    }
+
+    .info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .primary {
+        font-size: 13px;
+        font-weight: 700;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .secondary {
+        font-size: 11px;
+        color: #d6c8f5;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .climbBtn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #f5c542, #e5a918);
+        color: #1a1205;
+        font-size: 13px;
+        font-weight: 800;
+        text-decoration: none;
+        flex-shrink: 0;
+    }
+
+    .climbBtn:focus-visible {
+        outline: 2px solid var(--brand-gold);
+        outline-offset: 2px;
+    }
+
+    :global(html[data-theme='light']) .stickyBar {
+        background: rgba(255, 255, 255, 0.96);
+        border-color: rgba(217, 119, 6, 0.45);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    :global(html[data-theme='light']) .rank {
+        color: #9a6700;
+    }
+
+    :global(html[data-theme='light']) .primary {
+        color: var(--color-text-primary);
+    }
+
+    :global(html[data-theme='light']) .secondary {
+        color: var(--color-text-secondary);
+    }
+}
