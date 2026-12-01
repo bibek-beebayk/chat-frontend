@@ -570,9 +570,7 @@ export const FloatingChat: React.FC = () => {
                     aria-label={isEventPage ? 'Open Event Support chat (drag to move)' : 'Open Live Support chat (drag to move)'}
                 >
                     <span className={styles.launcherIcon} aria-hidden="true">💬</span>
-                    <span className={styles.launcherLabel}>
-                        {isEventPage ? 'Event Support' : 'Live Support'}
-                    </span>
+                    <span className={styles.launcherLabel}>Support</span>
                     {unreadCount > 0 && (
                         <span className={styles.unreadBadge}>
                             {unreadCount > 99 ? '99+' : unreadCount}
