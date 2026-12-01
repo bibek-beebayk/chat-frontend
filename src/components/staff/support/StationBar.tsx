@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SupportRoom, SupportSummary } from '@/types';
 import { ConfirmDialog } from '@/components/staff/ConfirmDialog';
 import { formatWaitDuration } from '@/components/staff/formatters';
@@ -36,6 +36,16 @@ export function StationBar({
     const [endShiftOpen, setEndShiftOpen] = useState(false);
     const [takeOverTarget, setTakeOverTarget] = useState<SupportRoom | null>(null);
     const [dialogBusy, setDialogBusy] = useState(false);
+    const [mobileExpanded, setMobileExpanded] = useState(false);
+
+    // Auto-hide toast after 4 seconds so it never permanently occupies screen space.
+    useEffect(() => {
+        if (!toast) return;
+        const timer = window.setTimeout(() => {
+            onDismissToast();
+        }, 4000);
+        return () => window.clearTimeout(timer);
+    }, [toast, onDismissToast]);
 
     const myStations = stations.filter((s) => s.staff?.id === currentUserId);
     const myWaiting = myStations.reduce((sum, s) => sum + (s.waiting_chats || 0), 0);
@@ -68,6 +78,40 @@ export function StationBar({
 
     return (
         <section className={styles.bar} aria-label="Support stations bar">
+            {/* Mobile compact 1-row bar (collapsed by default) */}
+            <div className={styles.mobileCompactRow}>
+                <button
+                    type="button"
+                    className={styles.mobileSummaryToggle}
+                    aria-expanded={mobileExpanded}
+                    aria-label={mobileExpanded ? 'Collapse station details' : 'Expand station details'}
+                    onClick={() => setMobileExpanded((prev) => !prev)}
+                >
+                    <span
+                        className={`${styles.dutyDot} ${onDuty ? styles.dutyDotOn : styles.dutyDotOff}`}
+                        aria-hidden="true"
+                    />
+                    <span className={styles.mobileSummaryText}>
+                        {onDuty
+                            ? `On duty · ${myStations.length} ${myStations.length === 1 ? 'station' : 'stations'}`
+                            : 'Off duty'}
+                    </span>
+                    <span
+                        className={`${styles.countPill} ${myWaiting > 0 ? styles.countPillHot : ''}`}
+                    >
+                        {myWaiting} waiting
+                    </span>
+                    <span
+                        className={`${styles.mobileChevron} ${mobileExpanded ? styles.mobileChevronOpen : ''}`}
+                        aria-hidden="true"
+                    >
+                        ▾
+                    </span>
+                </button>
+            </div>
+
+            {/* Desktop always-visible body; mobile collapsible drawer */}
+            <div className={`${styles.barBody} ${mobileExpanded ? styles.barBodyMobileOpen : ''}`}>
             {/* Row 1: Duty status + End shift */}
             <div className={styles.topRow}>
                 <div className={styles.dutyStatus}>
@@ -264,6 +308,7 @@ export function StationBar({
                     </div>
                 </div>
             )}
+            </div>
 
             {/* End Shift Confirm */}
             <ConfirmDialog

@@ -47,6 +47,56 @@
     min-height: 520px;
 }
 
+.staffDeskHeaderWrap {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+}
+
+.staffDeskTitleRow {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+    min-width: 0;
+    width: 100%;
+}
+
+.staffDeskTitle {
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin: 0;
+}
+
+.staffDeskLive {
+    color: var(--color-text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.chatHeaderTitleWrap {
+    align-items: center;
+    display: flex;
+    gap: 0.35rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.chatHeaderTitle {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 @media (max-width: 1200px) {
     .staffDeskGrid {
         grid-template-columns: 300px minmax(0, 1fr);
@@ -1791,6 +1841,182 @@
     .clientLayout .chatArea {
         width: 100%;
         flex: 1;
+    }
+
+    /* Staff Support Desk Mobile Two-Screen Layout (overrides legacy mini-sidebar rules) */
+    .staffMobileMain {
+        box-sizing: border-box;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        height: 100%;
+        max-height: 100%;
+        max-width: 100%;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+        padding: 0 !important;
+        width: 100%;
+    }
+
+    .staffMobileContainer {
+        box-sizing: border-box;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        height: 100%;
+        max-width: 100%;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .staffMobileContainer .staffDeskHeaderWrap {
+        gap: 0.45rem;
+        margin-bottom: 0.45rem;
+        padding: 0.25rem 0.25rem 0;
+    }
+
+    .staffMobileContainer .staffDeskTitle {
+        font-size: 1.1rem;
+    }
+
+    .staffMobileContainer .staffDeskLive {
+        font-size: 0.7rem;
+    }
+
+    .staffMobileScrollPane {
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.25rem;
+        width: 100%;
+    }
+
+    .chatContainer.staffMobileDeskContainer {
+        box-sizing: border-box;
+        display: flex !important;
+        flex: 1;
+        flex-direction: column !important;
+        gap: 0 !important;
+        height: auto !important;
+        max-width: 100%;
+        min-height: 0 !important;
+        min-width: 0;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .chatContainer.staffMobileDeskContainer .roomList.staffMobileListPane {
+        border: none !important;
+        border-radius: 14px !important;
+        box-sizing: border-box;
+        display: flex !important;
+        flex: 1 !important;
+        flex-direction: column !important;
+        height: auto !important;
+        max-height: none !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .chatContainer.staffMobileDeskContainer .roomList.staffMobileListPane .rooms {
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+        display: flex !important;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.4rem;
+        width: 100%;
+    }
+
+    .chatContainer.staffMobileDeskContainer .chatArea.staffMobileChatPane {
+        border: none !important;
+        border-radius: 0 !important;
+        box-sizing: border-box;
+        display: flex !important;
+        flex: 1 !important;
+        flex-direction: column !important;
+        height: auto !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        width: 100% !important;
+    }
+
+    .staffMobileChatPane .chatHeader {
+        box-sizing: border-box;
+        flex-shrink: 0;
+        gap: 0.45rem;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.55rem 0.65rem;
+        width: 100%;
+    }
+
+    .staffMobileChatPane .chatHeaderActions {
+        flex-shrink: 0;
+        gap: 0.35rem;
+    }
+
+    .staffMobileChatPane .messagesContainer {
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+        flex: 1 1 0%;
+        min-height: 0;
+        min-width: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.65rem;
+        width: 100%;
+    }
+
+    .staffMobileChatPane .message {
+        max-width: 85%;
+        min-width: 0;
+    }
+
+    .staffMobileChatPane .messageContent {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .staffMobileChatPane .messageForm {
+        align-items: center;
+        box-sizing: border-box;
+        display: flex;
+        flex-shrink: 0;
+        gap: 6px;
+        max-width: 100%;
+        min-width: 0;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+        width: 100%;
+    }
+
+    .staffMobileChatPane .messageInput {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .staffMobileChatPane .sendButton {
+        flex-shrink: 0;
     }
 }
 

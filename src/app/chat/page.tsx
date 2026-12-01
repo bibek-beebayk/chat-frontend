@@ -67,6 +67,7 @@ function ChatPageContent() {
     const [staffChatFilter, setStaffChatFilter] = useState<StaffChatFilter>('all');
     const [staffStationFilter, setStaffStationFilter] = useState<number | 'all'>('all');
     const [contextSheetOpen, setContextSheetOpen] = useState(false);
+    const [staffMobileView, setStaffMobileView] = useState<'list' | 'chat'>('list');
     const [rooms, setRooms] = useState<Room[]>([]);
     const [selectedRoom, setSelectedRoom] = useState<number | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
@@ -303,6 +304,9 @@ function ChatPageContent() {
         wsBaselineRef.current = wsMessages.length;
         if (updateUrlForNonStaff && user?.user_type !== 'staff') {
             router.replace(`/chat?room_id=${roomId}`);
+        }
+        if (user?.user_type === 'staff' && isMobileViewport) {
+            setStaffMobileView('chat');
         }
     };
 
@@ -1678,15 +1682,23 @@ function ChatPageContent() {
         );
     }
 
+    const isStaffMobile = user.user_type === 'staff' && isMobileViewport;
+    const isStaffMobileList = isStaffMobile && mySupportRooms.length > 0 && staffMobileView === 'list';
+    const isStaffMobileChat = isStaffMobile && mySupportRooms.length > 0 && staffMobileView === 'chat';
+
     return (
         <DashboardLayout>
-            <main className={styles.main} onClick={initAudio} onTouchStart={initAudio}>
-                <div className={styles.container}>
-                    {user.user_type === 'staff' && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '0.85rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-                                <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900 }}>Support desk</h1>
-                                <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>
+            <main
+                className={`${styles.main} ${isStaffMobile ? styles.staffMobileMain : ''}`}
+                onClick={initAudio}
+                onTouchStart={initAudio}
+            >
+                <div className={`${styles.container} ${isStaffMobile ? styles.staffMobileContainer : ''}`}>
+                    {user.user_type === 'staff' && !isStaffMobileChat && (
+                        <div className={styles.staffDeskHeaderWrap}>
+                            <div className={styles.staffDeskTitleRow}>
+                                <h1 className={styles.staffDeskTitle}>Support desk</h1>
+                                <span className={styles.staffDeskLive}>
                                     Live · updated every 5s
                                 </span>
                             </div>
@@ -1707,19 +1719,33 @@ function ChatPageContent() {
                     )}
 
                     {user.user_type === 'staff' && mySupportRooms.length === 0 ? (
-                        <OffDutyPanel
-                            stations={supportRooms}
-                            summary={supportSummary}
-                            busyStationId={stationBusyId}
-                            busyGlobal={stationBusyGlobal}
-                            onJoinAll={handleJoinAllStations}
-                            onJoinStation={handleJoinStation}
-                            onTakeOverStation={handleTakeOverStation}
-                        />
+                        <div className={isStaffMobile ? styles.staffMobileScrollPane : undefined}>
+                            <OffDutyPanel
+                                stations={supportRooms}
+                                summary={supportSummary}
+                                busyStationId={stationBusyId}
+                                busyGlobal={stationBusyGlobal}
+                                onJoinAll={handleJoinAllStations}
+                                onJoinStation={handleJoinStation}
+                                onTakeOverStation={handleTakeOverStation}
+                            />
+                        </div>
                     ) : (
-                    <div className={`${styles.chatContainer} ${user.user_type !== 'staff' || isMobileViewport ? styles.clientLayout : styles.staffDeskGrid}`}>
-                        {!isMobileViewport && (
-                            <div className={`${styles.roomList} glass ${!showRoomList && user.user_type !== 'staff' ? styles.hidden : ''}`}>
+                    <div
+                        className={`${styles.chatContainer} ${
+                            isStaffMobile
+                                ? styles.staffMobileDeskContainer
+                                : user.user_type !== 'staff' || isMobileViewport
+                                  ? styles.clientLayout
+                                  : styles.staffDeskGrid
+                        }`}
+                    >
+                        {(!isMobileViewport || isStaffMobileList) && (
+                            <div
+                                className={`${styles.roomList} glass ${
+                                    isStaffMobileList ? styles.staffMobileListPane : ''
+                                } ${!showRoomList && user.user_type !== 'staff' ? styles.hidden : ''}`}
+                            >
                                 {user.user_type === 'staff' ? (
                                     <StaffChatListHeader
                                         search={staffChatSearch}
@@ -1879,10 +1905,11 @@ function ChatPageContent() {
                             </div>
                         )}
 
-                        <div className={`${styles.chatArea} glass`}>
+                        {!isStaffMobileList && (
+                        <div className={`${styles.chatArea} glass ${isStaffMobileChat ? styles.staffMobileChatPane : ''}`}>
                             <div className={styles.chatHeader}>
                                 {/* Left Side: Title & Back Button */}
-                                <div style={{ display: 'flex', alignItems: 'center' }}>
+                                <div className={styles.chatHeaderTitleWrap}>
                                     {/* Back Button for non-staff */}
                                     {user.user_type !== 'staff' && !isMobileViewport && (
                                         <button
@@ -1892,12 +1919,18 @@ function ChatPageContent() {
                                             ←
                                         </button>
                                     )}
-                                    {/* Mobile: back to the chat list page (distinct from the in-page "Chats" switcher) */}
+                                    {/* Mobile: back to list (staff -> in-page list screen, non-staff -> /chats) */}
                                     {isMobileViewport && (
                                         <button
                                             type="button"
                                             className={styles.mobileBackButton}
-                                            onClick={() => router.push('/chats')}
+                                            onClick={() => {
+                                                if (user.user_type === 'staff') {
+                                                    setStaffMobileView('list');
+                                                } else {
+                                                    router.push('/chats');
+                                                }
+                                            }}
                                             aria-label="Back to chat list"
                                         >
                                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -1905,7 +1938,7 @@ function ChatPageContent() {
                                             </svg>
                                         </button>
                                     )}
-                                    <h2>
+                                    <h2 className={styles.chatHeaderTitle}>
                                         {user.user_type === 'staff'
                                             ? (selectedRoomData
                                                 ? (selectedRoomData.client ? `${selectedRoomData.client.username}` : selectedRoomData.name)
@@ -1926,7 +1959,7 @@ function ChatPageContent() {
                                             Info
                                         </button>
                                     )}
-                                    {isMobileViewport && (
+                                    {isMobileViewport && user.user_type !== 'staff' && (
                                         <button
                                             className={styles.headerActionBtn}
                                             onClick={() => setChatSwitcherOpen(true)}
@@ -2522,6 +2555,7 @@ function ChatPageContent() {
                                 )}
                             </form>
                         </div>
+                        )}
                         {user.user_type === 'staff' && !isMobileViewport && (
                             <PlayerContextPanel
                                 room={selectedRoomData || null}

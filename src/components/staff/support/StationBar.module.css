@@ -2,11 +2,63 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(168, 110, 255, 0.18);
     border-radius: 18px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 0.7rem;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.85rem 1rem;
+    width: 100%;
+}
+
+.mobileCompactRow {
+    display: none;
+}
+
+.barBody {
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
-    padding: 0.85rem 1rem;
+    min-width: 0;
     width: 100%;
+}
+
+.mobileSummaryToggle {
+    align-items: center;
+    background: transparent;
+    border: none;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    display: flex;
+    gap: 0.5rem;
+    min-height: 44px;
+    min-width: 0;
+    padding: 0.25rem 0;
+    text-align: left;
+    width: 100%;
+}
+
+.mobileSummaryText {
+    flex: 1;
+    font-size: 0.84rem;
+    font-weight: 800;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobileChevron {
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    transition: transform 0.18s ease;
+}
+
+.mobileChevronOpen {
+    transform: rotate(180deg);
 }
 
 .topRow {
@@ -304,4 +356,72 @@
 :global(html[data-theme='light']) .toastError {
     background: rgba(254, 226, 226, 0.85);
     color: #991b1b;
+}
+
+@media (max-width: 768px) {
+    .bar {
+        border-radius: 14px;
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+    }
+
+    .mobileCompactRow {
+        display: flex;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .barBody {
+        display: none;
+        padding-bottom: 0.4rem;
+    }
+
+    .barBodyMobileOpen {
+        border-top: 1px solid rgba(168, 110, 255, 0.16);
+        display: flex;
+        padding-top: 0.55rem;
+    }
+
+    .topRow .dutyStatus {
+        display: none;
+    }
+
+    .topRow {
+        justify-content: flex-end;
+    }
+
+    .chipsRow {
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+    }
+
+    .chip {
+        max-width: 280px;
+        min-width: 0;
+    }
+
+    .chipMain {
+        min-width: 0;
+    }
+
+    .chipText {
+        min-width: 0;
+    }
+
+    .chipName,
+    .chipSub {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .joinChipBtn,
+    .leaveChipBtn,
+    .takeOverChipBtn,
+    .endShiftBtn,
+    .alertJoinBtn {
+        min-height: 40px;
+        padding: 0.35rem 0.75rem;
+    }
 }
