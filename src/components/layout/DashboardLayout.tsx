@@ -3,6 +3,7 @@ import styles from './DashboardLayout.module.css';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
 import { MobileBottomNav } from './MobileBottomNav';
+import { useStationHeartbeat } from '@/hooks/useStationHeartbeat';
 
 interface DashboardLayoutProps {
     children: React.ReactNode;
@@ -11,6 +12,7 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ children, rightSidebar, hideSidebar }: DashboardLayoutProps) {
+    useStationHeartbeat();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     useEffect(() => {

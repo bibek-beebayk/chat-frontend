@@ -40,6 +40,19 @@
     height: calc(100vh - 120px);
 }
 
+.staffDeskGrid {
+    grid-template-columns: 330px minmax(0, 1fr) 300px;
+    gap: var(--spacing-md);
+    height: calc(100vh - 220px);
+    min-height: 520px;
+}
+
+@media (max-width: 1200px) {
+    .staffDeskGrid {
+        grid-template-columns: 300px minmax(0, 1fr);
+    }
+}
+
 .clientLayout {
     grid-template-columns: 290px 1fr;
 }

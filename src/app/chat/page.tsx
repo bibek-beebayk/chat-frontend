@@ -9,8 +9,19 @@ import { useWebSocket } from '@/hooks/useWebSocket';
 import { useTypingThrottle } from '@/hooks/useTypingThrottle';
 import { apiClient } from '@/lib/api';
 import { parsePostSharePayload } from '@/lib/posts';
-import { Room, Message, SupportRoom, GroupDiscoverItem, GroupJoinRequestItem, User } from '@/types';
+import { supportDeskApi } from '@/lib/supportDesk';
+import { emitStationsChanged } from '@/hooks/useStationHeartbeat';
+import { Room, Message, SupportRoom, SupportSummary, GroupDiscoverItem, GroupJoinRequestItem, User } from '@/types';
 import { MessageActionMenu } from '@/components/chat/MessageActionMenu';
+import { StationBar } from '@/components/staff/support/StationBar';
+import { OffDutyPanel } from '@/components/staff/support/OffDutyPanel';
+import {
+    StaffChatFilter,
+    StaffChatListHeader,
+    filterAndSortStaffRooms,
+} from '@/components/staff/support/StaffChatListHeader';
+import { StaffChatRow } from '@/components/staff/support/StaffChatRow';
+import { PlayerContextPanel } from '@/components/staff/support/PlayerContextPanel';
 import { Modal } from '@/components/ui/Modal';
 import { Toast } from '@/components/ui/Toast';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
@@ -41,19 +52,20 @@ function ChatPageContent() {
         if (Number.isFinite(requestedRoomIdParam)) return;
         router.replace('/chats');
     }, [requestedRoomIdParam, router, user]);
-    const [supportRooms, setSupportRooms] = useState<any[]>([]);
-    // Multi-room support
-    const [mySupportRooms, setMySupportRooms] = useState<any[]>([]);
-    // const [mySupportRoom, setMySupportRoom] = useState<any>(null); // Legacy
-
-    // Station Browser & Menu State
-    const [showStationBrowser, setShowStationBrowser] = useState(false);
-    const [showQueueMenu, setShowQueueMenu] = useState(false);
-
-    // Modal State
-    const [leaveModalOpen, setLeaveModalOpen] = useState(false);
-    const [leaveAllModalOpen, setLeaveAllModalOpen] = useState(false);
-    const [roomToLeave, setRoomToLeave] = useState<number | null>(null);
+    const [supportRooms, setSupportRooms] = useState<SupportRoom[]>([]);
+    const [mySupportRooms, setMySupportRooms] = useState<SupportRoom[]>([]);
+    const [supportSummary, setSupportSummary] = useState<SupportSummary | null>(null);
+    const [stationBusyId, setStationBusyId] = useState<number | null>(null);
+    const [stationBusyGlobal, setStationBusyGlobal] = useState(false);
+    const [deskToast, setDeskToast] = useState<{
+        text: string;
+        tone: 'success' | 'error';
+        undoStationId?: number;
+    } | null>(null);
+    const [staffChatSearch, setStaffChatSearch] = useState('');
+    const [staffChatFilter, setStaffChatFilter] = useState<StaffChatFilter>('all');
+    const [staffStationFilter, setStaffStationFilter] = useState<number | 'all'>('all');
+    const [contextSheetOpen, setContextSheetOpen] = useState(false);
     const [rooms, setRooms] = useState<Room[]>([]);
     const [selectedRoom, setSelectedRoom] = useState<number | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
@@ -675,42 +687,65 @@ function ChatPageContent() {
         }
     };
 
-    // Looad Support Rooms (for Staff)
-    useEffect(() => {
-        if (user && user.user_type === 'staff') {
-            const loadSupportRooms = async () => {
-                try {
-                    const data = await apiClient.get<any[]>('/api/support-rooms/');
-                    setSupportRooms(data);
-                    // Check if I am already in any rooms
-                    const myRooms = data.filter(r => r.staff?.id === user.id);
-                    setMySupportRooms(myRooms);
-                } catch (error) {
-                    console.error('Error loading support rooms:', error);
-                }
-            };
-            loadSupportRooms();
-            // Poll for updates? Or just load once.
-            const interval = setInterval(loadSupportRooms, 5000); // Polling for status updates
-            return () => clearInterval(interval);
+    // Load Support Rooms + Summary (for Staff), paused while tab is hidden
+    const refreshSupportDesk = async () => {
+        if (!user || user.user_type !== 'staff') return;
+        try {
+            const [stationsData, summaryData] = await Promise.all([
+                supportDeskApi.listStations(),
+                supportDeskApi.summary(),
+            ]);
+            setSupportRooms(stationsData);
+            const myRooms = stationsData.filter((r) => r.staff?.id === user.id);
+            setMySupportRooms(myRooms);
+            setSupportSummary(summaryData);
+            emitStationsChanged(myRooms.length);
+        } catch (error) {
+            console.error('Error loading support rooms:', error);
         }
+    };
+
+    useEffect(() => {
+        if (!user || user.user_type !== 'staff') return;
+        void refreshSupportDesk();
+        const interval = setInterval(() => {
+            if (!document.hidden) void refreshSupportDesk();
+        }, 5000);
+        const onVisible = () => {
+            if (!document.hidden) void refreshSupportDesk();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        return () => {
+            clearInterval(interval);
+            document.removeEventListener('visibilitychange', onVisible);
+        };
     }, [user]);
 
-    // Load Chats (If Player or Staff in Support Room)
+    // Load Chats (If Player or Staff in Support Room), paused while tab is hidden
     useEffect(() => {
-        if (user) {
-            if (user.user_type !== 'staff' || mySupportRooms.length > 0) {
-                fetchRooms();
-                fetchMessageRequests();
-                // set interval to refresh rooms list (new requests)
-                const interval = setInterval(() => {
+        if (!user) return;
+        if (user.user_type !== 'staff' || mySupportRooms.length > 0) {
+            fetchRooms();
+            fetchMessageRequests();
+            const interval = setInterval(() => {
+                if (!document.hidden) {
                     fetchRooms();
                     fetchMessageRequests();
-                }, 5000);
-                return () => clearInterval(interval);
-            } else {
-                setLoading(false);
-            }
+                }
+            }, 5000);
+            const onVisible = () => {
+                if (!document.hidden) {
+                    fetchRooms();
+                    fetchMessageRequests();
+                }
+            };
+            document.addEventListener('visibilitychange', onVisible);
+            return () => {
+                clearInterval(interval);
+                document.removeEventListener('visibilitychange', onVisible);
+            };
+        } else {
+            setLoading(false);
         }
     }, [user, mySupportRooms.length]);
 
@@ -1339,81 +1374,119 @@ function ChatPageContent() {
         };
     }, [user, selectedRoom]);
 
-    const handleEnterSupportRoom = async (roomId: number) => {
+    const handleJoinStation = async (station: SupportRoom) => {
+        setStationBusyId(station.id);
         try {
-            const res = await apiClient.post<any>(`/api/support-rooms/${roomId}/enter/`);
-            // Add to our list
-            setMySupportRooms(prev => [...prev, res.room]);
-
-            // Refresh rooms list
-            const updatedRooms = supportRooms.map(r =>
-                r.id === roomId ? res.room : r
-            );
-            setSupportRooms(updatedRooms);
-
-            // Refresh chats
+            const res = await supportDeskApi.enter(station.id);
+            const waiting = res.room?.waiting_chats ?? station.waiting_chats ?? 0;
+            await refreshSupportDesk();
             await fetchRooms();
-        } catch (error: any) {
-            console.error('Error entering room:', error);
-            showToast(error.response?.data?.error || 'Failed to enter room', 'error');
+            setDeskToast({
+                text: `You joined ${station.name}. ${waiting} waiting ${waiting === 1 ? 'chat' : 'chats'} in queue.`,
+                tone: 'success',
+                undoStationId: station.id,
+            });
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to join station.';
+            const conflict = msg.toLowerCase().includes('occupied') || msg.toLowerCase().includes('active');
+            setDeskToast({
+                text: conflict ? 'Someone just took that station.' : msg,
+                tone: 'error',
+            });
+            await refreshSupportDesk();
+        } finally {
+            setStationBusyId(null);
         }
     };
 
-    const handleLeaveSupportRoom = (roomId: number) => {
-        setRoomToLeave(roomId);
-        setLeaveModalOpen(true);
-    };
-
-    const confirmLeaveRoom = async () => {
-        if (!roomToLeave) return;
-
+    const handleLeaveStation = async (station: SupportRoom) => {
+        setStationBusyId(station.id);
         try {
-            console.log('Sending leave request for room:', roomToLeave);
-            await apiClient.post(`/api/support-rooms/${roomToLeave}/leave/`);
-
-            // Remove from our list
-            setMySupportRooms(prev => prev.filter(r => r.id !== roomToLeave));
-
-            // Update master list
-            const updatedRooms = supportRooms.map(r =>
-                r.id === roomToLeave ? { ...r, staff: null, is_active: false } : r
-            );
-            setSupportRooms(updatedRooms);
-
-            // Refresh chats
+            await supportDeskApi.leave(station.id);
+            await refreshSupportDesk();
             await fetchRooms();
-            setLeaveModalOpen(false);
-            setRoomToLeave(null);
-        } catch (error) {
-            console.error('Error leaving room:', error);
-            showToast('Failed to leave room. Please check console.', 'error');
+            setDeskToast({ text: `Left ${station.name}.`, tone: 'success' });
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to leave station.';
+            setDeskToast({ text: msg, tone: 'error' });
+        } finally {
+            setStationBusyId(null);
         }
     };
 
-    const confirmLeaveAllRooms = async () => {
+    const handleTakeOverStation = async (station: SupportRoom) => {
+        setStationBusyId(station.id);
         try {
-            await Promise.all(mySupportRooms.map(r => apiClient.post(`/api/support-rooms/${r.id}/leave/`)));
-
-            setMySupportRooms([]);
-
-            // Update master list to clear all occupations by self
-            // Note: This matches simple optimistic update, real sync happens on fetchRooms
-            setSupportRooms(prev => prev.map(r => {
-                // if it was my room, clear it
-                if (mySupportRooms.some(mr => mr.id === r.id)) {
-                    return { ...r, staff: null, is_active: false };
-                }
-                return r;
-            }));
-
-            // Refresh chats
+            await supportDeskApi.takeOver(station.id);
+            await refreshSupportDesk();
             await fetchRooms();
-            setLeaveAllModalOpen(false);
-        } catch (error) {
-            console.error('Error leaving all rooms:', error);
-            showToast('Failed to leave some rooms. Please check console.', 'error');
+            setDeskToast({ text: `Took over ${station.name}.`, tone: 'success' });
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to take over station.';
+            const conflict = msg.toLowerCase().includes('active');
+            setDeskToast({
+                text: conflict ? 'Someone just took that station.' : msg,
+                tone: 'error',
+            });
+            await refreshSupportDesk();
+        } finally {
+            setStationBusyId(null);
         }
     };
+
+    const handleJoinAllStations = async () => {
+        setStationBusyGlobal(true);
+        try {
+            const res = await supportDeskApi.joinAll();
+            await refreshSupportDesk();
+            await fetchRooms();
+            setDeskToast({
+                text: `Joined ${res.joined.length} ${res.joined.length === 1 ? 'station' : 'stations'}.`,
+                tone: 'success',
+            });
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to start shift.';
+            setDeskToast({ text: msg, tone: 'error' });
+        } finally {
+            setStationBusyGlobal(false);
+        }
+    };
+
+    const handleLeaveAllStations = async () => {
+        setStationBusyGlobal(true);
+        try {
+            await supportDeskApi.leaveAll();
+            setSelectedRoom(null);
+            await refreshSupportDesk();
+            await fetchRooms();
+            setDeskToast({ text: 'Shift ended. You are now off duty.', tone: 'success' });
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to end shift.';
+            setDeskToast({ text: msg, tone: 'error' });
+        } finally {
+            setStationBusyGlobal(false);
+        }
+    };
+
+    const filteredStaffRooms = useMemo(() => {
+        if (!user || user.user_type !== 'staff') return [];
+        return filterAndSortStaffRooms(rooms, {
+            search: staffChatSearch,
+            filter: staffChatFilter,
+            stationFilterId: staffStationFilter,
+            currentUserId: user.id,
+        });
+    }, [rooms, staffChatFilter, staffChatSearch, staffStationFilter, user]);
+
+    const staffFilterCounts = useMemo(() => {
+        if (!user || user.user_type !== 'staff') return { all: 0, mine: 0, unanswered: 0 };
+        return {
+            all: rooms.length,
+            mine: rooms.filter((r) => !r.current_handler || r.current_handler.id === user.id).length,
+            unanswered: rooms.filter((r) => Boolean(r.awaiting_reply)).length,
+        };
+    }, [rooms, user]);
+
     const selectedRoomData = rooms.find(r => r.id === selectedRoom);
     const messageRequestRoomIds = useMemo(
         () => new Set(messageRequestRooms.map((room) => room.id)),
@@ -1604,194 +1677,62 @@ function ChatPageContent() {
         );
     }
 
-    // STAFF VIEW: Selection Mode
-    if (user.user_type === 'staff' && mySupportRooms.length === 0) {
-        return (
-            <DashboardLayout>
-                <main className={styles.main}>
-                    <div className={styles.container}>
-                        <h1 className="gradient-text" style={{ marginBottom: '2rem' }}>Support Workstations</h1>
-
-                        {mySupportRooms.length > 0 && (
-                            <div className={styles.activeRoomIndicator}>
-                                <div className={styles.activeRoomHeader}>Active Queues ({mySupportRooms.length})</div>
-                                <div className={styles.activeRoomList}>
-                                    {mySupportRooms.map(room => (
-                                        <div key={room.id} className={styles.activeRoomItem}>
-                                            <span>{room.name}</span>
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); handleLeaveSupportRoom(room.id); }}
-                                                className={styles.leaveRoomBtn}
-                                                title="Leave Queue"
-                                            >
-                                                ×
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <div className={styles.supportRoomGrid}>
-                            {supportRooms.map(room => {
-                                const isMyRoom = mySupportRooms.some(r => r.id === room.id);
-                                const isOccupied = room.staff && !isMyRoom;
-
-                                return (
-                                    <div
-                                        key={room.id}
-                                        className={`${styles.supportRoomCard} ${isMyRoom ? styles.active : ''} ${isOccupied ? styles.occupied : ''}`}
-                                        onClick={() => !isOccupied && !isMyRoom ? handleEnterSupportRoom(room.id) : null}
-                                    >
-                                        <div className={styles.roomName}>{room.name}</div>
-                                        <div className={styles.roomStatus}>
-                                            {isMyRoom ? 'Active' : isOccupied ? `Occupied by ${room.staff.username}` : 'Available'}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </main>
-
-                <Modal
-                    isOpen={leaveModalOpen}
-                    onClose={() => setLeaveModalOpen(false)}
-                    title="Leave Queue"
-                    footer={
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                            <button
-                                onClick={() => setLeaveModalOpen(false)}
-                                style={{
-                                    padding: '0.5rem 1rem',
-                                    borderRadius: '5px',
-                                    border: '1px solid var(--color-border)',
-                                    background: 'var(--color-bg-tertiary)',
-                                    color: 'var(--color-text-primary)',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={confirmLeaveRoom}
-                                style={{
-                                    padding: '0.5rem 1rem',
-                                    borderRadius: '5px',
-                                    border: 'none',
-                                    background: '#ef4444',
-                                    color: 'white',
-                                    fontWeight: 'bold',
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                Leave Queue
-                            </button>
-                        </div>
-                    }
-                >
-                    <p>Are you sure you want to stop monitoring this queue? You will stop receiving new chats from it.</p>
-                </Modal>
-            </DashboardLayout>
-        );
-    }
-
     return (
         <DashboardLayout>
             <main className={styles.main} onClick={initAudio} onTouchStart={initAudio}>
                 <div className={styles.container}>
-                    {/* Queue Management Menu for Staff */}
                     {user.user_type === 'staff' && (
-                        <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'flex-end', position: 'relative', zIndex: 50 }}>
-                            <div className={styles.queueMenuWrapper}>
-                                <button
-                                    className={styles.queueMenuBtn}
-                                    onClick={() => setShowQueueMenu(!showQueueMenu)}
-                                >
-                                    <span>Stations</span>
-                                    <span style={{
-                                        background: 'var(--color-primary)',
-                                        color: 'white',
-                                        borderRadius: '10px',
-                                        padding: '0 6px',
-                                        fontSize: '0.75rem',
-                                        height: '18px',
-                                        display: 'flex',
-                                        alignItems: 'center'
-                                    }}>
-                                        {mySupportRooms.length}
-                                    </span>
-                                    <span style={{ fontSize: '0.8rem', transform: showQueueMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>▼</span>
-                                </button>
-
-                                {showQueueMenu && (
-                                    <div className={styles.queueMenuDropdown}>
-                                        <div className={styles.queueMenuHeader} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                            <span>Active Stations</span>
-                                            {mySupportRooms.length > 0 && (
-                                                <button
-                                                    onClick={() => setLeaveAllModalOpen(true)}
-                                                    style={{
-                                                        background: 'none',
-                                                        border: 'none',
-                                                        color: '#ef4444',
-                                                        fontSize: '0.75rem',
-                                                        cursor: 'pointer',
-                                                        textDecoration: 'underline'
-                                                    }}
-                                                >
-                                                    Leave All
-                                                </button>
-                                            )}
-                                        </div>
-                                        <div className={styles.queueMenuList}>
-                                            {mySupportRooms.length === 0 && (
-                                                <div style={{ padding: '1rem', color: 'var(--color-text-secondary)', fontSize: '0.9rem', textAlign: 'center' }}>
-                                                    Not monitoring any stations.
-                                                </div>
-                                            )}
-                                            {mySupportRooms.map(room => (
-                                                <div key={room.id} className={styles.queueMenuItem}>
-                                                    <span className={styles.queueMenuItemName}>{room.name}</span>
-                                                    <button
-                                                        className={styles.queueLeaveBtn}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleLeaveSupportRoom(room.id);
-                                                            // Optional: close menu or keep open? Keep open for quick management
-                                                        }}
-                                                        title="Leave Queue"
-                                                    >
-                                                        Leave
-                                                    </button>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <div
-                                            className={styles.queueAddItem}
-                                            onClick={() => {
-                                                setShowStationBrowser(true);
-                                                setShowQueueMenu(false);
-                                            }}
-                                        >
-                                            <span style={{ fontSize: '1.2rem', lineHeight: 1 }}>+</span> Add Queue
-                                        </div>
-                                    </div>
-                                )}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '0.85rem' }}>
+                            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+                                <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 900 }}>Support desk</h1>
+                                <span style={{ fontSize: '0.76rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>
+                                    Live · updated every 5s
+                                </span>
                             </div>
+                            <StationBar
+                                stations={supportRooms}
+                                summary={supportSummary}
+                                currentUserId={user.id}
+                                busyStationId={stationBusyId}
+                                busyGlobal={stationBusyGlobal}
+                                toast={deskToast}
+                                onDismissToast={() => setDeskToast(null)}
+                                onJoinStation={handleJoinStation}
+                                onLeaveStation={handleLeaveStation}
+                                onTakeOverStation={handleTakeOverStation}
+                                onLeaveAll={handleLeaveAllStations}
+                            />
                         </div>
                     )}
 
-                    <div className={`${styles.chatContainer} ${user.user_type !== 'staff' || isMobileViewport ? styles.clientLayout : ''}`}>
+                    {user.user_type === 'staff' && mySupportRooms.length === 0 ? (
+                        <OffDutyPanel
+                            stations={supportRooms}
+                            summary={supportSummary}
+                            busyStationId={stationBusyId}
+                            busyGlobal={stationBusyGlobal}
+                            onJoinAll={handleJoinAllStations}
+                            onJoinStation={handleJoinStation}
+                            onTakeOverStation={handleTakeOverStation}
+                        />
+                    ) : (
+                    <div className={`${styles.chatContainer} ${user.user_type !== 'staff' || isMobileViewport ? styles.clientLayout : styles.staffDeskGrid}`}>
                         {!isMobileViewport && (
                             <div className={`${styles.roomList} glass ${!showRoomList && user.user_type !== 'staff' ? styles.hidden : ''}`}>
+                                {user.user_type === 'staff' ? (
+                                    <StaffChatListHeader
+                                        search={staffChatSearch}
+                                        onSearchChange={setStaffChatSearch}
+                                        filter={staffChatFilter}
+                                        onFilterChange={setStaffChatFilter}
+                                        stationFilterId={staffStationFilter}
+                                        onStationFilterChange={setStaffStationFilter}
+                                        myStations={mySupportRooms}
+                                        counts={staffFilterCounts}
+                                    />
+                                ) : (
                                 <div className={styles.clientRoomHeader}>
-                                    
-                                    <h2>
-                                        {user.user_type === 'staff'
-                                            ? 'Active Chats'
-                                            : 'Chats'}
-                                    </h2>
+                                    <h2>Chats</h2>
                                     {/* <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
                                         {user.user_type === 'player' && (
                                             <button
@@ -1803,6 +1744,7 @@ function ChatPageContent() {
                                         )}
                                     </div> */}
                                 </div>
+                                )}
                                 <div className={styles.rooms}>
                                     {user.user_type === 'agent' ? (
                                         <>
@@ -1913,8 +1855,22 @@ function ChatPageContent() {
                                                 <div className={styles.noRooms}>No active chats</div>
                                             )}
                                         </>
-                                    ) : (user.user_type === 'staff' ? rooms : orderedClientRooms).length > 0 ? (
-                                        (user.user_type === 'staff' ? rooms : orderedClientRooms).map((room) => renderRoomListButton(room))
+                                    ) : user.user_type === 'staff' ? (
+                                        filteredStaffRooms.length > 0 ? (
+                                            filteredStaffRooms.map((room) => (
+                                                <StaffChatRow
+                                                    key={room.id}
+                                                    room={room}
+                                                    selected={selectedRoom === room.id}
+                                                    currentUserId={user.id}
+                                                    onClick={() => switchToRoom(room.id)}
+                                                />
+                                            ))
+                                        ) : (
+                                            <div className={styles.noRooms}>No matching chats</div>
+                                        )
+                                    ) : orderedClientRooms.length > 0 ? (
+                                        orderedClientRooms.map((room) => renderRoomListButton(room))
                                     ) : (
                                         <div className={styles.noRooms}>No active chats</div>
                                     )}
@@ -1959,6 +1915,16 @@ function ChatPageContent() {
 
                                 {/* Right Side: Actions & Status */}
                                 <div className={styles.chatHeaderActions}>
+                                    {user.user_type === 'staff' && selectedRoomData && (
+                                        <button
+                                            type="button"
+                                            className={styles.headerActionBtn}
+                                            onClick={() => setContextSheetOpen(true)}
+                                            aria-label="Open player context"
+                                        >
+                                            Info
+                                        </button>
+                                    )}
                                     {isMobileViewport && (
                                         <button
                                             className={styles.headerActionBtn}
@@ -2543,122 +2509,27 @@ function ChatPageContent() {
                                 )}
                             </form>
                         </div>
+                        {user.user_type === 'staff' && !isMobileViewport && (
+                            <PlayerContextPanel
+                                room={selectedRoomData || null}
+                                internalNoteValue={internalNoteValue}
+                                onOpenInternalNote={openInternalNote}
+                            />
+                        )}
                     </div>
+                    )}
                 </div >
             </main >
 
-            <Modal
-                isOpen={leaveModalOpen}
-                onClose={() => setLeaveModalOpen(false)}
-                title="Leave Queue"
-                footer={
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                        <button
-                            onClick={() => setLeaveModalOpen(false)}
-                            style={{
-                                padding: '0.5rem 1rem',
-                                borderRadius: '5px',
-                                border: '1px solid var(--color-border)',
-                                background: 'var(--color-bg-tertiary)',
-                                color: 'var(--color-text-primary)',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            onClick={confirmLeaveRoom}
-                            style={{
-                                padding: '0.5rem 1rem',
-                                borderRadius: '5px',
-                                border: 'none',
-                                background: '#ef4444',
-                                color: 'white',
-                                fontWeight: 'bold',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            Leave Queue
-                        </button>
-                    </div>
-                }
-            >
-                <p>Are you sure you want to stop monitoring this queue? You will stop receiving new chats from it.</p>
-            </Modal>
-
-            <Modal
-                isOpen={leaveAllModalOpen}
-                onClose={() => setLeaveAllModalOpen(false)}
-                title="Leave All Stations"
-                footer={
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                        <button
-                            onClick={() => setLeaveAllModalOpen(false)}
-                            style={{
-                                padding: '0.5rem 1rem',
-                                borderRadius: '5px',
-                                border: '1px solid var(--color-border)',
-                                background: 'var(--color-bg-tertiary)',
-                                color: 'var(--color-text-primary)',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            onClick={confirmLeaveAllRooms}
-                            style={{
-                                padding: '0.5rem 1rem',
-                                borderRadius: '5px',
-                                border: 'none',
-                                background: '#ef4444',
-                                color: 'white',
-                                fontWeight: 'bold',
-                                cursor: 'pointer'
-                            }}
-                        >
-                            Leave All
-                        </button>
-                    </div>
-                }
-            >
-                <p>Are you sure you want to stop monitoring <strong>ALL</strong> stations? You will stop receiving chats from all queues.</p>
-            </Modal>
-
-            <Modal
-                isOpen={showStationBrowser}
-                onClose={() => setShowStationBrowser(false)}
-                title="Select a Station to Join"
-            >
-                <div style={{ display: 'grid', gap: '1rem', maxHeight: '60vh', overflowY: 'auto' }}>
-                    {supportRooms.filter(room => {
-                        const isMyRoom = mySupportRooms.some(r => r.id === room.id);
-                        const isOccupied = room.staff && !isMyRoom;
-                        return !isOccupied && !isMyRoom; // Show only if free and not already joined
-                    }).map(room => {
-                        const isMyRoom = mySupportRooms.some(r => r.id === room.id);
-                        const isOccupied = room.staff && !isMyRoom;
-
-                        return (
-                            <div
-                                key={room.id}
-                                className={`${styles.supportRoomCard} ${isMyRoom ? styles.active : ''} ${isOccupied ? styles.occupied : ''}`}
-                                onClick={() => {
-                                    if (!isOccupied && !isMyRoom) {
-                                        handleEnterSupportRoom(room.id);
-                                        setShowStationBrowser(false);
-                                    }
-                                }}
-                            >
-                                <div className={styles.roomName}>{room.name}</div>
-                                <div className={styles.roomStatus}>
-                                    {isMyRoom ? 'Active' : isOccupied ? `Occupied by ${room.staff.username}` : 'Available'}
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </Modal>
+            {user.user_type === 'staff' && contextSheetOpen && (
+                <PlayerContextPanel
+                    room={selectedRoomData || null}
+                    internalNoteValue={internalNoteValue}
+                    onOpenInternalNote={openInternalNote}
+                    asSheet
+                    onCloseSheet={() => setContextSheetOpen(false)}
+                />
+            )}
 
             <Modal
                 isOpen={agentSearchOpen}

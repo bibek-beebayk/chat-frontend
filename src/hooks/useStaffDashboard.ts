@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyticsApi } from '@/lib/analytics';
 import { staffRequestsApi } from '@/lib/staffRequests';
+import { supportDeskApi } from '@/lib/supportDesk';
 import {
     ActivityEvent,
     HomeStats,
@@ -63,20 +64,31 @@ export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
             setRefreshing(true);
         }
 
-        const [statsResult, requestsResult, activityResult] = await Promise.allSettled([
+        const [statsResult, requestsResult, activityResult, supportSummaryResult] = await Promise.allSettled([
             analyticsApi.getHomeStats(),
             staffRequestsApi.list({ status: 'needs_action', ordering: 'oldest', limit: 5 }),
             analyticsApi.getRecentActivity(
                 activityLimitRef.current,
                 activityKindRef.current || undefined,
             ),
+            supportDeskApi.summary(),
         ]);
 
         let anySucceeded = false;
         let anyFailed = false;
 
         if (statsResult.status === 'fulfilled') {
-            setHomeStats(statsResult.value);
+            const mergedStats =
+                supportSummaryResult.status === 'fulfilled'
+                    ? {
+                          ...statsResult.value,
+                          unanswered_support_rooms: supportSummaryResult.value.waiting_total,
+                          oldest_unanswered_support_at:
+                              supportSummaryResult.value.oldest_waiting_at ??
+                              statsResult.value.oldest_unanswered_support_at,
+                      }
+                    : statsResult.value;
+            setHomeStats(mergedStats);
             anySucceeded = true;
         } else {
             anyFailed = true;

@@ -162,28 +162,34 @@ export interface Room {
     message_request_direction?: 'incoming' | 'outgoing' | 'none' | string;
     direct_request_status?: 'pending' | 'accepted' | 'rejected' | string;
     direct_request_initiator?: User | null;
+    awaiting_reply?: boolean | null;
+    waiting_since?: string | null;
 }
 
 export interface SupportRoom {
     id: number;
     name: string;
-    room_type?: 'player' | 'agent' | 'all';
-    staff?: User;
+    room_type?: 'player' | 'agent' | 'event' | 'all';
+    staff?: User | null;
     is_active: boolean;
+    staff_since?: string | null;
+    staff_last_seen?: string | null;
+    is_inactive?: boolean;
+    open_chats?: number;
+    waiting_chats?: number;
+    unread?: number;
+    oldest_waiting_at?: string | null;
 }
 
-export interface RoomDetail extends Room {
-    participants: RoomParticipant[];
-    recent_messages: Message[];
-}
-
-
-export interface SupportRoom {
-    id: number;
-    name: string;
-    room_type?: 'player' | 'agent' | 'all';
-    staff?: User;
-    is_active: boolean;
+export interface SupportSummary {
+    unrouted_count: number;
+    waiting_total: number;
+    oldest_waiting_at: string | null;
+    uncovered_stations: Array<{
+        id: number;
+        name: string;
+        waiting_chats: number;
+    }>;
 }
 
 export interface RoomDetail extends Room {

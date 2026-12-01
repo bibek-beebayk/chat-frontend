@@ -1,0 +1,307 @@
+.bar {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
+    width: 100%;
+}
+
+.topRow {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+}
+
+.dutyStatus {
+    align-items: center;
+    color: var(--color-text-primary);
+    display: inline-flex;
+    font-size: 0.86rem;
+    gap: 0.5rem;
+}
+
+.dutyDot {
+    border-radius: 999px;
+    display: inline-block;
+    height: 9px;
+    width: 9px;
+}
+
+.dutyDotOn {
+    background: #6ee7a0;
+    box-shadow: 0 0 8px rgba(110, 231, 160, 0.75);
+}
+
+.dutyDotOff {
+    background: #94a3b8;
+}
+
+.endShiftBtn {
+    background: transparent;
+    border: 1px solid rgba(255, 107, 138, 0.42);
+    border-radius: 10px;
+    color: #ff6b8a;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 800;
+    min-height: 34px;
+    padding: 0.3rem 0.78rem;
+}
+
+.endShiftBtn:hover:not(:disabled) {
+    background: rgba(255, 107, 138, 0.12);
+}
+
+.chipsRow {
+    display: flex;
+    gap: 0.55rem;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+}
+
+.chip {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    border-radius: 14px;
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.65rem;
+    padding: 0.5rem 0.7rem;
+}
+
+.chipMine {
+    background: rgba(110, 231, 160, 0.08);
+    border-color: rgba(110, 231, 160, 0.36);
+}
+
+.chipUncovered {
+    background: rgba(245, 197, 66, 0.09);
+    border-color: rgba(245, 197, 66, 0.42);
+}
+
+.chipMain {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.statusDot {
+    border-radius: 999px;
+    flex-shrink: 0;
+    height: 8px;
+    width: 8px;
+}
+
+.dotGreen {
+    background: #6ee7a0;
+}
+
+.dotAmber {
+    background: #f5c542;
+}
+
+.dotGrey {
+    background: #94a3b8;
+}
+
+.chipText {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.chipName {
+    color: var(--color-text-primary);
+    font-size: 0.82rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.chipSub {
+    color: var(--color-text-muted);
+    font-size: 0.71rem;
+    white-space: nowrap;
+}
+
+.countPill {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.14rem 0.48rem;
+}
+
+.countPillHot {
+    background: rgba(255, 107, 138, 0.22);
+    color: #ff6b8a;
+}
+
+.joinChipBtn,
+.leaveChipBtn,
+.takeOverChipBtn {
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 800;
+    min-height: 30px;
+    padding: 0.25rem 0.62rem;
+    white-space: nowrap;
+}
+
+.joinChipBtn {
+    background: linear-gradient(135deg, #ffd86b, #f5c542);
+    border: none;
+    color: #1a0d33;
+}
+
+.leaveChipBtn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(168, 110, 255, 0.24);
+    color: var(--color-text-secondary);
+}
+
+.takeOverChipBtn {
+    background: rgba(245, 197, 66, 0.18);
+    border: 1px solid rgba(245, 197, 66, 0.45);
+    color: #f5c542;
+}
+
+.alertsStack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.amberAlert,
+.pinkAlert {
+    align-items: center;
+    border-radius: 12px;
+    display: flex;
+    font-size: 0.8rem;
+    gap: 0.75rem;
+    justify-content: space-between;
+    padding: 0.55rem 0.8rem;
+}
+
+.amberAlert {
+    background: rgba(245, 197, 66, 0.12);
+    border: 1px solid rgba(245, 197, 66, 0.36);
+    color: #fde68a;
+}
+
+.pinkAlert {
+    background: rgba(255, 107, 138, 0.12);
+    border: 1px solid rgba(255, 107, 138, 0.36);
+    color: #ffd1dc;
+}
+
+.alertJoinBtn {
+    background: linear-gradient(135deg, #ffd86b, #f5c542);
+    border: none;
+    border-radius: 8px;
+    color: #1a0d33;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.28rem 0.68rem;
+}
+
+.toast {
+    align-items: center;
+    border-radius: 12px;
+    display: flex;
+    font-size: 0.8rem;
+    font-weight: 600;
+    gap: 0.75rem;
+    justify-content: space-between;
+    padding: 0.55rem 0.85rem;
+}
+
+.toastSuccess {
+    background: rgba(110, 231, 160, 0.14);
+    border: 1px solid rgba(110, 231, 160, 0.38);
+    color: #6ee7a0;
+}
+
+.toastError {
+    background: rgba(255, 107, 138, 0.14);
+    border: 1px solid rgba(255, 107, 138, 0.4);
+    color: #ffd1dc;
+}
+
+.toastActions {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.4rem;
+}
+
+.toastUndoBtn {
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    border-radius: 8px;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.25rem 0.55rem;
+}
+
+.toastCloseBtn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.endShiftBtn:focus-visible,
+.joinChipBtn:focus-visible,
+.leaveChipBtn:focus-visible,
+.takeOverChipBtn:focus-visible,
+.alertJoinBtn:focus-visible {
+    outline: 2px solid #f5c542;
+    outline-offset: 2px;
+}
+
+:global(html[data-theme='light']) .bar {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+:global(html[data-theme='light']) .chip {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .chipMine {
+    background: rgba(22, 163, 74, 0.08);
+    border-color: rgba(22, 163, 74, 0.35);
+}
+
+:global(html[data-theme='light']) .amberAlert {
+    background: rgba(245, 158, 11, 0.12);
+    color: #92400e;
+}
+
+:global(html[data-theme='light']) .pinkAlert {
+    background: rgba(225, 29, 72, 0.1);
+    color: #9f1239;
+}
+
+:global(html[data-theme='light']) .toastSuccess {
+    background: rgba(220, 252, 231, 0.85);
+    color: #166534;
+}
+
+:global(html[data-theme='light']) .toastError {
+    background: rgba(254, 226, 226, 0.85);
+    color: #991b1b;
+}

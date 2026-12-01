@@ -1,0 +1,87 @@
+.wrap {
+    border-bottom: 1px solid rgba(168, 110, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.75rem;
+}
+
+.searchInput {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 110, 255, 0.22);
+    border-radius: 10px;
+    color: var(--color-text-primary);
+    font-size: 0.82rem;
+    min-height: 36px;
+    padding: 0.35rem 0.7rem;
+    width: 100%;
+}
+
+.filterRow {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.filterTab {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.16);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    flex: 1;
+    font-size: 0.72rem;
+    font-weight: 700;
+    gap: 0.28rem;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0.22rem 0.45rem;
+    white-space: nowrap;
+}
+
+.filterTab span {
+    opacity: 0.8;
+}
+
+.filterTabActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.bottomRow {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+}
+
+.caption {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.stationSelect {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 110, 255, 0.22);
+    border-radius: 8px;
+    color: var(--color-text-primary);
+    font-size: 0.72rem;
+    max-width: 150px;
+    padding: 0.2rem 0.45rem;
+}
+
+:global(html[data-theme='light']) .searchInput,
+:global(html[data-theme='light']) .filterTab,
+:global(html[data-theme='light']) .stationSelect {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .filterTabActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}

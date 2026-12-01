@@ -1,0 +1,257 @@
+.panel {
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 1px solid rgba(168, 110, 255, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1rem;
+    width: 300px;
+}
+
+.emptyText {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    margin: auto 0;
+    text-align: center;
+}
+
+.inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.profileHeader {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.profileMeta {
+    min-width: 0;
+}
+
+.profileMeta h3 {
+    color: var(--color-text-primary);
+    font-size: 1rem;
+    font-weight: 800;
+    margin: 0 0 0.25rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.skeletons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.pendingCard {
+    background: rgba(245, 197, 66, 0.12);
+    border: 1px solid rgba(245, 197, 66, 0.38);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem;
+}
+
+.pendingLabel {
+    color: #f5c542;
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.pendingCard strong {
+    color: var(--color-text-primary);
+    font-size: 0.9rem;
+}
+
+.pendingCard small {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.openReqBtn {
+    align-items: center;
+    background: linear-gradient(135deg, #ffd86b, #f5c542);
+    border-radius: 9px;
+    color: #1a0d33;
+    display: inline-flex;
+    font-size: 0.78rem;
+    font-weight: 800;
+    justify-content: center;
+    margin-top: 0.45rem;
+    min-height: 34px;
+    padding: 0.35rem 0.7rem;
+    text-decoration: none;
+}
+
+.statsList {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(168, 110, 255, 0.16);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.8rem;
+}
+
+.statsList > div {
+    display: flex;
+    font-size: 0.8rem;
+    justify-content: space-between;
+}
+
+.statsList dt {
+    color: var(--color-text-muted);
+}
+
+.statsList dd {
+    color: var(--color-text-primary);
+    font-weight: 700;
+    margin: 0;
+}
+
+.noteBox {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(168, 110, 255, 0.16);
+    border-radius: 14px;
+    padding: 0.8rem;
+}
+
+.noteTop {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+}
+
+.noteTop span {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.editNoteBtn {
+    background: none;
+    border: none;
+    color: #7aa8ff;
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.noteBox p {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.workspaceBtn {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(168, 110, 255, 0.26);
+    border-radius: 12px;
+    color: var(--color-text-primary);
+    display: inline-flex;
+    font-size: 0.82rem;
+    font-weight: 800;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0.5rem 0.85rem;
+    text-decoration: none;
+}
+
+.workspaceBtn:hover {
+    background: rgba(168, 110, 255, 0.16);
+}
+
+/* Mobile bottom sheet */
+.sheetBackdrop {
+    align-items: flex-end;
+    background: rgba(6, 3, 14, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    inset: 0;
+    position: fixed;
+    z-index: 260;
+}
+
+.sheetCard {
+    background: #140d26;
+    border-top: 1px solid rgba(168, 110, 255, 0.34);
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 88vh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    width: 100%;
+}
+
+.sheetTop {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1rem 0.35rem;
+}
+
+.sheetHandle {
+    background: rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+    height: 4px;
+    margin: 0 auto;
+    width: 44px;
+}
+
+.sheetClose {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 10px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+    min-height: 36px;
+    padding: 0.3rem 0.75rem;
+}
+
+.sheetBody {
+    overflow-y: auto;
+    padding: 0.5rem 1rem 1.25rem;
+}
+
+:global(html[data-theme='light']) .panel,
+:global(html[data-theme='light']) .sheetCard {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+:global(html[data-theme='light']) .statsList,
+:global(html[data-theme='light']) .noteBox,
+:global(html[data-theme='light']) .workspaceBtn {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .pendingLabel {
+    color: #b45309;
+}
+
+@media (max-width: 1200px) {
+    .panel {
+        display: none;
+    }
+}
