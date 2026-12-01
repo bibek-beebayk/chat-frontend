@@ -1,10 +1,12 @@
 'use client';
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageShell } from '@/components/layout/PageShell';
 import { useAuth } from '@/contexts/AuthContext';
+import { useIntroVideo } from '@/hooks/useIntroVideo';
 import { FAQInput, faqApi } from '@/lib/faqs';
 import { FAQ } from '@/types';
 import styles from './page.module.css';
@@ -55,6 +57,8 @@ export default function FaqPage() {
     const [formSaving, setFormSaving] = useState(false);
     const [formError, setFormError] = useState<string | null>(null);
     const isStaff = user?.user_type === 'staff';
+    const isPlayer = user?.user_type === 'player';
+    const { config: introVideoConfig } = useIntroVideo();
 
     const loadFaqs = useCallback(async () => {
         setLoading(true);
@@ -188,6 +192,30 @@ export default function FaqPage() {
                 description="Quick answers for accounts, community features, rewards, events, and platform support."
                 width="wide"
             >
+                {isPlayer && introVideoConfig && (
+                    <div style={{ marginBottom: '0.75rem' }}>
+                        <Link
+                            href="/?intro=1"
+                            style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.4rem',
+                                minHeight: '44px',
+                                padding: '0 1rem',
+                                borderRadius: '9999px',
+                                border: '1px solid rgba(245, 197, 66, 0.36)',
+                                background: 'rgba(245, 197, 66, 0.1)',
+                                color: '#f5c542',
+                                fontSize: '0.88rem',
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                            }}
+                        >
+                            <span aria-hidden="true">▶</span>
+                            Watch the Rollin intro
+                        </Link>
+                    </div>
+                )}
                 <section className={styles.heroPanel}>
                     <div className={styles.heroCopy}>
                         <span className={styles.heroEyebrow}>Help Center</span>

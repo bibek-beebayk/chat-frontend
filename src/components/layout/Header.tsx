@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotification } from '@/contexts/NotificationContext';
 import { usePendingConnectionsCount } from '@/hooks/usePendingConnectionsCount';
+import { useIntroVideo } from '@/hooks/useIntroVideo';
 import { resolveProfileImageUrl } from '@/lib/social';
 import VerifyUserIDModal from '@/components/settings/VerifyUserIDModal';
 import styles from './Header.module.css';
@@ -14,6 +15,7 @@ export const Header: React.FC = () => {
     const { user, logout, verifyUserID, initiateVerificationRequest } = useAuth();
     const { requestPermission, unreadCount, permission } = useNotification();
     const pendingConnections = usePendingConnectionsCount();
+    const { config: introVideoConfig } = useIntroVideo();
     const pathname = usePathname();
     const router = useRouter();
 
@@ -326,6 +328,29 @@ export const Header: React.FC = () => {
                                     >
                                         Appearance
                                     </Link>
+                                    {user.user_type === 'player' && introVideoConfig && (
+                                        <Link
+                                            href="/?intro=1"
+                                            onClick={() => setIsUserMenuOpen(false)}
+                                            style={{
+                                                color: 'var(--color-text-primary)',
+                                                textDecoration: 'none',
+                                                padding: '0.5rem 1rem',
+                                                borderRadius: '4px',
+                                                fontSize: '0.9rem',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '0.45rem',
+                                                transition: 'background 0.2s',
+                                                textAlign: 'left'
+                                            }}
+                                            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
+                                            onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                                        >
+                                            <span aria-hidden="true">▶</span>
+                                            Watch intro
+                                        </Link>
+                                    )}
                                     <button
                                         onClick={() => {
                                             setIsUserMenuOpen(false);

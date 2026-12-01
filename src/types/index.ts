@@ -991,3 +991,18 @@ export interface LeaderboardResponse {
     entries: LeaderboardEntry[];
     me: LeaderboardMe | null;
 }
+
+// Home Intro Video types
+export interface IntroVideoSource {
+    video: string;
+    poster: string | null;
+}
+
+export interface IntroVideoConfig {
+    revision: number;
+    title: string;
+    duration_seconds: number;
+    landscape: IntroVideoSource | null;
+    portrait: IntroVideoSource | null;
+    captions: string | null;
+}

@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import { usePlayerDashboardData } from '@/hooks/usePlayerDashboardData';
 import { buildRecentGameEntries } from './recentGames';
+import { IntroVideoCard } from '@/components/intro/IntroVideoCard';
 import { PasswordSetupNotice } from './PasswordSetupNotice';
 import { HeroSection } from './HeroSection';
 import { PlayerProgressCard } from './PlayerProgressCard';
@@ -39,6 +40,12 @@ export function PlayerHomePage() {
 
     return (
         <div className={styles.bento}>
+            <div className={styles.introSlot}>
+                <Suspense fallback={null}>
+                    <IntroVideoCard />
+                </Suspense>
+            </div>
+
             <div className={styles.noticeSlot}>
                 <PasswordSetupNotice />
             </div>
