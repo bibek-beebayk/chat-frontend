@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
+import { ApiError } from '@/lib/api';
 import { Input } from '@/components/forms/Input';
 import { Button } from '@/components/forms/Button';
 import styles from './page.module.css';
@@ -18,6 +19,7 @@ function RegisterPageContent() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [emailOptIn, setEmailOptIn] = useState(false);
     const [error, setError] = useState('');
+    const [fieldErrors, setFieldErrors] = useState<{ username?: string; email?: string }>({});
     const [loading, setLoading] = useState(false);
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
     const { register } = useAuth();
@@ -29,6 +31,7 @@ function RegisterPageContent() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setFieldErrors({});
 
         if (password !== confirmPassword) {
             setError('Passwords do not match');
@@ -53,8 +56,26 @@ function RegisterPageContent() {
                 ? `/verify-otp?email=${encodeURIComponent(response.email)}&next=${encodeURIComponent(nextUrl)}`
                 : `/verify-otp?email=${encodeURIComponent(response.email)}`;
             router.push(verifyUrl);
-        } catch (err: any) {
-            setError(err.message || 'Registration failed. Please try again.');
+        } catch (err) {
+            const firstMessage = (value: unknown): string | undefined => {
+                const first = Array.isArray(value) ? value[0] : value;
+                return typeof first === 'string' ? first : undefined;
+            };
+
+            if (err instanceof ApiError) {
+                const usernameError = firstMessage(err.errors?.username);
+                const emailError = firstMessage(err.errors?.email);
+
+                if (usernameError || emailError) {
+                    setFieldErrors({ username: usernameError, email: emailError });
+                } else if (err.status !== undefined && err.status >= 500) {
+                    setError('Something went wrong on our side. Please try again in a moment.');
+                } else {
+                    setError(err.message || 'Registration failed. Please try again.');
+                }
+            } else {
+                setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
+            }
         } finally {
             setLoading(false);
         }
@@ -119,7 +140,11 @@ function RegisterPageContent() {
                         label="Username"
                         type="text"
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        onChange={(e) => {
+                            setUsername(e.target.value);
+                            if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: undefined }));
+                        }}
+                        error={fieldErrors.username}
                         placeholder="Choose a username"
                         required
                     />
@@ -128,7 +153,11 @@ function RegisterPageContent() {
                         label="Email"
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                            setEmail(e.target.value);
+                            if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                        }}
+                        error={fieldErrors.email}
                         placeholder="Enter your email"
                         required
                     />
