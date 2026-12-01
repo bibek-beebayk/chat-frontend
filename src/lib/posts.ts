@@ -1,5 +1,12 @@
-﻿import { apiClient } from '@/lib/api';
-import { Post, PostComment, Room } from '@/types';
+import { apiClient } from '@/lib/api';
+import {
+    Post,
+    PostComment,
+    Room,
+    StaffPostAction,
+    StaffPostTab,
+    StaffPostsResponse,
+} from '@/types';
 
 const POST_SHARE_PREFIX = 'POST_SHARE::';
 
@@ -42,6 +49,36 @@ export const postApi = {
         const suffix = options?.limit ? `?limit=${options.limit}` : '';
         const data = await apiClient.get<Post[] | { results: Post[] }>(`/api/posts/feed/${suffix}`);
         return Array.isArray(data) ? data : data.results || [];
+    },
+
+    listStaff(params: {
+        tab?: StaffPostTab;
+        search?: string;
+        limit?: number;
+        offset?: number;
+    } = {}): Promise<StaffPostsResponse> {
+        const query = new URLSearchParams();
+        if (params.tab) query.set('tab', params.tab);
+        if (params.search?.trim()) query.set('search', params.search.trim());
+        if (typeof params.limit === 'number') query.set('limit', String(params.limit));
+        if (typeof params.offset === 'number' && params.offset > 0) {
+            query.set('offset', String(params.offset));
+        }
+        const suffix = query.toString() ? `?${query.toString()}` : '';
+        return apiClient.get<StaffPostsResponse>(`/api/posts/staff/${suffix}`);
+    },
+
+    staffAction(
+        postId: number,
+        action: StaffPostAction,
+        reason = '',
+    ): Promise<{ id: number; is_active?: boolean; is_pinned?: boolean; deleted?: boolean }> {
+        return apiClient.post<{
+            id: number;
+            is_active?: boolean;
+            is_pinned?: boolean;
+            deleted?: boolean;
+        }>(`/api/posts/${postId}/staff-action/`, { action, reason });
     },
 
     async listMine(): Promise<Post[]> {

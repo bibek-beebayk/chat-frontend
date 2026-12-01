@@ -1,5 +1,12 @@
 import { apiClient } from '@/lib/api';
-import { ActivityEvent, AnalyticsDashboard, AnalyticsTrackInput, HomeStats, UserType } from '@/types';
+import {
+    ActivityEvent,
+    AnalyticsDashboard,
+    AnalyticsTrackInput,
+    BusinessAnalyticsResponse,
+    HomeStats,
+    UserType,
+} from '@/types';
 
 
 export const analyticsApi = {
@@ -25,5 +32,9 @@ export const analyticsApi = {
         if (params.eventType) query.set('event_type', params.eventType);
         const suffix = query.toString() ? `?${query.toString()}` : '';
         return apiClient.get<AnalyticsDashboard>(`/api/analytics/dashboard/${suffix}`);
+    },
+
+    getBusiness(days = 30): Promise<BusinessAnalyticsResponse> {
+        return apiClient.get<BusinessAnalyticsResponse>(`/api/analytics/business/?days=${days}`);
     },
 };

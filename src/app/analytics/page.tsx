@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageShell } from '@/components/layout/PageShell';
+import { BusinessAnalyticsTab } from '@/components/staff/BusinessAnalyticsTab';
 import { useAuth } from '@/contexts/AuthContext';
 import { analyticsApi } from '@/lib/analytics';
 import { AnalyticsBucket, AnalyticsDashboard, AnalyticsEventType, AnalyticsTrendPoint, UserType } from '@/types';
@@ -34,6 +35,7 @@ const eventOptions: Array<{ label: string; value: AnalyticsEventType | '' }> = [
 export default function AnalyticsPage() {
     const router = useRouter();
     const { user, loading: authLoading } = useAuth();
+    const [activeSection, setActiveSection] = useState<'traffic' | 'business'>('traffic');
     const [days, setDays] = useState(30);
     const [userType, setUserType] = useState<UserType | ''>('');
     const [eventType, setEventType] = useState<AnalyticsEventType | ''>('');
@@ -88,9 +90,34 @@ export default function AnalyticsPage() {
             <PageShell
                 title="Analytics"
                 eyebrow="Insights"
-                description="Understand visits, registrations, logins, popular pages, traffic sources, and user behavior."
+                description="Understand visits, registrations, logins, payouts, redemption funnels, and user behavior."
                 width="wide"
             >
+                <div className={styles.sectionTabs} role="tablist" aria-label="Analytics sections">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeSection === 'traffic'}
+                        className={`${styles.sectionTabBtn} ${activeSection === 'traffic' ? styles.sectionTabActive : ''}`}
+                        onClick={() => setActiveSection('traffic')}
+                    >
+                        Traffic
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeSection === 'business'}
+                        className={`${styles.sectionTabBtn} ${activeSection === 'business' ? styles.sectionTabActive : ''}`}
+                        onClick={() => setActiveSection('business')}
+                    >
+                        Business
+                    </button>
+                </div>
+
+                {activeSection === 'business' ? (
+                    <BusinessAnalyticsTab />
+                ) : (
+                <>
                 <section className={styles.filters}>
                     <FilterGroup label="Range">
                         {dayOptions.map((option) => (
@@ -187,6 +214,8 @@ export default function AnalyticsPage() {
                         </section>
                     </>
                 ) : null}
+                </>
+                )}
             </PageShell>
         </DashboardLayout>
     );

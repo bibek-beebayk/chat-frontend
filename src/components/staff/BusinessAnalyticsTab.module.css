@@ -1,0 +1,238 @@
+.wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    width: 100%;
+}
+
+.rangeBar {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+}
+
+.rangeChip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 800;
+    min-height: 36px;
+    padding: 0.35rem 0.9rem;
+}
+
+.rangeChipActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.kpiGrid {
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kpiCard,
+.card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    border-radius: 20px;
+    padding: 1.1rem 1.2rem;
+}
+
+.kpiCard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.kpiLabel {
+    color: var(--color-text-secondary);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.kpiValue {
+    color: var(--color-text-primary);
+    font-size: 1.65rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.kpiSub {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+}
+
+.deltaPositive {
+    color: #6ee7a0;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.deltaNegative {
+    color: #ff6b8a;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.card h2 {
+    color: var(--color-text-primary);
+    font-size: 0.98rem;
+    font-weight: 800;
+    margin: 0 0 0.9rem;
+}
+
+.chartWrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.barSvg {
+    height: 160px;
+    width: 100%;
+}
+
+.barDefault {
+    fill: rgba(162, 58, 214, 0.65);
+}
+
+.barLast {
+    fill: #f5c542;
+}
+
+.chartAxisLabels {
+    color: var(--color-text-muted);
+    display: flex;
+    font-size: 0.74rem;
+    justify-content: space-between;
+}
+
+.twoCol {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.barList,
+.reasonList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.barRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+}
+
+.barRowTop {
+    align-items: center;
+    display: flex;
+    font-size: 0.82rem;
+    justify-content: space-between;
+}
+
+.barRowTop span {
+    color: var(--color-text-secondary);
+}
+
+.barRowTop strong {
+    color: var(--color-text-primary);
+}
+
+.barTrack {
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    height: 9px;
+    overflow: hidden;
+}
+
+.barFillPurple {
+    background: linear-gradient(90deg, #7a2df0, #a23ad6);
+    border-radius: 999px;
+    display: block;
+    height: 100%;
+}
+
+.barFillGold {
+    background: linear-gradient(90deg, #ffd86b, #f5c542);
+    border-radius: 999px;
+    display: block;
+    height: 100%;
+}
+
+.reasonRow {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(168, 110, 255, 0.14);
+    border-radius: 12px;
+    display: flex;
+    font-size: 0.84rem;
+    justify-content: space-between;
+    padding: 0.68rem 0.85rem;
+}
+
+.reasonRow span {
+    color: var(--color-text-secondary);
+}
+
+.reasonRow strong {
+    color: #ff6b8a;
+    font-weight: 800;
+}
+
+:global(html[data-theme='light']) .kpiCard,
+:global(html[data-theme='light']) .card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+:global(html[data-theme='light']) .rangeChip,
+:global(html[data-theme='light']) .reasonRow {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .rangeChipActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+:global(html[data-theme='light']) .barTrack {
+    background: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .deltaPositive {
+    color: #166534;
+}
+
+:global(html[data-theme='light']) .deltaNegative,
+:global(html[data-theme='light']) .reasonRow strong {
+    color: #be123c;
+}
+
+@media (max-width: 1024px) {
+    .kpiGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .twoCol {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .kpiGrid {
+        grid-template-columns: 1fr;
+    }
+}

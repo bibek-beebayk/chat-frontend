@@ -10,6 +10,41 @@
     border-radius: 8px;
 }
 
+.sectionTabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.sectionTabBtn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.2);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 800;
+    min-height: 40px;
+    padding: 0.45rem 1.1rem;
+}
+
+.sectionTabActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+:global(html[data-theme='light']) .sectionTabBtn {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .sectionTabActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
 .filters {
     display: grid;
     gap: 1rem;
@@ -297,7 +332,42 @@
 }
 
 @media (min-width: 760px) {
-    .filters {
+    .sectionTabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.sectionTabBtn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.2);
+    border-radius: 999px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    font-size: 0.84rem;
+    font-weight: 800;
+    min-height: 40px;
+    padding: 0.45rem 1.1rem;
+}
+
+.sectionTabActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+:global(html[data-theme='light']) .sectionTabBtn {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .sectionTabActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.filters {
         grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
         align-items: end;
     }

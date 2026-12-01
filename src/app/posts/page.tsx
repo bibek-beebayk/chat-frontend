@@ -6,6 +6,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageShell } from '@/components/layout/PageShell';
 import { PostCard } from '@/components/posts/PostCard';
 import { ShareToChatModal } from '@/components/posts/ShareToChatModal';
+import { StaffPostsModeration } from '@/components/staff/StaffPostsModeration';
 import { useAuth } from '@/contexts/AuthContext';
 import { postApi } from '@/lib/posts';
 import { socialApi } from '@/lib/social';
@@ -54,12 +55,12 @@ export default function PostsPage() {
             router.push('/login');
             return;
         }
-        if (!user) return;
+        if (!user || user.user_type === 'staff') return;
         loadPosts();
     }, [authLoading, user, router, loadPosts]);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user || user.user_type === 'staff') return;
         socialApi.fetchConnections()
             .then((connections) => {
                 const ids = new Set<number>();
@@ -124,6 +125,14 @@ export default function PostsPage() {
                 <main className={styles.loadingArea}>
                     <div className="spinner"></div>
                 </main>
+            </DashboardLayout>
+        );
+    }
+
+    if (user.user_type === 'staff') {
+        return (
+            <DashboardLayout>
+                <StaffPostsModeration />
             </DashboardLayout>
         );
     }

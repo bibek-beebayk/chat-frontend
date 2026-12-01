@@ -465,6 +465,147 @@ export interface StaffRequestsResponse {
     results: StaffRequestItem[];
 }
 
+export type StaffAuditActionGroup = 'all' | 'redemptions' | 'users' | 'announcements' | 'posts';
+
+export interface StaffAuditLogEntry {
+    id: number;
+    created_at: string;
+    actor_username: string;
+    action: string;
+    action_label: string;
+    target_type: string;
+    target_id: string;
+    target_label: string;
+    detail: string;
+}
+
+export interface StaffAuditLogResponse {
+    count: number;
+    next_offset: number | null;
+    results: StaffAuditLogEntry[];
+}
+
+export interface StaffUserNote {
+    id: number;
+    author_username: string;
+    body: string;
+    created_at: string;
+}
+
+export interface StaffUserDetail {
+    id: number;
+    username: string;
+    email: string;
+    user_type: UserType;
+    is_active: boolean;
+    is_verified: boolean;
+    is_test_user: boolean;
+    date_joined: string | null;
+    last_login: string | null;
+    avatar: string | null;
+    hi_rollin_username: string | null;
+    email_marketing_opt_in: boolean;
+    streak: {
+        current_streak: number;
+        receivable_bonus: string;
+        last_awarded_at: string | null;
+        target_days: number;
+    };
+    rewards: {
+        lifetime_paid: string;
+        counts: {
+            paid: number;
+            pending: number;
+            approved: number;
+            rejected: number;
+        };
+        avg_hours_to_approve: number | null;
+    };
+    recent_requests: StaffRequestItem[];
+    notes_count: number;
+}
+
+export interface StaffUserRequestsResponse {
+    count: number;
+    next_offset: number | null;
+    results: StaffRequestItem[];
+}
+
+export type StaffPostTab = 'recent' | 'pinned' | 'hidden' | 'staff';
+export type StaffPostAction = 'hide' | 'restore' | 'pin' | 'unpin' | 'delete';
+
+export interface StaffPostItem {
+    id: number;
+    author: {
+        id: number;
+        username: string;
+        avatar: string | null;
+        user_type: UserType;
+    };
+    excerpt: string;
+    likes_count: number;
+    comments_count: number;
+    is_pinned: boolean;
+    is_active: boolean;
+    created_at: string;
+}
+
+export interface StaffPostsResponse {
+    count: number;
+    next_offset: number | null;
+    counts: {
+        pinned: number;
+        hidden: number;
+    };
+    results: StaffPostItem[];
+}
+
+export interface BusinessAnalyticsKpis {
+    paid_out: string;
+    requests_total: number;
+    paid_count: number;
+    rejected_count: number;
+    median_hours_to_approve: number | null;
+    oldest_waiting_hours: number | null;
+    approval_rate: number;
+    paid_out_change_percent: number;
+}
+
+export interface BusinessDailyPayout {
+    date: string;
+    amount: string;
+}
+
+export interface BusinessFunnelStep {
+    key: string;
+    label: string;
+    count: number;
+}
+
+export interface BusinessSourceBucket {
+    source: string;
+    label: string;
+    count: number;
+}
+
+export interface BusinessRejectionReason {
+    reason: string;
+    count: number;
+}
+
+export interface BusinessAnalyticsResponse {
+    range: {
+        start: string;
+        end: string;
+        days: number;
+    };
+    kpis: BusinessAnalyticsKpis;
+    paid_out_by_day: BusinessDailyPayout[];
+    funnel: BusinessFunnelStep[];
+    requests_by_source: BusinessSourceBucket[];
+    rejection_reasons: BusinessRejectionReason[];
+}
+
 export type PointsRedemptionStatus = 'pending' | 'approved' | 'completed' | 'rejected' | string;
 
 export interface PointAction {

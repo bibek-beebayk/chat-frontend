@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PostCard } from '@/components/posts/PostCard';
 import { ShareToChatModal } from '@/components/posts/ShareToChatModal';
+import { MemberWorkspace } from '@/components/staff/MemberWorkspace';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserAvatar } from '@/components/social/UserAvatar';
 import { emitConnectionsUpdated } from '@/hooks/usePendingConnectionsCount';
@@ -71,6 +72,10 @@ export default function UserProfilePage() {
 
     const loadProfile = useCallback(async () => {
         if (!user || Number.isNaN(userId)) return;
+        if (user.user_type === 'staff' && user.id !== userId) {
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         setError(null);
         try {
@@ -85,6 +90,10 @@ export default function UserProfilePage() {
 
     const loadProfilePosts = useCallback(async () => {
         if (!user || Number.isNaN(userId)) return;
+        if (user.user_type === 'staff' && user.id !== userId) {
+            setPostsLoading(false);
+            return;
+        }
         setPostsLoading(true);
         setPostsError(null);
         try {
@@ -187,6 +196,14 @@ export default function UserProfilePage() {
                 <main className={styles.main}>
                     <div className="spinner"></div>
                 </main>
+            </DashboardLayout>
+        );
+    }
+
+    if (user.user_type === 'staff' && user.id !== userId && !Number.isNaN(userId)) {
+        return (
+            <DashboardLayout>
+                <MemberWorkspace userId={userId} />
             </DashboardLayout>
         );
     }
