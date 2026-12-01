@@ -9,6 +9,7 @@ import { useWebSocket } from '@/hooks/useWebSocket';
 import { useTypingThrottle } from '@/hooks/useTypingThrottle';
 import { apiClient } from '@/lib/api';
 import { Room, Message } from '@/types';
+import { formatDayLabel, formatFullTimestamp, formatMessageTime, isSameCalendarDay } from '@/lib/chatTime';
 import styles from './FloatingChat.module.css';
 import EmojiPicker, { Theme } from 'emoji-picker-react';
 
@@ -374,7 +375,13 @@ export const FloatingChat: React.FC = () => {
 
                             // Check previous message for grouping (am I a continuation?)
                             const prevMsg = index > 0 ? unifiedMessages[index - 1] : null;
-                            const isContinued = prevMsg &&
+                            const startsNewDay = !prevMsg || !isSameCalendarDay(prevMsg.timestamp, msg.timestamp);
+                            const dayDivider = startsNewDay ? (
+                                <div className={styles.dateDivider} role="separator" aria-label={formatDayLabel(msg.timestamp)}>
+                                    <span>{formatDayLabel(msg.timestamp)}</span>
+                                </div>
+                            ) : null;
+                            const isContinued = prevMsg && !startsNewDay &&
                                 prevMsg.sender.id === msg.sender.id &&
                                 !prevMsg.content.startsWith('System:') &&
                                 (new Date(msg.timestamp).getTime() - new Date(prevMsg.timestamp).getTime() < 10 * 60 * 1000);
@@ -382,15 +389,19 @@ export const FloatingChat: React.FC = () => {
                             // Check next message (is the next one a continuation of me?)
                             const nextMsg = index < unifiedMessages.length - 1 ? unifiedMessages[index + 1] : null;
                             const isNextContinued = nextMsg &&
+                                isSameCalendarDay(nextMsg.timestamp, msg.timestamp) &&
                                 nextMsg.sender.id === msg.sender.id &&
                                 !nextMsg.content.startsWith('System:') &&
                                 (new Date(nextMsg.timestamp).getTime() - new Date(msg.timestamp).getTime() < 10 * 60 * 1000);
 
                             if (isSystem) {
                                 return (
-                                    <div key={msg.id} className={`${styles.message} ${styles.system}`}>
-                                        <div className={styles.systemContent}>{msg.content.replace('System: ', '')}</div>
-                                    </div>
+                                    <React.Fragment key={msg.id}>
+                                        {dayDivider}
+                                        <div className={`${styles.message} ${styles.system}`}>
+                                            <div className={styles.systemContent}>{msg.content.replace('System: ', '')}</div>
+                                        </div>
+                                    </React.Fragment>
                                 );
                             }
 
@@ -399,8 +410,9 @@ export const FloatingChat: React.FC = () => {
                             const nextGroupClass = isNextContinued ? styles.groupedBottom : '';
 
                             return (
+                                <React.Fragment key={msg.id}>
+                                {dayDivider}
                                 <div
-                                    key={msg.id}
                                     className={`${styles.message} ${isOwn ? styles.own : ''} ${groupClass} ${nextGroupClass}`}
                                 >
                                     <div className={styles.messageContent}>
@@ -430,11 +442,12 @@ export const FloatingChat: React.FC = () => {
                                     </div>
                                     {/* Only show timestamp if it's the LAST message in the group */}
                                     {!isNextContinued && (
-                                        <div className={styles.messageMeta}>
-                                            {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        <div className={styles.messageMeta} title={formatFullTimestamp(msg.timestamp)}>
+                                            {formatMessageTime(msg.timestamp)}
                                         </div>
                                     )}
                                 </div>
+                                </React.Fragment>
                             );
                         })}
 

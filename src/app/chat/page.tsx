@@ -1,9 +1,10 @@
 'use client';
 
-import { Suspense, useState, useEffect, useRef, useMemo } from 'react';
+import { Fragment, Suspense, useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { formatDayLabel, formatFullTimestamp, formatMessageTime, isSameCalendarDay } from '@/lib/chatTime';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useTypingThrottle } from '@/hooks/useTypingThrottle';
@@ -2191,20 +2192,30 @@ function ChatPageContent() {
                                         </div>
                                     )}
                                     {unifiedMessages.map((msg, index) => {
+                                        const prevMsg = unifiedMessages[index - 1];
+                                        const startsNewDay = !prevMsg || !isSameCalendarDay(prevMsg.timestamp, msg.timestamp);
+                                        const dayDivider = startsNewDay ? (
+                                            <div className={styles.dateDivider} role="separator" aria-label={formatDayLabel(msg.timestamp)}>
+                                                <span>{formatDayLabel(msg.timestamp)}</span>
+                                            </div>
+                                        ) : null;
+
                                         if (msg.is_deleted) {
                                             // Render deleted placeholder? Or hide?
                                             // Let's render a simpler deleted placeholder
                                             return (
-                                                <div key={msg.id} className={`${styles.message} ${msg.sender.id === user.id ? styles.own : ''}`}>
-                                                    <div className={styles.messageContent} style={{ fontStyle: 'italic', color: 'var(--color-text-muted)' }}>
-                                                        This message was deleted
+                                                <Fragment key={msg.id}>
+                                                    {dayDivider}
+                                                    <div className={`${styles.message} ${msg.sender.id === user.id ? styles.own : ''}`}>
+                                                        <div className={styles.messageContent} style={{ fontStyle: 'italic', color: 'var(--color-text-muted)' }}>
+                                                            This message was deleted
+                                                        </div>
                                                     </div>
-                                                </div>
+                                                </Fragment>
                                             )
                                         }
 
-                                        const prevMsg = unifiedMessages[index - 1];
-                                        const isGrouped = prevMsg &&
+                                        const isGrouped = prevMsg && !startsNewDay &&
                                             prevMsg.sender.username === msg.sender.username &&
                                             (new Date(msg.timestamp).getTime() - new Date(prevMsg.timestamp).getTime() < 5 * 60 * 1000) &&
                                             !prevMsg.is_deleted; // Don't group if prev is deleted/placeholder
@@ -2213,16 +2224,17 @@ function ChatPageContent() {
                                         const sharedPost = parsePostSharePayload(msg.content || '');
 
                                         return (
+                                            <Fragment key={msg.id}>
+                                            {dayDivider}
                                             <div
-                                                key={msg.id}
                                                 id={`msg-${msg.id}`}
                                                 className={`${styles.message} ${msg.sender.id === user.id ? styles.own : ''} ${isGrouped ? styles.grouped : ''} ${msg.is_pinned ? styles.pinnedMessage : ''}`}
                                             >
                                                 {!isGrouped && (
                                                     <div className={styles.messageHeader}>
                                                         <span className={styles.sender}>{msg.sender.username}</span>
-                                                        <span className={styles.time}>
-                                                            {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                        <span className={styles.time} title={formatFullTimestamp(msg.timestamp)}>
+                                                            {formatMessageTime(msg.timestamp)}
                                                             {msg.is_pinned && <span style={{ marginLeft: '6px' }}>📌</span>}
                                                         </span>
                                                     </div>
@@ -2336,6 +2348,7 @@ function ChatPageContent() {
                                                     </div>
                                                 )}
                                             </div>
+                                            </Fragment>
                                         );
                                     })}
 
