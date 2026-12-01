@@ -426,27 +426,19 @@ export const FloatingChat: React.FC = () => {
 
             {/* Launcher Bubble */}
             {!isOpen && (
-                <button className={styles.launcher} onClick={handleToggleOpen} style={{ position: 'relative' }} aria-label="Support Chat">
-                    <span style={{ fontSize: '1.3rem' }}>💬</span>
+                <button
+                    type="button"
+                    className={styles.launcher}
+                    onClick={handleToggleOpen}
+                    aria-label={isEventPage ? 'Open Event Support chat' : 'Open Live Support chat'}
+                >
+                    <span className={styles.launcherIcon} aria-hidden="true">💬</span>
+                    <span className={styles.launcherLabel}>
+                        {isEventPage ? 'Event Support' : 'Live Support'}
+                    </span>
                     {unreadCount > 0 && (
-                        <span style={{
-                            position: 'absolute',
-                            top: '-5px',
-                            right: '-5px',
-                            background: '#ef4444',
-                            color: 'white',
-                            fontSize: '0.75rem',
-                            fontWeight: 'bold',
-                            borderRadius: '50%',
-                            width: '24px',
-                            height: '24px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
-                            zIndex: 20
-                        }}>
-                            {unreadCount}
+                        <span className={styles.unreadBadge}>
+                            {unreadCount > 99 ? '99+' : unreadCount}
                         </span>
                     )}
                 </button>
