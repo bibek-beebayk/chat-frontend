@@ -393,6 +393,12 @@ export interface HomeStats {
     online_now: number;
     redeemable_bonuses: number;
     active_events: number;
+    new_members_7d?: number[];
+    new_members_7d_total?: number;
+    pending_points_redemptions?: number;
+    unanswered_support_rooms?: number;
+    oldest_unanswered_support_at?: string | null;
+    oldest_pending_redemption_at?: string | null;
 }
 
 export type PointsRedemptionStatus = 'pending' | 'approved' | 'completed' | 'rejected' | string;

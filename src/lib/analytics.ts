@@ -7,8 +7,11 @@ export const analyticsApi = {
         return apiClient.get<HomeStats>('/api/analytics/home-stats/');
     },
 
-    getRecentActivity(limit = 6): Promise<ActivityEvent[]> {
-        return apiClient.get<ActivityEvent[]>(`/api/analytics/recent-activity/?limit=${limit}`);
+    getRecentActivity(limit = 6, kind?: string): Promise<ActivityEvent[]> {
+        const query = new URLSearchParams();
+        query.set('limit', String(limit));
+        if (kind) query.set('kind', kind);
+        return apiClient.get<ActivityEvent[]>(`/api/analytics/recent-activity/?${query.toString()}`);
     },
 
     track(input: AnalyticsTrackInput): Promise<{ tracked: boolean }> {
