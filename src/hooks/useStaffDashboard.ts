@@ -2,8 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { analyticsApi } from '@/lib/analytics';
-import { rewardsApi } from '@/lib/rewards';
-import { ActivityEvent, HomeStats, StreakRedemptionRequest } from '@/types';
+import { staffRequestsApi } from '@/lib/staffRequests';
+import {
+    ActivityEvent,
+    HomeStats,
+    StaffRequestItem,
+    StaffRequestsResponse,
+} from '@/types';
+import { formatUpdatedAgo } from '@/components/staff/formatters';
 
 export type ActivityFilterKind = '' | 'reward' | 'post' | 'support' | 'account';
 
@@ -12,7 +18,7 @@ const CLOCK_TICK_MS = 30_000;
 
 export interface UseStaffDashboardResult {
     homeStats: HomeStats | null;
-    redemptions: StreakRedemptionRequest[];
+    requestsData: StaffRequestsResponse | null;
     activity: ActivityEvent[];
     initialLoading: boolean;
     refreshing: boolean;
@@ -25,12 +31,15 @@ export interface UseStaffDashboardResult {
     setActivityKind: (kind: ActivityFilterKind) => void;
     loadMoreActivity: () => void;
     refresh: () => Promise<void>;
-    applyRedemptionStatus: (requestId: number, status: 'approved' | 'completed') => Promise<void>;
+    actOnRequest: (
+        item: StaffRequestItem,
+        status: 'approved' | 'completed',
+    ) => Promise<void>;
 }
 
 export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
     const [homeStats, setHomeStats] = useState<HomeStats | null>(null);
-    const [redemptions, setRedemptions] = useState<StreakRedemptionRequest[]>([]);
+    const [requestsData, setRequestsData] = useState<StaffRequestsResponse | null>(null);
     const [activity, setActivity] = useState<ActivityEvent[]>([]);
     const [initialLoading, setInitialLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -54,52 +63,58 @@ export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
             setRefreshing(true);
         }
 
-        const [statsResult, redemptionsResult, activityResult] = await Promise.allSettled([
+        const [statsResult, requestsResult, activityResult] = await Promise.allSettled([
             analyticsApi.getHomeStats(),
-            rewardsApi.listRedemptions(),
+            staffRequestsApi.list({ status: 'needs_action', ordering: 'oldest', limit: 5 }),
             analyticsApi.getRecentActivity(
                 activityLimitRef.current,
                 activityKindRef.current || undefined,
             ),
         ]);
 
-        const failures: string[] = [];
         let anySucceeded = false;
+        let anyFailed = false;
 
         if (statsResult.status === 'fulfilled') {
             setHomeStats(statsResult.value);
             anySucceeded = true;
         } else {
-            failures.push('community stats');
+            anyFailed = true;
         }
 
-        if (redemptionsResult.status === 'fulfilled') {
-            setRedemptions(redemptionsResult.value);
+        if (requestsResult.status === 'fulfilled') {
+            setRequestsData(requestsResult.value);
             anySucceeded = true;
         } else {
-            failures.push('redemption queue');
+            anyFailed = true;
         }
 
         if (activityResult.status === 'fulfilled') {
             setActivity(activityResult.value);
             anySucceeded = true;
         } else {
-            failures.push('recent activity');
+            anyFailed = true;
         }
 
+        const nowStamp = Date.now();
         if (anySucceeded) {
-            const stamp = Date.now();
-            lastUpdatedRef.current = stamp;
-            setLastUpdated(stamp);
-            setNowTick(stamp);
+            lastUpdatedRef.current = nowStamp;
+            setLastUpdated(nowStamp);
+            setNowTick(nowStamp);
         }
 
-        if (failures.length > 0) {
-            setError(
-                hasLoadedRef.current
-                    ? `Could not refresh ${failures.join(', ')}. Showing last known data.`
-                    : `Failed to load ${failures.join(', ')}. Try refreshing.`,
-            );
+        if (anyFailed) {
+            if (hasLoadedRef.current && lastUpdatedRef.current !== null) {
+                const ageText = formatUpdatedAgo(lastUpdatedRef.current, nowStamp).replace(
+                    /^Updated\s+/i,
+                    '',
+                );
+                setError(
+                    `Couldn't refresh the dashboard. Showing the numbers from ${ageText}. Nothing has been set to 0.`,
+                );
+            } else {
+                setError("Couldn't load the dashboard. Try refreshing.");
+            }
         } else {
             setError(null);
         }
@@ -115,7 +130,6 @@ export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
         try {
             const rows = await analyticsApi.getRecentActivity(limit, kind || undefined);
             setActivity(rows);
-            setError((prev) => (prev && prev.includes('recent activity') ? null : prev));
         } catch (err) {
             const msg = err instanceof Error ? err.message : 'Failed to load recent activity.';
             setError(msg);
@@ -142,23 +156,21 @@ export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
         await fetchAll(false);
     }, [fetchAll]);
 
-    const applyRedemptionStatus = useCallback(
-        async (requestId: number, status: 'approved' | 'completed') => {
-            await rewardsApi.updateRedemption(requestId, { status });
-            const nowIso = new Date().toISOString();
-            setRedemptions((prev) =>
-                prev.map((item) =>
-                    item.id === requestId
-                        ? {
-                              ...item,
-                              status,
-                              completed_at: status === 'completed' ? nowIso : item.completed_at,
-                              reviewed_at: nowIso,
-                          }
-                        : item,
-                ),
-            );
-            // Silently resync counts & timestamps in the background.
+    const actOnRequest = useCallback(
+        async (item: StaffRequestItem, status: 'approved' | 'completed') => {
+            await staffRequestsApi.act(item, status);
+            setRequestsData((prev) => {
+                if (!prev) return prev;
+                const nextResults =
+                    status === 'completed'
+                        ? prev.results.filter((row) => row.key !== item.key)
+                        : prev.results.map((row) =>
+                              row.key === item.key
+                                  ? { ...row, status: 'approved' as const, status_label: 'Approved' }
+                                  : row,
+                          );
+                return { ...prev, results: nextResults };
+            });
             void fetchAll(false);
         },
         [fetchAll],
@@ -202,7 +214,7 @@ export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
 
     return {
         homeStats,
-        redemptions,
+        requestsData,
         activity,
         initialLoading,
         refreshing,
@@ -215,6 +227,6 @@ export function useStaffDashboard(enabled: boolean): UseStaffDashboardResult {
         setActivityKind,
         loadMoreActivity,
         refresh,
-        applyRedemptionStatus,
+        actOnRequest,
     };
 }

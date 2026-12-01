@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { formatCount, formatWaitDuration, isOlderThanHours } from './formatters';
+import { Skeleton } from './StaffUi';
 import styles from './StaffDashboard.module.css';
 
 export interface ActionNeededProps {
@@ -20,8 +21,9 @@ interface ActionCardItem {
     key: string;
     label: string;
     count: number;
-    tone: 'amber' | 'blue' | 'purple' | 'pink';
+    tone: 'gold' | 'blue' | 'purple' | 'pink';
     detail: string;
+    cta: string;
     urgent: boolean;
     href: string;
 }
@@ -48,45 +50,49 @@ export function ActionNeeded({
             key: 'pending-redemptions',
             label: 'Pending redemptions',
             count: pendingRedemptions,
-            tone: 'amber',
+            tone: 'gold',
             detail:
                 pendingRedemptions > 0 && oldestPendingRedemptionAt
-                    ? `Oldest waiting ${formatWaitDuration(oldestPendingRedemptionAt, nowTick)}`
+                    ? `Oldest ${formatWaitDuration(oldestPendingRedemptionAt, nowTick)}`
                     : pendingRedemptions > 0
-                      ? 'Awaiting staff review'
+                      ? 'Awaiting review'
                       : 'No pending requests',
+            cta: 'Review queue',
             urgent: pendingRedemptions > 0 && isOlderThanHours(oldestPendingRedemptionAt, 24, nowTick),
-            href: '/rewards/redemptions',
+            href: '/requests',
         },
         {
             key: 'approved-payouts',
-            label: 'Approved to complete',
+            label: 'Approved ready to complete',
             count: approvedRedemptions,
             tone: 'blue',
-            detail: approvedRedemptions > 0 ? 'Ready for credit payout' : 'Nothing waiting payout',
+            detail: approvedRedemptions > 0 ? 'Ready for credit payout' : 'Nothing awaiting payout',
+            cta: 'Complete payouts',
             urgent: false,
-            href: '/rewards/redemptions',
+            href: '/requests?status=approved',
         },
         {
             key: 'points-redemptions',
             label: 'Points redemptions',
             count: pendingPointsRedemptions,
             tone: 'purple',
-            detail: pendingPointsRedemptions > 0 ? 'Pending RP conversions' : 'Queue is clear',
+            detail: pendingPointsRedemptions > 0 ? 'Pending RP conversions' : 'Points queue clear',
+            cta: 'Open',
             urgent: false,
-            href: '/rewards/points-redemptions',
+            href: '/requests?source=points',
         },
         {
             key: 'unanswered-support',
-            label: 'Unanswered support',
+            label: 'Unanswered support chats',
             count: unansweredSupportRooms,
             tone: 'pink',
             detail:
                 unansweredSupportRooms > 0 && oldestUnansweredSupportAt
-                    ? `Oldest waiting ${formatWaitDuration(oldestUnansweredSupportAt, nowTick)}`
+                    ? `Oldest ${formatWaitDuration(oldestUnansweredSupportAt, nowTick)}`
                     : unansweredSupportRooms > 0
                       ? 'Open rooms need reply'
                       : 'All chats answered',
+            cta: 'Reply now',
             urgent:
                 unansweredSupportRooms > 0 &&
                 isOlderThanHours(oldestUnansweredSupportAt, 12, nowTick),
@@ -98,21 +104,21 @@ export function ActionNeeded({
         <section className={styles.sectionBlock} aria-label="Action needed">
             <div className={styles.sectionHeadingRow}>
                 <div className={styles.sectionHeadingLeft}>
-                    <h2>Action Needed</h2>
+                    <h2>Action needed</h2>
                     {!loading && totalOpen > 0 && (
                         <span className={styles.openPill}>{formatCount(totalOpen)} open</span>
                     )}
                 </div>
-                <span className={styles.sectionHint}>Items requiring staff attention</span>
+                <span className={styles.sectionHint}>Queues requiring staff attention</span>
             </div>
 
             {loading ? (
                 <div className={styles.actionGrid}>
                     {Array.from({ length: 4 }).map((_, index) => (
-                        <div key={index} className={`${styles.actionCard} ${styles.skeletonCard}`} aria-hidden="true">
-                            <span className={styles.skeletonLineSm} />
-                            <span className={styles.skeletonLineLg} />
-                            <span className={styles.skeletonLineMd} />
+                        <div key={index} className={`${styles.actionCard} ${styles.skeletonCard}`}>
+                            <Skeleton width="55%" height={12} />
+                            <Skeleton width="35%" height={26} />
+                            <Skeleton width="75%" height={12} />
                         </div>
                     ))}
                 </div>
@@ -125,7 +131,7 @@ export function ActionNeeded({
                     </span>
                     <div>
                         <strong>All caught up</strong>
-                        <p>No pending reward redemptions, points conversions, or unanswered support chats.</p>
+                        <p>No pending redemptions, approved payouts, or unanswered support chats.</p>
                     </div>
                 </div>
             ) : (
@@ -139,16 +145,14 @@ export function ActionNeeded({
                             }`}
                             onClick={() => onNavigate(card.href)}
                         >
-                            <div className={styles.actionCardTop}>
-                                <span className={styles.actionCardLabel}>{card.label}</span>
-                                <span className={styles.actionCardArrow} aria-hidden="true">
-                                    →
-                                </span>
-                            </div>
+                            <span className={styles.actionCardLabel}>{card.label}</span>
                             <strong className={styles.actionCardValue}>{formatCount(card.count)}</strong>
-                            <small className={card.urgent ? styles.urgentWaitText : styles.actionCardDetail}>
-                                {card.detail}
-                            </small>
+                            <div className={styles.actionCardFooter}>
+                                <small className={card.urgent ? styles.urgentWaitText : styles.actionCardDetail}>
+                                    {card.detail}
+                                </small>
+                                <span className={styles.actionCardCta}>{card.cta} →</span>
+                            </div>
                         </button>
                     ))}
                 </div>

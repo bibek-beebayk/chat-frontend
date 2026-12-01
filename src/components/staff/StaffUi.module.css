@@ -1,0 +1,392 @@
+/* Shared Staff UI Primitives */
+
+.chip {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-weight: 700;
+    gap: 0.3rem;
+    line-height: 1;
+    padding: 0.24rem 0.58rem;
+    white-space: nowrap;
+}
+
+.chip_gold {
+    background: rgba(245, 197, 66, 0.16);
+    border-color: rgba(245, 197, 66, 0.36);
+    color: #f5c542;
+}
+
+.chip_green {
+    background: rgba(110, 231, 160, 0.14);
+    border-color: rgba(110, 231, 160, 0.36);
+    color: #6ee7a0;
+}
+
+.chip_pink {
+    background: rgba(255, 107, 138, 0.16);
+    border-color: rgba(255, 107, 138, 0.4);
+    color: #ff6b8a;
+}
+
+.chip_blue {
+    background: rgba(122, 168, 255, 0.16);
+    border-color: rgba(122, 168, 255, 0.38);
+    color: #7aa8ff;
+}
+
+.chip_purple {
+    background: rgba(162, 58, 214, 0.18);
+    border-color: rgba(168, 110, 255, 0.42);
+    color: #d8b4fe;
+}
+
+.chip_muted {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: var(--color-text-secondary);
+}
+
+.ageNormal {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ageOverdue {
+    color: #f5c542;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.copyBtn {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(168, 110, 255, 0.28);
+    border-radius: 10px;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 700;
+    min-height: 32px;
+    padding: 0.3rem 0.7rem;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.copyBtn:hover {
+    background: rgba(168, 110, 255, 0.18);
+    border-color: rgba(168, 110, 255, 0.46);
+}
+
+.copyBtn:focus-visible,
+.errorRetryBtn:focus-visible,
+.dialogCancelBtn:focus-visible,
+.dialogGoldBtn:focus-visible,
+.dialogDangerBtn:focus-visible {
+    outline: 2px solid #f5c542;
+    outline-offset: 2px;
+}
+
+.copyBtnCopied {
+    background: rgba(110, 231, 160, 0.16);
+    border-color: rgba(110, 231, 160, 0.42);
+    color: #6ee7a0;
+}
+
+.avatar {
+    align-items: center;
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    border-radius: 999px;
+    color: #ffffff;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-weight: 800;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.avatar img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.emptyState {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(168, 110, 255, 0.24);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    justify-content: center;
+    min-height: 160px;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+}
+
+.emptyStateSuccess {
+    background: rgba(110, 231, 160, 0.08);
+    border: 1px solid rgba(110, 231, 160, 0.32);
+}
+
+.emptyTitle {
+    color: var(--color-text-primary);
+    font-size: 0.96rem;
+    font-weight: 800;
+}
+
+.emptyStateSuccess .emptyTitle {
+    color: #6ee7a0;
+}
+
+.emptyDesc {
+    color: var(--color-text-muted);
+    font-size: 0.83rem;
+    margin: 0;
+    max-width: 360px;
+}
+
+.emptyAction {
+    margin-top: 0.5rem;
+}
+
+.errorBanner {
+    align-items: center;
+    background: rgba(255, 107, 138, 0.12);
+    border: 1px solid rgba(255, 107, 138, 0.38);
+    border-radius: 14px;
+    color: #ffd1dc;
+    display: flex;
+    font-size: 0.85rem;
+    font-weight: 600;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.78rem 1rem;
+}
+
+.errorRetryBtn {
+    background: rgba(255, 107, 138, 0.2);
+    border: 1px solid rgba(255, 107, 138, 0.45);
+    border-radius: 10px;
+    color: #ffffff;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.38rem 0.78rem;
+}
+
+.errorRetryBtn:hover:not(:disabled) {
+    background: rgba(255, 107, 138, 0.32);
+}
+
+.skeleton {
+    animation: staffUiPulse 1.4s ease-in-out infinite;
+    background: rgba(255, 255, 255, 0.08);
+    display: block;
+}
+
+@keyframes staffUiPulse {
+    0%, 100% {
+        opacity: 0.5;
+    }
+    50% {
+        opacity: 0.95;
+    }
+}
+
+/* ConfirmDialog */
+.dialogBackdrop {
+    align-items: center;
+    background: rgba(8, 4, 18, 0.76);
+    backdrop-filter: blur(5px);
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    padding: 1rem;
+    position: fixed;
+    z-index: 300;
+}
+
+.dialogCard {
+    background: #17102b;
+    border: 1px solid rgba(168, 110, 255, 0.28);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    max-width: 460px;
+    padding: 1.45rem;
+    width: 100%;
+}
+
+.dialogTitle {
+    color: var(--color-text-primary);
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.dialogDescription {
+    color: var(--color-text-secondary);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin: 0.45rem 0 0;
+}
+
+.dialogBody {
+    margin-top: 1rem;
+}
+
+.dialogError {
+    background: rgba(255, 107, 138, 0.14);
+    border: 1px solid rgba(255, 107, 138, 0.38);
+    border-radius: 12px;
+    color: #ffd1dc;
+    font-size: 0.82rem;
+    margin-top: 0.9rem;
+    padding: 0.65rem 0.8rem;
+}
+
+.dialogActions {
+    display: flex;
+    gap: 0.65rem;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+}
+
+.dialogCancelBtn,
+.dialogGoldBtn,
+.dialogDangerBtn {
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 800;
+    min-height: 42px;
+    padding: 0.55rem 1.05rem;
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.dialogCancelBtn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(168, 110, 255, 0.22);
+    color: var(--color-text-secondary);
+}
+
+.dialogGoldBtn {
+    background: linear-gradient(135deg, #ffd86b, #f5c542);
+    border: none;
+    color: #1a0d33;
+}
+
+.dialogDangerBtn {
+    background: rgba(255, 107, 138, 0.2);
+    border: 1px solid rgba(255, 107, 138, 0.5);
+    color: #ff99af;
+}
+
+.dialogCancelBtn:disabled,
+.dialogGoldBtn:disabled,
+.dialogDangerBtn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+/* Light theme overrides */
+:global(html[data-theme='light']) .chip_gold {
+    background: rgba(245, 158, 11, 0.14);
+    color: #92400e;
+}
+
+:global(html[data-theme='light']) .chip_green {
+    background: rgba(22, 163, 74, 0.12);
+    color: #166534;
+}
+
+:global(html[data-theme='light']) .chip_pink {
+    background: rgba(225, 29, 72, 0.12);
+    color: #9f1239;
+}
+
+:global(html[data-theme='light']) .chip_blue {
+    background: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+}
+
+:global(html[data-theme='light']) .chip_purple {
+    background: rgba(124, 58, 237, 0.12);
+    color: #6d28d9;
+}
+
+:global(html[data-theme='light']) .ageOverdue {
+    color: #b45309;
+}
+
+:global(html[data-theme='light']) .copyBtn {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #0f172a;
+}
+
+:global(html[data-theme='light']) .copyBtnCopied {
+    background: rgba(22, 163, 74, 0.12);
+    color: #166534;
+}
+
+:global(html[data-theme='light']) .emptyState {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.14);
+}
+
+:global(html[data-theme='light']) .emptyStateSuccess {
+    background: rgba(220, 252, 231, 0.7);
+    border-color: rgba(22, 163, 74, 0.3);
+}
+
+:global(html[data-theme='light']) .emptyStateSuccess .emptyTitle {
+    color: #166534;
+}
+
+:global(html[data-theme='light']) .errorBanner {
+    background: rgba(254, 226, 226, 0.9);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #991b1b;
+}
+
+:global(html[data-theme='light']) .errorRetryBtn {
+    background: rgba(239, 68, 68, 0.12);
+    color: #991b1b;
+}
+
+:global(html[data-theme='light']) .skeleton {
+    background: rgba(15, 23, 42, 0.08);
+}
+
+:global(html[data-theme='light']) .dialogCard {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+:global(html[data-theme='light']) .dialogCancelBtn {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.15);
+    color: #334155;
+}
+
+:global(html[data-theme='light']) .dialogDangerBtn {
+    background: rgba(225, 29, 72, 0.12);
+    color: #be123c;
+}
+
+:global(html[data-theme='light']) .dialogError {
+    background: rgba(254, 226, 226, 0.85);
+    color: #991b1b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton {
+        animation: none;
+    }
+}

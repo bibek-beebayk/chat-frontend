@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import { ActivityEvent } from '@/types';
 import { ActivityFilterKind } from '@/hooks/useStaffDashboard';
 import { formatRelativeAge } from './formatters';
+import { Skeleton } from './StaffUi';
 import styles from './StaffDashboard.module.css';
 
 export interface ActivityFeedProps {
@@ -18,23 +19,13 @@ export interface ActivityFeedProps {
     onNavigate: (path: string) => void;
 }
 
-type CollapsedRow =
-    | {
-          type: 'single';
-          id: string;
-          kind: string;
-          text: string;
-          createdAt: string;
-          targetUrl: string;
-      }
-    | {
-          type: 'account_group';
-          id: string;
-          kind: 'account';
-          text: string;
-          createdAt: string;
-          targetUrl: string;
-      };
+type CollapsedRow = {
+    id: string;
+    kind: string;
+    text: string;
+    createdAt: string;
+    targetUrl: string;
+};
 
 const FILTER_TABS: Array<{ id: ActivityFilterKind; label: string }> = [
     { id: '', label: 'All' },
@@ -51,6 +42,7 @@ function formatActivityText(item: ActivityEvent): string {
 
 function collapseConsecutiveAccountEvents(events: ActivityEvent[]): CollapsedRow[] {
     const rows: CollapsedRow[] = [];
+    const todayStr = new Date().toDateString();
     let idx = 0;
 
     while (idx < events.length) {
@@ -63,19 +55,20 @@ function collapseConsecutiveAccountEvents(events: ActivityEvent[]): CollapsedRow
             }
 
             if (group.length >= 2) {
-                const firstActor = group[0].actor?.username || 'A member';
-                const othersCount = group.length - 1;
+                const allToday = group.every(
+                    (ev) => new Date(ev.created_at).toDateString() === todayStr,
+                );
                 rows.push({
-                    type: 'account_group',
                     id: `account-group-${group[0].id}-${group.length}`,
                     kind: 'account',
-                    text: `${firstActor} and ${othersCount} ${othersCount === 1 ? 'other' : 'others'} ${group[0].action || 'joined the community'}`,
+                    text: allToday
+                        ? `${group.length} new members joined today`
+                        : `${group.length} new members joined`,
                     createdAt: group[0].created_at,
                     targetUrl: '/users',
                 });
             } else {
                 rows.push({
-                    type: 'single',
                     id: String(current.id),
                     kind: current.kind,
                     text: formatActivityText(current),
@@ -85,7 +78,6 @@ function collapseConsecutiveAccountEvents(events: ActivityEvent[]): CollapsedRow
             }
         } else {
             rows.push({
-                type: 'single',
                 id: String(current.id),
                 kind: current.kind,
                 text: formatActivityText(current),
@@ -119,7 +111,7 @@ export function ActivityFeed({
         <article className={styles.panel} aria-label="Recent activity">
             <header className={styles.panelHeader}>
                 <div>
-                    <h2>Recent Activity</h2>
+                    <h2>Recent activity</h2>
                     <p>Latest community and operational events</p>
                 </div>
             </header>
@@ -145,11 +137,11 @@ export function ActivityFeed({
             {loading || activityLoading ? (
                 <div className={styles.activityList}>
                     {Array.from({ length: 5 }).map((_, idx) => (
-                        <div key={idx} className={`${styles.activityRow} ${styles.skeletonRow}`} aria-hidden="true">
-                            <span className={styles.skeletonDot} />
+                        <div key={idx} className={styles.activityRowSkeleton}>
+                            <Skeleton width={10} height={10} radius="999px" />
                             <div className={styles.skeletonCol}>
-                                <span className={styles.skeletonLineMd} />
-                                <span className={styles.skeletonLineSm} />
+                                <Skeleton width="72%" height={13} />
+                                <Skeleton width="35%" height={11} />
                             </div>
                         </div>
                     ))}
@@ -188,7 +180,7 @@ export function ActivityFeed({
                             className={styles.seeMoreBtn}
                             onClick={onLoadMore}
                         >
-                            See more activity
+                            See more
                         </button>
                     )}
                 </>

@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { StreakRedemptionRequest } from '@/types';
+import { StaffRequestItem } from '@/types';
 import { useStaffDashboard } from '@/hooks/useStaffDashboard';
 import { ActionNeeded } from './ActionNeeded';
 import { StaffMetrics } from './StaffMetrics';
 import { RedemptionQueue } from './RedemptionQueue';
 import { ActivityFeed } from './ActivityFeed';
 import { QuickActions } from './QuickActions';
-import { ApproveConfirmDialog } from './ApproveConfirmDialog';
+import { ConfirmDialog } from './ConfirmDialog';
+import { ErrorBanner, formatRequestAmount } from './StaffUi';
 import { formatUpdatedAgo } from './formatters';
 import styles from './StaffDashboard.module.css';
 
@@ -17,7 +18,7 @@ export function StaffDashboard() {
     const router = useRouter();
     const {
         homeStats,
-        redemptions,
+        requestsData,
         activity,
         initialLoading,
         refreshing,
@@ -30,54 +31,51 @@ export function StaffDashboard() {
         setActivityKind,
         loadMoreActivity,
         refresh,
-        applyRedemptionStatus,
+        actOnRequest,
     } = useStaffDashboard(true);
 
-    const [dialogTarget, setDialogTarget] = useState<{
-        request: StreakRedemptionRequest;
+    const [dialogState, setDialogState] = useState<{
+        item: StaffRequestItem;
         action: 'approved' | 'completed';
+        busy: boolean;
+        error: string | null;
     } | null>(null);
-
-    const { pendingCount, approvedCount, oldestPendingLocal } = useMemo(() => {
-        let pending = 0;
-        let approved = 0;
-        let oldestPending: string | null = null;
-        let oldestMs = Number.POSITIVE_INFINITY;
-
-        for (const item of redemptions) {
-            if (item.status === 'pending') {
-                pending += 1;
-                const ms = Date.parse(item.created_at);
-                if (!Number.isNaN(ms) && ms < oldestMs) {
-                    oldestMs = ms;
-                    oldestPending = item.created_at;
-                }
-            } else if (item.status === 'approved') {
-                approved += 1;
-            }
-        }
-        return {
-            pendingCount: pending,
-            approvedCount: approved,
-            oldestPendingLocal: oldestPending,
-        };
-    }, [redemptions]);
 
     const handleNavigate = (path: string) => {
         router.push(path);
     };
 
+    const handleConfirm = async () => {
+        if (!dialogState || dialogState.busy) return;
+        setDialogState((prev) => (prev ? { ...prev, busy: true, error: null } : prev));
+        try {
+            await actOnRequest(dialogState.item, dialogState.action);
+            setDialogState(null);
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : 'Failed to update request.';
+            setDialogState((prev) => (prev ? { ...prev, busy: false, error: msg } : prev));
+        }
+    };
+
+    const pendingCount = requestsData?.counts.pending ?? 0;
+    const approvedCount = requestsData?.counts.approved ?? 0;
+    const pendingPointsCount =
+        homeStats?.pending_points_redemptions ??
+        requestsData?.counts.by_source.points ??
+        0;
     const oldestPendingAt =
-        homeStats?.oldest_pending_redemption_at ?? oldestPendingLocal;
+        homeStats?.oldest_pending_redemption_at ??
+        requestsData?.oldest_needs_action_at ??
+        null;
 
     return (
         <div className={styles.dashboard}>
             <header className={styles.header}>
                 <div className={styles.headerTitleBlock}>
-                    <span className={styles.eyebrow}>Staff Operations</span>
-                    <h1>Staff Dashboard</h1>
+                    <span className={styles.eyebrow}>STAFF HOME</span>
+                    <h1>Dashboard</h1>
                     <p className={styles.subtitle}>
-                        Actionable queues first, community health second.
+                        What needs you today, then how the community is doing.
                     </p>
                 </div>
 
@@ -106,28 +104,29 @@ export function StaffDashboard() {
                         </svg>
                         <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
                     </button>
+                    <button
+                        type="button"
+                        className={styles.goldCtaBtn}
+                        onClick={() => handleNavigate('/announcements')}
+                    >
+                        New announcement
+                    </button>
                 </div>
             </header>
 
             {error && (
-                <div className={styles.errorBanner} role="alert">
-                    <span>{error}</span>
-                    <button
-                        type="button"
-                        className={styles.errorRetryBtn}
-                        onClick={() => void refresh()}
-                        disabled={refreshing}
-                    >
-                        Retry
-                    </button>
-                </div>
+                <ErrorBanner
+                    message={error}
+                    onRetry={() => void refresh()}
+                    busy={refreshing}
+                />
             )}
 
             <ActionNeeded
                 loading={initialLoading}
                 pendingRedemptions={pendingCount}
                 approvedRedemptions={approvedCount}
-                pendingPointsRedemptions={homeStats?.pending_points_redemptions ?? 0}
+                pendingPointsRedemptions={pendingPointsCount}
                 unansweredSupportRooms={homeStats?.unanswered_support_rooms ?? 0}
                 oldestPendingRedemptionAt={oldestPendingAt}
                 oldestUnansweredSupportAt={homeStats?.oldest_unanswered_support_at ?? null}
@@ -139,11 +138,13 @@ export function StaffDashboard() {
 
             <section className={styles.workspaceGrid} aria-label="Queues and recent activity">
                 <RedemptionQueue
-                    redemptions={redemptions}
+                    requestsData={requestsData}
                     loading={initialLoading}
                     nowTick={nowTick}
                     onNavigate={handleNavigate}
-                    onSelectAction={(request, action) => setDialogTarget({ request, action })}
+                    onSelectAction={(item, action) =>
+                        setDialogState({ item, action, busy: false, error: null })
+                    }
                 />
                 <ActivityFeed
                     activity={activity}
@@ -160,12 +161,49 @@ export function StaffDashboard() {
 
             <QuickActions onNavigate={handleNavigate} />
 
-            <ApproveConfirmDialog
-                request={dialogTarget?.request ?? null}
-                actionStatus={dialogTarget?.action ?? 'approved'}
-                onClose={() => setDialogTarget(null)}
-                onConfirm={applyRedemptionStatus}
-            />
+            {dialogState && (
+                <ConfirmDialog
+                    open
+                    title={
+                        dialogState.action === 'approved'
+                            ? 'Approve redemption?'
+                            : 'Complete redemption?'
+                    }
+                    description={
+                        dialogState.action === 'approved'
+                            ? 'This moves the request to the approved queue so it can be credited and marked complete.'
+                            : 'This marks the payout as delivered.'
+                    }
+                    confirmLabel={
+                        dialogState.action === 'approved' ? 'Approve Request' : 'Complete Request'
+                    }
+                    confirmTone="gold"
+                    busy={dialogState.busy}
+                    error={dialogState.error}
+                    onConfirm={() => void handleConfirm()}
+                    onCancel={() => !dialogState.busy && setDialogState(null)}
+                >
+                    <dl className={styles.dialogSummary}>
+                        <div>
+                            <dt>Player</dt>
+                            <dd>{dialogState.item.user.username}</dd>
+                        </div>
+                        <div>
+                            <dt>Source</dt>
+                            <dd>{dialogState.item.source_label}</dd>
+                        </div>
+                        <div>
+                            <dt>Amount</dt>
+                            <dd>
+                                {formatRequestAmount(
+                                    dialogState.item.amount,
+                                    dialogState.item.unit,
+                                )}
+                            </dd>
+                        </div>
+                    </dl>
+                </ConfirmDialog>
+            )}
         </div>
     );
 }

@@ -9,7 +9,7 @@ export interface QuickActionsProps {
 
 const ACTIONS = [
     {
-        title: 'Announcements',
+        title: 'New announcement',
         description: 'Publish updates & alerts',
         href: '/announcements',
     },
@@ -24,18 +24,13 @@ const ACTIONS = [
         href: '/posts',
     },
     {
-        title: 'Points Queue',
-        description: 'Review RP redemptions',
-        href: '/rewards/points-redemptions',
-    },
-    {
         title: 'Users',
         description: 'Manage member accounts',
         href: '/users',
     },
     {
         title: 'Analytics',
-        description: 'Traffic & engagement reports',
+        description: 'Traffic & engagement',
         href: '/analytics',
     },
 ];
@@ -44,7 +39,7 @@ export function QuickActions({ onNavigate }: QuickActionsProps) {
     return (
         <section className={styles.sectionBlock} aria-label="Quick staff actions">
             <div className={styles.sectionHeadingRow}>
-                <h2>Quick Actions</h2>
+                <h2>Quick actions</h2>
                 <span className={styles.sectionHint}>Jump straight to staff tools</span>
             </div>
 

@@ -143,8 +143,8 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             items: [
                 homeItem,
                 {
-                    href: '/rewards/redemptions',
-                    label: 'Redemptions',
+                    href: '/requests',
+                    label: 'Requests',
                     icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="8" width="18" height="13" rx="2"></rect><path d="M12 8v13"></path><path d="M3 12h18"></path><path d="M12 8H8.5a2.5 2.5 0 1 1 0-5C11 3 12 8 12 8z"></path><path d="M12 8h3.5a2.5 2.5 0 1 0 0-5C13 3 12 8 12 8z"></path></svg>,
                 },
                 {

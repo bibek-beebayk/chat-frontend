@@ -1,216 +1,135 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { StreakRedemptionRequest } from '@/types';
-import { resolveProfileImageUrl } from '@/lib/social';
+import React from 'react';
+import { StaffRequestItem, StaffRequestsResponse } from '@/types';
 import {
-    formatCurrency,
-    formatRelativeAge,
-    formatWaitDuration,
-    getInitials,
-    getSourceLabel,
-    isOlderThanHours,
-} from './formatters';
+    AgeLabel,
+    Avatar,
+    EmptyState,
+    Skeleton,
+    SourceChip,
+    formatRequestAmount,
+} from './StaffUi';
+import { formatCurrency } from './formatters';
 import styles from './StaffDashboard.module.css';
 
-type QueueTab = 'pending' | 'approved' | 'completed_today';
-
 export interface RedemptionQueueProps {
-    redemptions: StreakRedemptionRequest[];
+    requestsData: StaffRequestsResponse | null;
     loading: boolean;
     nowTick: number;
     onNavigate: (path: string) => void;
-    onSelectAction: (request: StreakRedemptionRequest, action: 'approved' | 'completed') => void;
+    onSelectAction: (item: StaffRequestItem, action: 'approved' | 'completed') => void;
 }
 
 export function RedemptionQueue({
-    redemptions,
+    requestsData,
     loading,
     nowTick,
     onNavigate,
     onSelectAction,
 }: RedemptionQueueProps) {
-    const [activeTab, setActiveTab] = useState<QueueTab>('pending');
-
-    const { pending, approved, completedToday, activeTotalValue } = useMemo(() => {
-        const todayStr = new Date(nowTick).toDateString();
-        const pendingList: StreakRedemptionRequest[] = [];
-        const approvedList: StreakRedemptionRequest[] = [];
-        const completedList: StreakRedemptionRequest[] = [];
-        let activeSum = 0;
-
-        for (const item of redemptions) {
-            if (item.status === 'pending') {
-                pendingList.push(item);
-                activeSum += Number(item.amount || 0);
-            } else if (item.status === 'approved') {
-                approvedList.push(item);
-                activeSum += Number(item.amount || 0);
-            } else if (
-                item.status === 'completed' &&
-                item.completed_at &&
-                new Date(item.completed_at).toDateString() === todayStr
-            ) {
-                completedList.push(item);
-            }
-        }
-
-        // Oldest first for actionable queues so long-waiting players surface at the top.
-        pendingList.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
-        approvedList.sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
-        completedList.sort(
-            (a, b) => Date.parse(b.completed_at || b.updated_at) - Date.parse(a.completed_at || a.updated_at),
-        );
-
-        return {
-            pending: pendingList,
-            approved: approvedList,
-            completedToday: completedList,
-            activeTotalValue: activeSum,
-        };
-    }, [redemptions, nowTick]);
-
-    const visibleItems = useMemo(() => {
-        if (activeTab === 'pending') return pending.slice(0, 5);
-        if (activeTab === 'approved') return approved.slice(0, 5);
-        return completedToday.slice(0, 5);
-    }, [activeTab, pending, approved, completedToday]);
-
-    const tabs: Array<{ id: QueueTab; label: string; count: number }> = [
-        { id: 'pending', label: 'Pending', count: pending.length },
-        { id: 'approved', label: 'Approved', count: approved.length },
-        { id: 'completed_today', label: 'Completed today', count: completedToday.length },
-    ];
+    const topThree = (requestsData?.results || []).slice(0, 3);
+    const amountAwaiting = requestsData?.counts.amount_awaiting ?? '0.00';
 
     return (
         <article className={styles.panel} aria-label="Redemption queue">
             <header className={styles.panelHeader}>
                 <div>
-                    <h2>Redemption Queue</h2>
-                    <p>{formatCurrency(activeTotalValue)} currently awaiting payout</p>
+                    <h2>Redemption queue</h2>
+                    <p>{formatCurrency(amountAwaiting)} awaiting payout across streak &amp; points</p>
                 </div>
                 <button
                     type="button"
                     className={styles.panelLinkBtn}
-                    onClick={() => onNavigate('/rewards/redemptions')}
+                    onClick={() => onNavigate('/requests')}
                 >
                     View all
                 </button>
             </header>
 
-            <div className={styles.segmentedTabs} role="tablist" aria-label="Redemption status filter">
-                {tabs.map((tab) => {
-                    const isSelected = activeTab === tab.id;
-                    return (
-                        <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isSelected}
-                            className={`${styles.segmentedTab} ${isSelected ? styles.segmentedTabActive : ''}`}
-                            onClick={() => setActiveTab(tab.id)}
-                        >
-                            <span>{tab.label}</span>
-                            <span className={styles.tabCount}>{tab.count}</span>
-                        </button>
-                    );
-                })}
-            </div>
-
             {loading ? (
                 <div className={styles.queueList}>
-                    {Array.from({ length: 4 }).map((_, idx) => (
-                        <div key={idx} className={`${styles.queueRow} ${styles.skeletonRow}`} aria-hidden="true">
-                            <span className={styles.skeletonAvatar} />
-                            <div className={styles.skeletonCol}>
-                                <span className={styles.skeletonLineMd} />
-                                <span className={styles.skeletonLineSm} />
+                    {Array.from({ length: 3 }).map((_, idx) => (
+                        <div key={idx} className={styles.queueRow}>
+                            <div className={styles.queueRowMain}>
+                                <Skeleton width={36} height={36} radius="999px" />
+                                <div className={styles.skeletonCol}>
+                                    <Skeleton width="60%" height={14} />
+                                    <Skeleton width="40%" height={12} />
+                                </div>
                             </div>
                         </div>
                     ))}
                 </div>
-            ) : visibleItems.length === 0 ? (
-                <div className={styles.emptyState}>
-                    {activeTab === 'pending'
-                        ? 'No pending redemption requests right now.'
-                        : activeTab === 'approved'
-                          ? 'No approved requests waiting completion.'
-                          : 'No redemptions completed today yet.'}
-                </div>
+            ) : topThree.length === 0 ? (
+                <EmptyState
+                    tone="success"
+                    title="Queue is clear"
+                    description="No pending or approved requests right now."
+                />
             ) : (
                 <ul className={styles.queueList}>
-                    {visibleItems.map((item) => {
-                        const avatarUrl = resolveProfileImageUrl(item.user);
-                        const username = item.user?.username || 'Player';
-                        const isOverdue =
-                            (activeTab === 'pending' || activeTab === 'approved') &&
-                            isOlderThanHours(item.created_at, 24, nowTick);
-                        const waitLabel =
-                            activeTab === 'completed_today'
-                                ? `Paid ${formatRelativeAge(item.completed_at || item.updated_at, nowTick)}`
-                                : `Waiting ${formatWaitDuration(item.created_at, nowTick)}`;
-
-                        return (
-                            <li key={item.id} className={styles.queueRow}>
-                                <div className={styles.queueRowMain}>
-                                    <span className={styles.rowAvatar}>
-                                        {avatarUrl ? (
-                                            <img src={avatarUrl} alt={`${username} avatar`} />
-                                        ) : (
-                                            getInitials(username)
-                                        )}
-                                    </span>
-                                    <div className={styles.queueMeta}>
-                                        <div className={styles.queueTopLine}>
-                                            <strong className={styles.queueUsername}>{username}</strong>
-                                            <span className={styles.sourceBadge}>
-                                                {getSourceLabel(item.source, item.source_label)}
-                                            </span>
-                                        </div>
-                                        <div className={styles.queueSubLine}>
-                                            <span className={styles.queueAmount}>
-                                                {formatCurrency(item.amount)}
-                                            </span>
-                                            <span className={styles.dotSep} aria-hidden="true">
-                                                ·
-                                            </span>
-                                            <span className={isOverdue ? styles.overdueWait : styles.normalWait}>
-                                                {waitLabel}
-                                            </span>
-                                        </div>
+                    {topThree.map((item) => (
+                        <li key={item.key} className={styles.queueRow}>
+                            <div className={styles.queueRowMain}>
+                                <Avatar user={item.user} size={36} />
+                                <div className={styles.queueMeta}>
+                                    <div className={styles.queueTopLine}>
+                                        <strong className={styles.queueUsername}>
+                                            {item.user.username}
+                                        </strong>
+                                        <SourceChip
+                                            source={item.source}
+                                            label={item.source_label}
+                                        />
+                                    </div>
+                                    <div className={styles.queueSubLine}>
+                                        <span className={styles.queueAmount}>
+                                            {formatRequestAmount(item.amount, item.unit)}
+                                        </span>
+                                        <span className={styles.dotSep} aria-hidden="true">
+                                            ·
+                                        </span>
+                                        <AgeLabel
+                                            createdAt={item.created_at}
+                                            nowMs={nowTick}
+                                            prefix="Waiting"
+                                        />
                                     </div>
                                 </div>
+                            </div>
 
-                                <div className={styles.queueActions}>
+                            <div className={styles.queueActions}>
+                                <button
+                                    type="button"
+                                    className={styles.reviewBtn}
+                                    onClick={() =>
+                                        onNavigate(`/requests?key=${encodeURIComponent(item.key)}`)
+                                    }
+                                >
+                                    Review
+                                </button>
+                                {item.status === 'pending' && (
                                     <button
                                         type="button"
-                                        className={styles.reviewBtn}
-                                        onClick={() => onNavigate('/rewards/redemptions')}
+                                        className={styles.approveBtn}
+                                        onClick={() => onSelectAction(item, 'approved')}
                                     >
-                                        Review
+                                        Approve
                                     </button>
-                                    {activeTab === 'pending' && (
-                                        <button
-                                            type="button"
-                                            className={styles.approveBtn}
-                                            onClick={() => onSelectAction(item, 'approved')}
-                                        >
-                                            Approve
-                                        </button>
-                                    )}
-                                    {activeTab === 'approved' && (
-                                        <button
-                                            type="button"
-                                            className={styles.completeBtn}
-                                            onClick={() => onSelectAction(item, 'completed')}
-                                        >
-                                            Complete
-                                        </button>
-                                    )}
-                                </div>
-                            </li>
-                        );
-                    })}
+                                )}
+                                {item.status === 'approved' && (
+                                    <button
+                                        type="button"
+                                        className={styles.completeBtn}
+                                        onClick={() => onSelectAction(item, 'completed')}
+                                    >
+                                        Complete
+                                    </button>
+                                )}
+                            </div>
+                        </li>
+                    ))}
                 </ul>
             )}
         </article>

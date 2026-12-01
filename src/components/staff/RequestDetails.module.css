@@ -1,0 +1,101 @@
+.panel {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 0.95rem 1rem;
+}
+
+.header {
+    align-items: flex-start;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+}
+
+.eyebrow {
+    color: var(--color-text-muted);
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.headline {
+    color: var(--color-text-primary);
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin-top: 0.15rem;
+}
+
+.metaText {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.recordGrid {
+    display: grid;
+    gap: 0.45rem;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+}
+
+.recordPill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.16);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    padding: 0.45rem 0.6rem;
+}
+
+.recordPill span {
+    color: var(--color-text-muted);
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.recordPill strong {
+    color: var(--color-text-primary);
+    font-size: 0.78rem;
+}
+
+.kvList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.kvList > div {
+    display: flex;
+    font-size: 0.82rem;
+    gap: 0.75rem;
+    justify-content: space-between;
+}
+
+.kvList dt {
+    color: var(--color-text-muted);
+}
+
+.kvList dd {
+    color: var(--color-text-primary);
+    font-weight: 700;
+    margin: 0;
+    text-align: right;
+}
+
+:global(html[data-theme='light']) .panel {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+:global(html[data-theme='light']) .recordPill {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+}

@@ -401,6 +401,70 @@ export interface HomeStats {
     oldest_pending_redemption_at?: string | null;
 }
 
+export type StaffRequestKind = 'streak' | 'points';
+export type StaffRequestSource = 'login_streak' | 'scratch_bonus' | 'win_bonus' | 'points';
+export type StaffRequestStatus = 'pending' | 'approved' | 'completed' | 'rejected';
+export type StaffRequestStatusFilter = 'needs_action' | StaffRequestStatus;
+
+export interface StaffRequestUser {
+    id: number;
+    username: string;
+    email: string;
+    avatar: string | null;
+}
+
+export interface StaffRequestItem {
+    key: string;
+    kind: StaffRequestKind;
+    id: number;
+    source: StaffRequestSource;
+    source_label: string;
+    status: StaffRequestStatus;
+    status_label: string;
+    amount: string;
+    unit?: 'usd' | 'pts';
+    user: StaffRequestUser;
+    hi_rollin_username: string;
+    note: string;
+    staff_note: string;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    completed_at: string | null;
+    created_at: string;
+    age_seconds: number;
+    verification_summary: StreakVerificationSummary | null;
+    detail: {
+        verification_entries?: LoginStreakEntry[];
+        source_payload?: Record<string, unknown>;
+        points_amount?: number;
+        reward_description?: string;
+        conversion_rate_snapshot?: string | null;
+        hi_rollin_credit_amount?: string | null;
+    };
+}
+
+export interface StaffRequestsCounts {
+    pending: number;
+    approved: number;
+    completed_today: number;
+    rejected_today: number;
+    by_source: {
+        login_streak: number;
+        scratch_bonus: number;
+        win_bonus: number;
+        points: number;
+    };
+    amount_awaiting: string;
+}
+
+export interface StaffRequestsResponse {
+    count: number;
+    next_offset: number | null;
+    counts: StaffRequestsCounts;
+    oldest_needs_action_at: string | null;
+    results: StaffRequestItem[];
+}
+
 export type PointsRedemptionStatus = 'pending' | 'approved' | 'completed' | 'rejected' | string;
 
 export interface PointAction {

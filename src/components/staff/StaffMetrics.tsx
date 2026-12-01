@@ -3,6 +3,7 @@
 import React from 'react';
 import { HomeStats } from '@/types';
 import { formatCount } from './formatters';
+import { Skeleton } from './StaffUi';
 import styles from './StaffDashboard.module.css';
 
 export interface StaffMetricsProps {
@@ -61,16 +62,16 @@ export function StaffMetrics({ homeStats, loading }: StaffMetricsProps) {
 
     if (loading) {
         return (
-            <section className={styles.sectionBlock} aria-label="Community health metrics">
+            <section className={styles.sectionBlock} aria-label="Community metrics">
                 <div className={styles.sectionHeadingRow}>
-                    <h2>Community Health</h2>
+                    <h2>Community health</h2>
                 </div>
                 <div className={styles.metricsGrid}>
                     {Array.from({ length: 4 }).map((_, index) => (
-                        <div key={index} className={`${styles.metricTile} ${styles.skeletonCard}`} aria-hidden="true">
-                            <span className={styles.skeletonLineSm} />
-                            <span className={styles.skeletonLineLg} />
-                            <span className={styles.skeletonLineMd} />
+                        <div key={index} className={`${styles.metricTile} ${styles.skeletonCard}`}>
+                            <Skeleton width="50%" height={12} />
+                            <Skeleton width="40%" height={26} />
+                            <Skeleton width="70%" height={12} />
                         </div>
                     ))}
                 </div>
@@ -79,25 +80,32 @@ export function StaffMetrics({ homeStats, loading }: StaffMetricsProps) {
     }
 
     return (
-        <section className={styles.sectionBlock} aria-label="Community health metrics">
+        <section className={styles.sectionBlock} aria-label="Community metrics">
             <div className={styles.sectionHeadingRow}>
-                <h2>Community Health</h2>
+                <h2>Community health</h2>
                 <span className={styles.sectionHint}>Live snapshot</span>
             </div>
 
             <div className={styles.metricsGrid}>
                 <article className={styles.metricTile}>
-                    <span className={styles.metricLabel}>Active Members</span>
-                    <strong className={styles.metricValue}>
-                        {homeStats ? formatCount(homeStats.active_members) : '—'}
-                    </strong>
-                    <small className={styles.metricSub}>Registered active accounts</small>
+                    <span className={styles.metricLabel}>Members</span>
+                    <div className={styles.metricValueRow}>
+                        <strong className={styles.metricValue}>
+                            {homeStats ? formatCount(homeStats.active_members) : '—'}
+                        </strong>
+                        {signupSeries.length > 0 && <SignupSparkline series={signupSeries} />}
+                    </div>
+                    <small className={styles.metricSub}>
+                        {newMembersTotal !== null
+                            ? `+${formatCount(newMembersTotal)} this week`
+                            : 'Registered active accounts'}
+                    </small>
                 </article>
 
                 <article className={styles.metricTile}>
                     <span className={styles.metricLabel}>
                         <span className={styles.liveDot} aria-hidden="true" />
-                        Online Now
+                        Online now
                     </span>
                     <strong className={styles.metricValue}>
                         {homeStats ? formatCount(homeStats.online_now) : '—'}
@@ -106,22 +114,19 @@ export function StaffMetrics({ homeStats, loading }: StaffMetricsProps) {
                 </article>
 
                 <article className={styles.metricTile}>
-                    <span className={styles.metricLabel}>New Members (7d)</span>
-                    <div className={styles.metricValueRow}>
-                        <strong className={styles.metricValue}>
-                            {newMembersTotal !== null ? formatCount(newMembersTotal) : '—'}
-                        </strong>
-                        {signupSeries.length > 0 && <SignupSparkline series={signupSeries} />}
-                    </div>
-                    <small className={styles.metricSub}>Daily signups, oldest → today</small>
-                </article>
-
-                <article className={styles.metricTile}>
-                    <span className={styles.metricLabel}>Active Events</span>
+                    <span className={styles.metricLabel}>Active events</span>
                     <strong className={styles.metricValue}>
                         {homeStats ? formatCount(homeStats.active_events) : '—'}
                     </strong>
-                    <small className={styles.metricSub}>Currently live events</small>
+                    <small className={styles.metricSub}>Currently running events</small>
+                </article>
+
+                <article className={styles.metricTile}>
+                    <span className={styles.metricLabel}>Redeemable bonuses</span>
+                    <strong className={styles.metricValue}>
+                        {homeStats ? formatCount(homeStats.redeemable_bonuses) : '—'}
+                    </strong>
+                    <small className={styles.metricSub}>Players eligible to claim</small>
                 </article>
             </div>
         </section>
