@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { PageShell } from '@/components/layout/PageShell';
+import { PaidGameModal } from '@/components/games/PaidGameModal';
+import { analyticsApi } from '@/lib/analytics';
 import { gamesApi } from '@/lib/games';
 import {
     GAME_ICONS,
@@ -27,6 +29,7 @@ import {
     DailyProgressItem,
     Game,
     HiLoHistoryItem,
+    PaidGame,
     PlayerGameStats,
     PlinkoRound,
     RecentWin,
@@ -140,6 +143,47 @@ export default function GamesPage() {
     const [weekStats, setWeekStats] = useState<PlayerGameStats | null>(null);
     const [dailyChallenge, setDailyChallenge] = useState<DailyProgressItem | null>(null);
     const [latestWinsBySlug, setLatestWinsBySlug] = useState<Record<string, RecentWin>>({});
+
+    // Paid games state (fetched independently)
+    const [paidGames, setPaidGames] = useState<PaidGame[]>([]);
+    const [paidLoading, setPaidLoading] = useState(true);
+    const [paidError, setPaidError] = useState<string | null>(null);
+    const [selectedPaidGame, setSelectedPaidGame] = useState<PaidGame | null>(null);
+    const paidTriggerRef = useRef<HTMLElement | null>(null);
+
+    const fetchPaidGames = useCallback(async () => {
+        setPaidLoading(true);
+        setPaidError(null);
+        try {
+            const list = await gamesApi.listPaid();
+            setPaidGames(list);
+        } catch (err) {
+            setPaidError(err instanceof Error ? err.message : 'Unable to load paid games.');
+        } finally {
+            setPaidLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchPaidGames();
+    }, [fetchPaidGames]);
+
+    const openPaidGameModal = (game: PaidGame, triggerEl: HTMLElement) => {
+        paidTriggerRef.current = triggerEl;
+        setSelectedPaidGame(game);
+        try {
+            analyticsApi
+                .track({
+                    event_type: 'custom',
+                    event_name: 'paid_game_open',
+                    path: '/games',
+                    metadata: { game: game.slug },
+                })
+                .catch(() => {});
+        } catch {
+            // Swallow tracking errors
+        }
+    };
 
     useEffect(() => {
         setFavoriteSlugs(getFavoriteGameSlugs());
@@ -672,6 +716,100 @@ export default function GamesPage() {
                             )}
                         </section>
 
+                        {/* Paid games section (hidden when empty) */}
+                        {(paidLoading || paidError || paidGames.length > 0) && (
+                            <section
+                                className={styles.section}
+                                aria-labelledby="paid-games-heading"
+                            >
+                                <div className={styles.paidHeaderRow}>
+                                    <h2 id="paid-games-heading" className={styles.sectionTitle}>
+                                        Paid games
+                                    </h2>
+                                    <span className={styles.partnerChip}>Partner downloads</span>
+                                </div>
+                                <p className={styles.paidHelper}>
+                                    Tap a game to get its download link or ask our support team for
+                                    help.
+                                </p>
+
+                                {paidLoading ? (
+                                    <div
+                                        className={styles.paidGrid}
+                                        aria-label="Loading paid games"
+                                    >
+                                        {Array.from({ length: 6 }).map((_, idx) => (
+                                            <div key={idx} className={styles.paidSkeletonTile}>
+                                                <div className={styles.paidSkeletonBox} />
+                                                <div className={styles.paidSkeletonName} />
+                                                <div className={styles.paidSkeletonCap} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : paidError ? (
+                                    <div className={styles.paidErrorRow} role="alert">
+                                        <div>
+                                            <p className={styles.paidErrorTitle}>
+                                                Couldn&apos;t load paid games
+                                            </p>
+                                            <p className={styles.paidErrorText}>
+                                                Check your connection and try again.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className={styles.paidRetryBtn}
+                                            onClick={() => void fetchPaidGames()}
+                                        >
+                                            Retry
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className={styles.paidGrid}>
+                                        {paidGames.map((game) => (
+                                            <button
+                                                key={game.id}
+                                                type="button"
+                                                className={styles.paidTile}
+                                                aria-haspopup="dialog"
+                                                aria-label={`${game.name}, open download options`}
+                                                onClick={(e) =>
+                                                    openPaidGameModal(game, e.currentTarget)
+                                                }
+                                            >
+                                                <span className={styles.paidLogoBox}>
+                                                    {game.thumbnail ? (
+                                                        /* eslint-disable-next-line @next/next/no-img-element */
+                                                        <img
+                                                            src={game.thumbnail}
+                                                            alt=""
+                                                            loading="lazy"
+                                                            className={styles.paidLogoImg}
+                                                        />
+                                                    ) : (
+                                                        <span
+                                                            className={styles.paidLogoInitials}
+                                                            aria-hidden="true"
+                                                        >
+                                                            {getGameInitials(game.name)}
+                                                        </span>
+                                                    )}
+                                                    <span
+                                                        className={styles.paidDownloadBadge}
+                                                        aria-hidden="true"
+                                                    >
+                                                        <DownloadBadgeIcon />
+                                                    </span>
+                                                </span>
+                                                <span className={styles.paidName}>{game.name}</span>
+                                                <span className={styles.paidCaption}>Download</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+                        )}
+
                         {/* Recent wins strip */}
                         {recentWinsStrip.length > 0 && (
                             <section className={styles.section} aria-label="Recent wins">
@@ -696,7 +834,40 @@ export default function GamesPage() {
                     </div>
                 )}
             </PageShell>
+
+            <PaidGameModal
+                game={selectedPaidGame}
+                onClose={() => setSelectedPaidGame(null)}
+                returnFocusTo={paidTriggerRef.current}
+            />
         </DashboardLayout>
+    );
+}
+
+function getGameInitials(name: string): string {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return '?';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
+function DownloadBadgeIcon() {
+    return (
+        <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
     );
 }
 

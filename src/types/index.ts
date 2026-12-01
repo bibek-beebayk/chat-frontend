@@ -584,9 +584,20 @@ export interface Game {
     id: number;
     name: string;
     slug: string;
+    kind?: 'in_app' | 'paid';
     description?: string;
     thumbnail: string | null;
     is_active: boolean;
+}
+
+export interface PaidGame {
+    id: number;
+    name: string;
+    slug: string;
+    description?: string;
+    thumbnail: string | null;
+    download_url: string;
+    sort_order: number;
 }
 
 export interface RecentWin {
