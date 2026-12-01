@@ -493,11 +493,18 @@ export interface Achievement {
     earned_at: string | null;
 }
 
+export interface PlayerGameBreakdown {
+    rounds_played: number;
+    total_wins: number;
+    highest_multiplier: string | null;
+}
+
 export interface PlayerGameStats {
     range: 'all' | 'week' | 'month';
     rounds_played: number;
     total_wins: number;
     highest_multiplier: string | null;
+    games?: Record<'plinko' | 'slots' | 'rocket' | 'hilo', PlayerGameBreakdown>;
 }
 
 export type ChallengePeriod = 'daily' | 'weekly' | 'event';

@@ -1,0 +1,106 @@
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.tile:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(168, 110, 255, 0.38);
+    transform: translateY(-1px);
+}
+
+.tile:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+.label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b3b0c4;
+}
+
+.value {
+    font-family: var(--font-display), sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.valueGold {
+    color: #f5c542;
+}
+
+.sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: #b3b0c4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subGold {
+    color: #f5c542;
+    font-weight: 700;
+}
+
+@media (max-width: 767px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .tile {
+        padding: 14px;
+        gap: 4px;
+    }
+
+    .value {
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile {
+        transition: none;
+    }
+}
+
+:global(html[data-theme='light']) .tile {
+    background: #ffffff;
+    border-color: rgba(124, 58, 237, 0.16);
+}
+
+:global(html[data-theme='light']) .tile:hover {
+    border-color: rgba(124, 58, 237, 0.36);
+}
+
+:global(html[data-theme='light']) .label,
+:global(html[data-theme='light']) .sub {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .valueGold,
+:global(html[data-theme='light']) .subGold {
+    color: #9a6700;
+}

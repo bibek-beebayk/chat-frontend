@@ -1,0 +1,101 @@
+.errorCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(255, 107, 138, 0.08);
+    border: 1px solid rgba(255, 107, 138, 0.32);
+}
+
+.compact {
+    padding: 14px 16px;
+    border-radius: 14px;
+}
+
+.left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.icon {
+    color: #ff8a9f;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: inline-flex;
+}
+
+.copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 13px;
+    color: #b3b0c4;
+}
+
+.retryBtn {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 107, 138, 0.42);
+    color: var(--color-text-primary);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.retryBtn:hover {
+    background: rgba(255, 107, 138, 0.16);
+}
+
+.retryBtn:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .errorCard {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .retryBtn {
+        width: 100%;
+    }
+}
+
+:global(html[data-theme='light']) .errorCard {
+    background: rgba(239, 68, 68, 0.07);
+    border-color: rgba(239, 68, 68, 0.28);
+}
+
+:global(html[data-theme='light']) .icon {
+    color: #be123c;
+}
+
+:global(html[data-theme='light']) .subtitle {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .retryBtn {
+    background: #ffffff;
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #be123c;
+}

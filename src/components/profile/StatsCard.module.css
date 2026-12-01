@@ -1,0 +1,341 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.title {
+    margin: 0;
+    font-family: var(--font-display), sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    padding: 3px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+}
+
+.segBtn {
+    height: 100%;
+    padding: 0 13px;
+    border-radius: 9999px;
+    border: none;
+    background: transparent;
+    color: #b3b0c4;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.segBtn:hover {
+    color: var(--color-text-primary);
+}
+
+.segBtnActive {
+    background: linear-gradient(135deg, #7a2df0, #a23ad6);
+    color: #ffffff;
+}
+
+.segBtn:focus-visible,
+.playNowBtn:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+.skeletonWrap,
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: opacity 0.15s ease;
+}
+
+.bodyDimmed {
+    opacity: 0.6;
+}
+
+.skeletonList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tilesGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.statTile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(168, 110, 255, 0.14);
+}
+
+.tileLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #b3b0c4;
+}
+
+.tileValue {
+    font-family: var(--font-display), sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.tileValueGold {
+    color: #f5c542;
+}
+
+.byGameSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.byGameHeading {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b3b0c4;
+}
+
+.gameList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gameRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(168, 110, 255, 0.12);
+}
+
+.gameRowEmpty {
+    opacity: 0.52;
+}
+
+.gameIcon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(122, 45, 240, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.gameMain {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.gameTopLine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+}
+
+.gameName {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.gameSub {
+    font-size: 12px;
+    color: #b3b0c4;
+    font-variant-numeric: tabular-nums;
+}
+
+.winBarTrack {
+    width: 100%;
+    height: 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.winBarFill {
+    height: 100%;
+    border-radius: 9999px;
+    background: #6ee7a0;
+}
+
+.gameBest {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    flex-shrink: 0;
+    min-width: 54px;
+}
+
+.bestVal {
+    font-size: 14px;
+    font-weight: 800;
+    color: #f5c542;
+    font-variant-numeric: tabular-nums;
+}
+
+.bestLabel {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #8f8aa6;
+}
+
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 36px 20px;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(168, 110, 255, 0.28);
+    text-align: center;
+}
+
+.emptyTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.emptySubtitle {
+    margin: 0;
+    font-size: 13px;
+    color: #b3b0c4;
+}
+
+.playNowBtn {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #f5c542, #e5a918);
+    color: #1a1205;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+@media (max-width: 767px) {
+    .card {
+        padding: 16px;
+    }
+
+    .segmented {
+        height: 44px;
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .segBtn {
+        padding: 0 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .segBtn,
+    .body {
+        transition: none;
+    }
+}
+
+:global(html[data-theme='light']) .card {
+    background: #ffffff;
+    border-color: rgba(124, 58, 237, 0.16);
+}
+
+:global(html[data-theme='light']) .segmented,
+:global(html[data-theme='light']) .statTile,
+:global(html[data-theme='light']) .gameRow {
+    background: rgba(124, 58, 237, 0.03);
+    border-color: rgba(124, 58, 237, 0.14);
+}
+
+:global(html[data-theme='light']) .segBtn,
+:global(html[data-theme='light']) .tileLabel,
+:global(html[data-theme='light']) .byGameHeading,
+:global(html[data-theme='light']) .gameSub,
+:global(html[data-theme='light']) .bestLabel,
+:global(html[data-theme='light']) .emptySubtitle {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .segBtnActive {
+    color: #ffffff;
+}
+
+:global(html[data-theme='light']) .tileValueGold,
+:global(html[data-theme='light']) .bestVal {
+    color: #9a6700;
+}
+
+:global(html[data-theme='light']) .winBarTrack {
+    background: rgba(124, 58, 237, 0.12);
+}
+
+:global(html[data-theme='light']) .winBarFill {
+    background: #059669;
+}
+
+:global(html[data-theme='light']) .gameIcon {
+    background: rgba(124, 58, 237, 0.1);
+}

@@ -1,0 +1,394 @@
+.heroCard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    border-radius: 18px;
+    background: linear-gradient(
+        135deg,
+        rgba(122, 45, 240, 0.16) 0%,
+        rgba(255, 255, 255, 0.04) 65%
+    );
+    border: 1px solid rgba(168, 110, 255, 0.22);
+}
+
+.identityCol {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.avatarRing {
+    position: relative;
+    padding: 3px;
+    border-radius: 9999px;
+    border: 3px solid #a78bfa;
+    flex-shrink: 0;
+    display: inline-flex;
+}
+
+.avatarSlot {
+    display: inline-flex;
+    border-radius: 9999px;
+    overflow: hidden;
+}
+
+.cameraBtn {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    border: 2px solid #160c2c;
+    background: #7a2df0;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.cameraBtn:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: scale(1.04);
+}
+
+.cameraBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.identityText {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.username {
+    margin: 0;
+    font-family: var(--font-display), sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pencilBtn {
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(168, 110, 255, 0.22);
+    color: #d6c8f5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.pencilBtn:hover {
+    background: rgba(122, 45, 240, 0.22);
+    color: #ffffff;
+}
+
+.editBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.editRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.usernameInput {
+    flex: 1;
+    min-width: 160px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(168, 110, 255, 0.35);
+    color: var(--color-text-primary);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.usernameInput[aria-invalid='true'] {
+    border-color: #ff6b8a;
+}
+
+.saveBtn,
+.cancelBtn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.saveBtn {
+    border: none;
+    background: linear-gradient(135deg, #f5c542, #e5a918);
+    color: #1a1205;
+}
+
+.cancelBtn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(168, 110, 255, 0.26);
+    color: var(--color-text-primary);
+}
+
+.saveBtn:disabled,
+.cancelBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.editHint {
+    margin: 0;
+    font-size: 12px;
+    color: #b3b0c4;
+}
+
+.editError {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ff8a9f;
+}
+
+.metaRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.rankChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 6px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.rankChipLabel {
+    line-height: 1;
+}
+
+.roleMeta {
+    font-size: 13px;
+    font-weight: 500;
+    color: #b3b0c4;
+}
+
+/* XP Progress Block */
+.xpCol {
+    min-width: 0;
+}
+
+.xpSkeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.16);
+}
+
+.xpLinkCard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 110, 255, 0.18);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.xpLinkCard:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(245, 197, 66, 0.4);
+}
+
+.xpTopRow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.xpAmount {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.xpPercent {
+    font-family: var(--font-display), sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: #f5c542;
+    font-variant-numeric: tabular-nums;
+}
+
+.progressTrack {
+    width: 100%;
+    height: 10px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.progressFill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #7a2df0, #a23ad6, #f5c542);
+    transition: width 0.25s ease;
+}
+
+.xpBottomRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+}
+
+.xpNextCopy {
+    color: #b3b0c4;
+}
+
+.levelsCta {
+    color: #f5c542;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Focus rings */
+.cameraBtn:focus-visible,
+.pencilBtn:focus-visible,
+.usernameInput:focus-visible,
+.saveBtn:focus-visible,
+.cancelBtn:focus-visible,
+.xpLinkCard:focus-visible {
+    outline: 2px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1023px) {
+    .heroCard {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+}
+
+@media (max-width: 767px) {
+    .heroCard {
+        padding: 18px;
+    }
+
+    .avatarSlot > * {
+        width: 84px !important;
+        height: 84px !important;
+    }
+
+    .username {
+        font-size: 22px;
+    }
+
+    .pencilBtn {
+        width: 44px;
+        height: 44px;
+    }
+
+    .xpBottomRow {
+        flex-wrap: wrap;
+        gap: 4px 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cameraBtn,
+    .xpLinkCard,
+    .progressFill {
+        transition: none;
+    }
+}
+
+:global(html[data-theme='light']) .heroCard {
+    background: linear-gradient(135deg, rgba(122, 45, 240, 0.08), #ffffff 65%);
+    border-color: rgba(124, 58, 237, 0.18);
+}
+
+:global(html[data-theme='light']) .cameraBtn {
+    border-color: #ffffff;
+}
+
+:global(html[data-theme='light']) .pencilBtn {
+    background: rgba(124, 58, 237, 0.07);
+    border-color: rgba(124, 58, 237, 0.2);
+    color: #5b21b6;
+}
+
+:global(html[data-theme='light']) .usernameInput,
+:global(html[data-theme='light']) .cancelBtn {
+    background: #ffffff;
+    border-color: rgba(124, 58, 237, 0.24);
+}
+
+:global(html[data-theme='light']) .roleMeta,
+:global(html[data-theme='light']) .editHint,
+:global(html[data-theme='light']) .xpNextCopy {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .editError {
+    color: #be123c;
+}
+
+:global(html[data-theme='light']) .xpLinkCard,
+:global(html[data-theme='light']) .xpSkeleton {
+    background: #ffffff;
+    border-color: rgba(124, 58, 237, 0.16);
+}
+
+:global(html[data-theme='light']) .xpPercent,
+:global(html[data-theme='light']) .levelsCta {
+    color: #9a6700;
+}
+
+:global(html[data-theme='light']) .progressTrack {
+    background: rgba(124, 58, 237, 0.12);
+}
