@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation'; // Only need pathname for context
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotification } from '@/contexts/NotificationContext';
@@ -36,6 +36,128 @@ export const FloatingChat: React.FC = () => {
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Draggable launcher position (viewport left/top in px; null = default CSS corner)
+    const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+    const launcherRef = useRef<HTMLButtonElement>(null);
+    const dragStateRef = useRef<{
+        pointerId: number;
+        startX: number;
+        startY: number;
+        originX: number;
+        originY: number;
+        width: number;
+        height: number;
+        moved: boolean;
+    } | null>(null);
+    const suppressClickRef = useRef(false);
+
+    const clampPosition = useCallback((x: number, y: number, width: number, height: number) => {
+        const margin = 12;
+        const maxX = Math.max(margin, window.innerWidth - width - margin);
+        const maxY = Math.max(margin, window.innerHeight - height - margin);
+        return {
+            x: Math.min(Math.max(margin, x), maxX),
+            y: Math.min(Math.max(margin, y), maxY),
+        };
+    }, []);
+
+    // Restore saved position on mount and keep it inside viewport on resize
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        try {
+            const raw = window.localStorage.getItem('rollin.floatingChatPos');
+            if (raw) {
+                const parsed = JSON.parse(raw) as { x?: unknown; y?: unknown };
+                if (typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+                    const rect = launcherRef.current?.getBoundingClientRect();
+                    const w = rect?.width || 160;
+                    const h = rect?.height || 56;
+                    setPosition(clampPosition(parsed.x, parsed.y, w, h));
+                }
+            }
+        } catch {
+            // Ignore storage errors
+        }
+    }, [clampPosition]);
+
+    useEffect(() => {
+        if (!position) return;
+        const handleResize = () => {
+            const rect = launcherRef.current?.getBoundingClientRect();
+            const w = rect?.width || 160;
+            const h = rect?.height || 56;
+            setPosition((prev) => (prev ? clampPosition(prev.x, prev.y, w, h) : null));
+        };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [position, clampPosition]);
+
+    const handleLauncherPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        const el = launcherRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        dragStateRef.current = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            originX: rect.left,
+            originY: rect.top,
+            width: rect.width,
+            height: rect.height,
+            moved: false,
+        };
+        el.setPointerCapture(event.pointerId);
+    };
+
+    const handleLauncherPointerMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+        const drag = dragStateRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+
+        if (!drag.moved) {
+            drag.moved = true;
+            setIsDragging(true);
+        }
+        const next = clampPosition(drag.originX + dx, drag.originY + dy, drag.width, drag.height);
+        setPosition(next);
+    };
+
+    const finishDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+        const drag = dragStateRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        dragStateRef.current = null;
+
+        if (launcherRef.current?.hasPointerCapture(event.pointerId)) {
+            launcherRef.current.releasePointerCapture(event.pointerId);
+        }
+
+        if (drag.moved) {
+            suppressClickRef.current = true;
+            setIsDragging(false);
+            const dx = event.clientX - drag.startX;
+            const dy = event.clientY - drag.startY;
+            const finalPos = clampPosition(drag.originX + dx, drag.originY + dy, drag.width, drag.height);
+            setPosition(finalPos);
+            try {
+                window.localStorage.setItem('rollin.floatingChatPos', JSON.stringify(finalPos));
+            } catch {
+                // Ignore storage errors
+            }
+            window.setTimeout(() => {
+                suppressClickRef.current = false;
+            }, 0);
+        }
+    };
+
+    const handleLauncherClick = () => {
+        if (suppressClickRef.current) return;
+        handleToggleOpen();
+    };
 
     // Determine Context
     const isEventPage = pathname?.startsWith('/events/');
@@ -194,8 +316,18 @@ export const FloatingChat: React.FC = () => {
     // Only for Players/Agents and hide on full chat page
     if (!user || user.user_type === 'staff' || pathname?.startsWith('/chat') || pathname?.startsWith('/username-setup') || pathname?.startsWith('/onboarding') || pathname?.startsWith('/post-login')) return null;
 
+    const launcherContainerStyle =
+        !isOpen && position
+            ? {
+                  left: `${position.x}px`,
+                  top: `${position.y}px`,
+                  right: 'auto',
+                  bottom: 'auto',
+              }
+            : undefined;
+
     return (
-        <div className={styles.container}>
+        <div className={styles.container} style={launcherContainerStyle}>
             {/* Chat Window */}
             {isOpen && (
                 <div className={styles.window}>
@@ -427,10 +559,15 @@ export const FloatingChat: React.FC = () => {
             {/* Launcher Bubble */}
             {!isOpen && (
                 <button
+                    ref={launcherRef}
                     type="button"
-                    className={styles.launcher}
-                    onClick={handleToggleOpen}
-                    aria-label={isEventPage ? 'Open Event Support chat' : 'Open Live Support chat'}
+                    className={`${styles.launcher} ${isDragging ? styles.launcherDragging : ''}`}
+                    onClick={handleLauncherClick}
+                    onPointerDown={handleLauncherPointerDown}
+                    onPointerMove={handleLauncherPointerMove}
+                    onPointerUp={finishDrag}
+                    onPointerCancel={finishDrag}
+                    aria-label={isEventPage ? 'Open Event Support chat (drag to move)' : 'Open Live Support chat (drag to move)'}
                 >
                     <span className={styles.launcherIcon} aria-hidden="true">💬</span>
                     <span className={styles.launcherLabel}>

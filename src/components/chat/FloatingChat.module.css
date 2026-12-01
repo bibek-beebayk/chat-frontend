@@ -28,7 +28,10 @@
     color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 10px 26px rgba(122, 45, 240, 0.42), 0 4px 12px rgba(0, 0, 0, 0.35);
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -43,6 +46,14 @@
 .launcher:hover {
     transform: translateY(-2px) scale(1.03);
     box-shadow: 0 14px 32px rgba(122, 45, 240, 0.52), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.launcherDragging,
+.launcherDragging:hover {
+    cursor: grabbing;
+    transform: scale(1.04);
+    transition: none;
+    box-shadow: 0 16px 36px rgba(122, 45, 240, 0.58), 0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 .launcher:focus-visible {
