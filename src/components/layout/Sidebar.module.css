@@ -1,13 +1,8 @@
 .sidebar {
     width: 100%;
-    flex: 1 1 auto;
-    height: 100%;
-    min-height: 0;
+    min-height: 100%;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
     padding: var(--spacing-md);
     padding-bottom: var(--spacing-lg);
     background: var(--color-bg-secondary);
@@ -204,4 +199,18 @@
 .sidebar::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.1);
     border-radius: 4px;
+}
+
+:global(html[data-theme='light']) .navItem:hover,
+:global(html[data-theme='light']) .themeToggle:hover {
+    background: rgba(15, 23, 42, 0.06);
+}
+
+:global(html[data-theme='light']) .badgeNormal {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .sidebarFooter {
+    border-top-color: var(--color-border);
 }

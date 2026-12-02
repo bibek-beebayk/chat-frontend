@@ -210,3 +210,32 @@
         text-align: left;
     }
 }
+
+:global(html[data-theme='light']) .howToPlayButton {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .howToPlayButton:hover {
+    border-color: var(--color-primary);
+    color: var(--color-text-primary);
+}
+
+:global(html[data-theme='light']) .balanceRow {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+:global(html[data-theme='light']) .balanceRow strong {
+    background: linear-gradient(135deg, var(--color-primary-dark), #b7791f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+:global(html[data-theme='light']) .errorText {
+    color: #b91c1c;
+}

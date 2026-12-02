@@ -345,3 +345,29 @@
         overflow-y: auto;
     }
 }
+
+:global(html[data-theme='light']) .boardCard {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-md);
+}
+
+:global(html[data-theme='light']) .title {
+    background: linear-gradient(135deg, var(--color-primary-dark), #b7791f);
+    background-clip: text;
+    color: transparent;
+}
+
+:global(html[data-theme='light']) .resultError,
+:global(html[data-theme='light']) .lossLabel,
+:global(html[data-theme='light']) .lossAmount {
+    color: #b91c1c;
+}
+
+:global(html[data-theme='light']) .winLabel {
+    color: #b45309;
+}
+
+:global(html[data-theme='light']) .gridPanel {
+    box-shadow: 0 12px 32px rgba(26, 15, 56, 0.22);
+}

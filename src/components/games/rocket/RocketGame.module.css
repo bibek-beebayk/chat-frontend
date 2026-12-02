@@ -75,11 +75,32 @@
     font-size: 1.3rem;
 }
 
+:global(html[data-theme='light']) .balanceRow {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+:global(html[data-theme='light']) .balanceRow span {
+    color: var(--color-text-muted);
+}
+
+:global(html[data-theme='light']) .balanceRow strong {
+    background: linear-gradient(135deg, var(--color-primary-dark), #b7791f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
 .errorText {
     color: #fca5a5;
     font-size: 0.85rem;
     margin: 0;
     text-align: center;
+}
+
+:global(html[data-theme='light']) .errorText {
+    color: #b91c1c;
 }
 
 .errorPanel {

@@ -85,3 +85,14 @@
     margin: 0;
     padding-left: 1.1rem;
 }
+
+:global(html[data-theme='light']) .symbolRow,
+:global(html[data-theme='light']) .paylineCard {
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border);
+}
+
+:global(html[data-theme='light']) .symbolMultiplier,
+:global(html[data-theme='light']) .paylineDiagram {
+    color: #b45309;
+}

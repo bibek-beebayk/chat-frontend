@@ -89,3 +89,22 @@
     font-size: 0.7rem;
     margin-left: auto;
 }
+
+:global(html[data-theme='light']) .panel {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+:global(html[data-theme='light']) .row + .row {
+    border-top-color: var(--color-border);
+}
+
+:global(html[data-theme='light']) .payoutWin {
+    color: #b45309;
+}
+
+:global(html[data-theme='light']) .multiplier {
+    background: rgba(217, 119, 6, 0.14);
+    color: #b45309;
+}

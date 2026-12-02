@@ -1,12 +1,17 @@
 .wrap {
     background: linear-gradient(180deg, rgba(20, 10, 35, 0.88), rgba(13, 8, 24, 0.92));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.9rem 1rem;
+}
+
+:global(html[data-theme='light']) .wrap {
+    background: var(--color-bg-secondary);
+    border-color: var(--color-border);
 }
 
 .label {
@@ -44,21 +49,21 @@
 }
 
 .chipCold {
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(239, 68, 68, 0.32);
-    color: #f87171;
+    background: rgba(127, 29, 29, 0.82);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    color: #fecaca;
 }
 
 .chipWarm {
-    background: rgba(var(--color-primary-rgb), 0.18);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.35);
-    color: var(--color-primary-light);
+    background: rgba(59, 22, 115, 0.82);
+    border: 1px solid rgba(196, 181, 253, 0.5);
+    color: #ede9fe;
 }
 
 .chipHot {
-    background: rgba(var(--brand-gold-rgb, 245 197 66), 0.2);
-    border: 1px solid rgba(var(--brand-gold-rgb, 245 197 66), 0.45);
-    color: var(--brand-gold, #f5c542);
+    background: rgba(113, 63, 18, 0.85);
+    border: 1px solid rgb(var(--brand-gold-rgb, 245 197 66) / 0.65);
+    color: #fef08a;
 }
 
 .compactWrap {
@@ -79,7 +84,6 @@
 }
 
 .chipCompact {
-    background: rgba(10, 6, 20, 0.55);
     backdrop-filter: blur(4px);
     font-size: 0.66rem;
     padding: 0.22rem 0.5rem;

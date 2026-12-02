@@ -140,3 +140,21 @@
         min-height: 52px;
     }
 }
+
+:global(html[data-theme='light']) .presetBtn {
+    background: #fff;
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .autoplayBtn {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+}
+
+:global(html[data-theme='light']) .autoplayModalOption {
+    background: #fff;
+    border-color: var(--color-border);
+    color: var(--color-text-primary);
+}

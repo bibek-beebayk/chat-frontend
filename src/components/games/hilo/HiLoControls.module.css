@@ -200,3 +200,63 @@
     right: 0;
     z-index: 4;
 }
+
+.mobile .fieldLabel,
+.mobile .pushNote {
+    color: rgba(255, 255, 255, 0.74);
+}
+
+.mobile .input {
+    color: #fff;
+}
+
+.mobile .quickButton {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.mobile .quickActive {
+    color: #fff;
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .fieldLabel,
+:global(html[data-theme='light']) .wrap:not(.mobile) .pushNote {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .input {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .quickButton {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .quickActive {
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .lower {
+    background: linear-gradient(160deg, #2563eb, #1d4ed8);
+    border-color: #1e40af;
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .higher {
+    background: linear-gradient(160deg, #16a34a, #15803d);
+    border-color: #166534;
+}
+
+:global(html[data-theme='light']) .wrap:not(.mobile) .helper {
+    color: #b91c1c;
+}

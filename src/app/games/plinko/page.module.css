@@ -121,8 +121,18 @@
 
 :global(html[data-theme='light']) .balanceRow {
     background: linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
     box-shadow: 0 10px 28px rgba(86, 42, 145, 0.08);
+}
+
+:global(html[data-theme='light']) .balanceRow strong {
+    background: linear-gradient(135deg, var(--color-primary-dark), #b7791f);
+    background-clip: text;
+    color: transparent;
+}
+
+:global(html[data-theme='light']) .errorText {
+    color: #b91c1c;
 }
 
 @media (max-width: 1080px) {

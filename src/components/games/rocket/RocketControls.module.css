@@ -134,7 +134,7 @@
 
 .playBtn {
     background: linear-gradient(120deg, var(--color-primary), var(--brand-gold, #f5c542));
-    box-shadow: 0 8px 22px rgba(var(--brand-gold-rgb, 245 197 66), 0.28);
+    box-shadow: 0 8px 22px rgb(var(--brand-gold-rgb, 245 197 66) / 0.28);
     color: #1a1025;
     text-transform: uppercase;
 }
@@ -170,7 +170,7 @@
 
 .cashOutBtn[data-glow-tier='3'] {
     animation-duration: 420ms;
-    box-shadow: 0 12px 40px rgba(74, 222, 128, 0.8), 0 0 30px rgba(var(--brand-gold-rgb, 245 197 66), 0.5);
+    box-shadow: 0 12px 40px rgba(74, 222, 128, 0.8), 0 0 30px rgb(var(--brand-gold-rgb, 245 197 66) / 0.5);
 }
 
 @keyframes pulseCashout {
@@ -227,4 +227,69 @@
     .cashOutBtn[data-glow-tier] {
         animation: none;
     }
+}
+
+:global(html[data-theme='light']) .fieldHeader > span:first-child {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .statusTag {
+    color: var(--color-primary-dark);
+}
+
+:global(html[data-theme='light']) .amountInput {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+}
+
+:global(html[data-theme='light']) .amountInput:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16);
+    outline: none;
+}
+
+:global(html[data-theme='light']) .quickBtn {
+    background: #fff;
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .quickBtnActive {
+    background: linear-gradient(135deg, var(--brand-gold, #f5c542), #ffdd7a);
+    border-color: transparent;
+    color: #241305;
+}
+
+:global(html[data-theme='light']) .autoCashoutHeader {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    padding: 0.55rem 0.75rem;
+}
+
+:global(html[data-theme='light']) .autoCashoutHeader input[type='checkbox'] {
+    accent-color: var(--color-primary);
+    outline: 1.5px solid hsla(222, 22%, 26%, 0.32);
+    outline-offset: -1px;
+    border-radius: 3px;
+}
+
+:global(html[data-theme='light']) .returnRow {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+}
+
+:global(html[data-theme='light']) .returnRow span {
+    color: var(--color-text-secondary);
+}
+
+:global(html[data-theme='light']) .returnRow strong {
+    color: #b7791f;
+}
+
+:global(html[data-theme='light']) .playBtn {
+    background: linear-gradient(120deg, var(--color-primary-light), var(--brand-gold, #f5c542));
+    color: #140c24;
 }
