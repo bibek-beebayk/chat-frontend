@@ -791,7 +791,7 @@
     height: 34px;
     border-radius: 50%;
     background: rgba(122, 45, 240, 0.2);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;

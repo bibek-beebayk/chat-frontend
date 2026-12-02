@@ -37,11 +37,11 @@
 
 :global(html[data-theme='light']) .modeRow {
     background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
 }
 
 :global(html[data-theme='light']) .modeBtn {
-    border-right-color: rgba(var(--color-primary-rgb), 0.14);
+    border-right-color: rgb(var(--color-primary-rgb) / 0.14);
     color: var(--color-text-secondary);
 }
 

@@ -68,7 +68,7 @@
 }
 
 .eyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.76rem;
     font-weight: 850;
     letter-spacing: 0.04em;
@@ -85,7 +85,7 @@
 .balanceRow {
     align-items: center;
     background: linear-gradient(180deg, rgba(20, 10, 35, 0.88), rgba(13, 8, 24, 0.92));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     display: flex;
@@ -108,7 +108,7 @@
 }
 
 .errorText {
-    color: #fca5a5;
+    color: var(--text-danger);
     font-size: 0.86rem;
     margin: 0;
 }

@@ -34,7 +34,7 @@
 }
 
 .statusTag {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.72rem;
     font-weight: 700;
 }

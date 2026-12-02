@@ -34,7 +34,7 @@
 }
 
 .eyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.74rem;
     font-weight: 850;
     letter-spacing: 0.05em;
@@ -93,18 +93,14 @@
 }
 
 .errorText {
-    color: #fca5a5;
+    color: var(--text-danger);
     font-size: 0.85rem;
     margin: 0;
     text-align: center;
 }
 
-:global(html[data-theme='light']) .errorText {
-    color: #b91c1c;
-}
-
 .errorPanel {
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--bg-danger);
     border: 1px solid rgba(239, 68, 68, 0.3);
     border-radius: var(--radius-lg);
     color: var(--color-text-primary);

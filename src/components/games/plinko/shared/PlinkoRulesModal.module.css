@@ -28,9 +28,9 @@
 }
 
 .multiplierChip {
-    background: rgba(var(--color-accent-rgb), 0.16);
+    background: rgb(var(--color-accent-rgb) / 0.16);
     border-radius: 999px;
-    color: var(--color-accent);
+    color: var(--text-gold);
     font-size: 0.78rem;
     font-weight: 800;
     padding: 0.3rem 0.65rem;

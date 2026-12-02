@@ -39,7 +39,7 @@
 
 .filterPill:hover {
     color: var(--color-text-primary);
-    border-color: rgba(var(--color-primary-rgb), 0.45);
+    border-color: rgb(var(--color-primary-rgb) / 0.45);
 }
 
 .filterPillActive {
@@ -340,7 +340,7 @@
 .challengeTile {
     grid-column: span 6;
     background: var(--color-bg-secondary);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: 16px;
     padding: 16px 18px;
     display: flex;
@@ -364,7 +364,7 @@ a.challengeTile:hover {
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.16);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -456,7 +456,7 @@ a.challengeTile:hover {
 }
 
 .continueTile:hover {
-    border-color: rgba(var(--color-primary-rgb), 0.5);
+    border-color: rgb(var(--color-primary-rgb) / 0.5);
     transform: translateY(-1px);
     color: var(--color-text-primary);
 }
@@ -468,8 +468,8 @@ a.challengeTile:hover {
     overflow: hidden;
     background: linear-gradient(
         135deg,
-        rgba(var(--color-primary-rgb), 0.35),
-        rgba(var(--brand-gold-rgb), 0.25)
+        rgb(var(--color-primary-rgb) / 0.35),
+        rgb(var(--brand-gold-rgb) / 0.25)
     );
     display: flex;
     align-items: center;
@@ -541,7 +541,7 @@ a.challengeTile:hover {
 }
 
 .gameCard:hover {
-    border-color: rgba(var(--color-primary-rgb), 0.48);
+    border-color: rgb(var(--color-primary-rgb) / 0.48);
     transform: translateY(-2px);
 }
 
@@ -550,7 +550,7 @@ a.challengeTile:hover {
     aspect-ratio: 5 / 3;
     width: 100%;
     overflow: hidden;
-    background: rgba(var(--color-primary-rgb), 0.14);
+    background: rgb(var(--color-primary-rgb) / 0.14);
 }
 
 .cardMediaLink {
@@ -575,8 +575,8 @@ a.challengeTile:hover {
     font-size: 2.6rem;
     background: linear-gradient(
         135deg,
-        rgba(var(--color-primary-rgb), 0.35),
-        rgba(var(--brand-gold-rgb), 0.2)
+        rgb(var(--color-primary-rgb) / 0.35),
+        rgb(var(--brand-gold-rgb) / 0.2)
     );
 }
 
@@ -940,8 +940,8 @@ a.challengeTile:hover {
 
 /* Light theme overrides */
 :global(html[data-theme='light']) .filterPill {
-    background: rgba(var(--color-primary-rgb), 0.06);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.06);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
     color: var(--color-text-secondary);
 }
 

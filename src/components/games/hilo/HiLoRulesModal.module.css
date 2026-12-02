@@ -23,6 +23,13 @@
     text-transform: uppercase;
 }
 
+:global(html[data-theme='light']) .tagline {
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: var(--text-gold);
+}
+
 /* Numbered because the four steps genuinely are a sequence - deal, call,
    climb, decide - which is the whole loop of the game. */
 .steps {
@@ -98,6 +105,11 @@
     padding: 0.9rem;
 }
 
+:global(html[data-theme='light']) .example {
+    background: var(--surface-sunken);
+    border-color: var(--border-subtle);
+}
+
 .sectionLabel {
     color: var(--color-text-muted);
     font-size: 0.64rem;
@@ -165,7 +177,7 @@
 }
 
 .quotePays {
-    color: #fde047;
+    color: var(--text-gold);
     font-size: 0.88rem;
     font-weight: 900;
     font-variant-numeric: tabular-nums;
@@ -220,8 +232,8 @@
 }
 
 .rulePush .ruleTag {
-    background: rgba(250, 204, 21, 0.16);
-    color: #fde047;
+    background: var(--bg-warning);
+    color: var(--text-warning);
 }
 
 .ruleLoss {
@@ -230,8 +242,8 @@
 }
 
 .ruleLoss .ruleTag {
-    background: rgba(248, 113, 113, 0.16);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .ruleWin {
@@ -240,12 +252,12 @@
 }
 
 .ruleWin .ruleTag {
-    background: rgba(251, 191, 36, 0.18);
-    color: #fbbf24;
+    background: var(--bg-gold);
+    color: var(--text-gold);
 }
 
 .fairness {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--border-subtle);
     color: var(--color-text-muted);
     font-size: 0.74rem;
     line-height: 1.5;
