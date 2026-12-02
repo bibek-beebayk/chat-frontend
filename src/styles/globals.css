@@ -3,6 +3,7 @@
   --color-primary: hsl(266, 100%, 60%);
   --color-primary-dark: hsl(266, 100%, 45%);
   --color-primary-light: hsl(266, 100%, 75%);
+  --color-primary-text: var(--color-primary-light);
   --color-primary-rgb: 153 51 255;
   --color-accent-rgb: 255 215 0;
   --color-secondary: hsl(280, 100%, 60%);
@@ -41,6 +42,41 @@
   --color-warning: hsl(35, 85%, 55%);
   --color-info: hsl(200, 70%, 55%);
 
+  /* Readable status text & tint backgrounds (theme-aware) */
+  --text-success: #86efac;
+  --text-warning: #fde68a;
+  --text-danger: #fca5a5;
+  --text-info: #93c5fd;
+  --text-gold: #fde047;
+  --bg-success: rgba(134, 239, 172, 0.14);
+  --bg-warning: rgba(253, 230, 138, 0.14);
+  --bg-danger: rgba(252, 165, 165, 0.14);
+  --bg-info: rgba(147, 197, 253, 0.14);
+  --bg-gold: rgba(253, 224, 71, 0.14);
+
+  /*
+   * Theme surface tokens vs always-dark panel tokens:
+   * - Use --surface-*, --border-subtle/--border-strong, --track-bg, --scrim,
+   *   and --color-primary-text for UI that adapts to light and dark themes.
+   * - Use --panel-dark-* (with fixed light text) for deliberately dark scenes
+   *   or branded dark panels (game stages, lightboxes, story viewer, celebration
+   *   cards) so text inside them never turns dark in light mode.
+   */
+  --surface-raised: rgba(255, 255, 255, 0.04);
+  --surface-sunken: rgba(255, 255, 255, 0.05);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --track-bg: rgba(255, 255, 255, 0.10);
+  --scrim: rgba(5, 3, 12, 0.70);
+  --on-primary: #ffffff;
+  --on-gold: #241305;
+
+  --panel-dark-bg: linear-gradient(180deg, rgba(20, 10, 35, 0.9), rgba(13, 8, 24, 0.94));
+  --panel-dark-text: #ffffff;
+  --panel-dark-muted: rgba(255, 255, 255, 0.72);
+  --panel-dark-border: rgb(var(--color-primary-rgb) / 0.25);
+
   /* Borders and shadows */
   --color-border: hsla(266, 100%, 60%, 0.2);
   --color-border-glow: hsla(266, 100%, 60%, 0.5);
@@ -73,6 +109,7 @@ html[data-theme='light'] {
   --color-primary: hsl(250, 55%, 50%);
   --color-primary-dark: hsl(250, 50%, 44%);
   --color-primary-light: hsl(250, 60%, 58%);
+  --color-primary-text: hsl(250, 58%, 38%);
   --color-secondary: hsl(330, 65%, 54%);
 
   --color-bg-primary: hsl(0, 0%, 97%);
@@ -80,6 +117,7 @@ html[data-theme='light'] {
   --color-bg-tertiary: hsl(220, 20%, 94%);
   --color-input-bg: #ffffff;
   --color-bg-glass: hsla(0, 0%, 100%, 0.78);
+  --color-bg-glass-hover: hsla(220, 20%, 96%, 0.9);
   --surface-glass: rgba(255, 255, 255, 0.88);
   --surface-glass-border: rgba(99, 102, 241, 0.2);
   --surface-track: rgba(99, 102, 241, 0.14);
@@ -89,10 +127,31 @@ html[data-theme='light'] {
   --color-text-secondary: hsl(222, 20%, 36%);
   --color-text-muted: hsl(220, 13%, 51%);
 
+  --text-success: #15803d;
+  --text-warning: #92400e;
+  --text-danger: #b91c1c;
+  --text-info: #1d4ed8;
+  --text-gold: #a16207;
+  --bg-success: rgba(21, 128, 61, 0.12);
+  --bg-warning: rgba(146, 64, 14, 0.12);
+  --bg-danger: rgba(185, 28, 28, 0.12);
+  --bg-info: rgba(29, 78, 216, 0.12);
+  --bg-gold: rgba(161, 98, 7, 0.12);
+
+  --surface-raised: #ffffff;
+  --surface-sunken: hsl(220, 20%, 96%);
+  --surface-hover: rgba(17, 24, 39, 0.06);
+  --border-subtle: rgba(17, 24, 39, 0.10);
+  --border-strong: rgba(17, 24, 39, 0.20);
+  --track-bg: rgba(17, 24, 39, 0.10);
+  --scrim: rgba(17, 24, 39, 0.45);
+
   --color-border: hsla(222, 22%, 26%, 0.16);
+  --color-border-glow: hsla(250, 55%, 50%, 0.35);
   --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.08);
   --shadow-md: 0 4px 16px rgba(17, 24, 39, 0.12);
   --shadow-lg: 0 8px 24px rgba(17, 24, 39, 0.16);
+  --shadow-glow: 0 0 12px var(--color-border-glow);
 }
 
 html[data-theme='dark'] {
