@@ -8,6 +8,8 @@ import { StoryViewerModal } from '@/components/chat/StoryViewerModal';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiClient } from '@/lib/api';
 import { resolveProfileImageUrl } from '@/lib/social';
+import { formatPreviewWithSender, formatRelativeTime } from '@/lib/chatTime';
+import { PlayerSupportCard } from '@/components/chat/PlayerSupportCard';
 import { storiesApi } from '@/lib/stories';
 import { Room, StoryGroup } from '@/types';
 import styles from './page.module.css';
@@ -93,14 +95,16 @@ export default function ChatsListPage() {
     };
 
     const roomDisplayName = (room: Room) => {
-        if (room.room_type === 'support') return 'Support Chat';
+        if (room.room_type === 'support') return user?.user_type === 'player' ? 'Rollin Support' : 'Support Chat';
         if (room.room_type === 'direct_agent') return room.counterpart?.username || 'Direct Chat';
         if (room.room_type === 'group') return room.name || 'Group Chat';
         return room.name;
     };
 
     const roomSubtitle = (room: Room) => {
-        if (room.last_message_preview) return room.last_message_preview;
+        if (room.last_message_preview) {
+            return formatPreviewWithSender(room.last_message_preview, room.last_message_sender_id === user?.id);
+        }
         if (room.room_type === 'support') return room.queue_name || 'Support queue';
         if (room.room_type === 'direct_agent') return room.counterpart?.user_type === 'agent' ? 'Agent chat' : 'Player chat';
         if (room.room_type === 'group') {
@@ -167,8 +171,9 @@ export default function ChatsListPage() {
         const fallback = displayName.trim().charAt(0).toUpperCase() || 'C';
         const isOnline = room.counterpart?.presence_status === 'ONLINE';
 
+        const unread = room.unread_count || 0;
         return (
-            <button key={room.id} className={styles.roomItem} onClick={() => openRoom(room.id)}>
+            <button key={room.id} type="button" className={styles.roomItem} onClick={() => openRoom(room.id)}>
                 <div className={styles.roomAvatarWrap}>
                     <div className={styles.roomAvatar}>
                         {imageUrl ? (
@@ -188,12 +193,18 @@ export default function ChatsListPage() {
                             </span>
                         )}
                     </div>
-                    <div className={styles.roomSubtitle}>{roomSubtitle(room)}</div>
+                    <div className={`${styles.roomSubtitle} ${unread > 0 ? styles.roomSubtitleUnread : ''}`}>
+                        {roomSubtitle(room)}
+                    </div>
                 </div>
                 <div className={styles.roomMeta}>
-                    {room.last_activity && <span className={styles.roomTimestamp}>{formatRelativeTime(room.last_activity)}</span>}
-                    {(room.unread_count || 0) > 0 && (
-                        <span className={styles.badge}>{(room.unread_count || 0) > 99 ? '99+' : room.unread_count}</span>
+                    {room.last_activity && (
+                        <span className={`${styles.roomTimestamp} ${unread > 0 ? styles.roomTimestampUnread : ''}`}>
+                            {formatRelativeTime(room.last_activity)}
+                        </span>
+                    )}
+                    {unread > 0 && (
+                        <span className={`${styles.badge} ${styles.pinkBadge}`}>{unread > 99 ? '99+' : unread}</span>
                     )}
                 </div>
             </button>
@@ -205,6 +216,48 @@ export default function ChatsListPage() {
         const imageUrl = resolveProfileImageUrl(room.counterpart || room.client || null);
         const fallback = displayName.trim().charAt(0).toUpperCase() || 'R';
         const incoming = room.message_request_direction === 'incoming';
+
+        if (user?.user_type === 'player') {
+            return (
+                <div key={`request-${room.id}`} className={styles.playerRequestCard}>
+                    <button type="button" className={styles.playerRequestMain} onClick={() => openRoom(room.id)}>
+                        <div className={styles.roomAvatar}>
+                            {imageUrl ? (
+                                <img src={imageUrl} alt={displayName} className={styles.roomAvatarImage} />
+                            ) : (
+                                <span>{fallback}</span>
+                            )}
+                        </div>
+                        <div className={styles.roomTextWrap}>
+                            <div className={styles.roomName}>{displayName}</div>
+                            <div className={styles.roomSubtitle}>{incoming ? 'wants to chat' : 'Pending request'}</div>
+                        </div>
+                    </button>
+                    {incoming && (
+                        <div className={styles.playerRequestActions}>
+                            <button
+                                type="button"
+                                className={styles.playerAcceptBtn}
+                                onClick={() => respondToMessageRequest(room.id, 'accept')}
+                                disabled={requestActionRoomId === room.id}
+                            >
+                                {requestActionRoomId === room.id ? '...' : 'Accept'}
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.playerRejectBtn}
+                                onClick={() => respondToMessageRequest(room.id, 'reject')}
+                                disabled={requestActionRoomId === room.id}
+                                aria-label={`Reject message request from ${displayName}`}
+                                title="Reject"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
 
         return (
             <div key={`request-${room.id}`} className={styles.requestItem}>
@@ -260,7 +313,74 @@ export default function ChatsListPage() {
     }
 
     let tabContent: React.ReactNode;
-    if (activeTab === 'chats') {
+    if (user.user_type === 'player' && activeTab === 'chats') {
+        const hasNoChatsOrGroups = rawDirectRooms.length === 0 && rawGroupRooms.length === 0;
+        const hasSearchResults = filteredRequestRooms.length > 0 || filteredDirectRooms.length > 0 || filteredGroupRooms.length > 0 || !!filteredSupportRoom;
+        tabContent = (
+            <div className={styles.sections}>
+                {supportRoom && (
+                    <PlayerSupportCard
+                        room={supportRoom}
+                        onClick={() => openRoom(supportRoom.id)}
+                    />
+                )}
+
+                {filteredRequestRooms.length > 0 && (
+                    <div className={styles.section}>
+                        <div className={styles.sectionTitleWrap}>
+                            <h2 className={styles.sectionTitle}>Message requests</h2>
+                            <span className={`${styles.sectionBadge} ${styles.pinkBadge}`}>
+                                {filteredRequestRooms.length > 99 ? '99+' : filteredRequestRooms.length}
+                            </span>
+                        </div>
+                        <div className={styles.sectionBody}>{filteredRequestRooms.map(renderRequestItem)}</div>
+                    </div>
+                )}
+
+                {filteredDirectRooms.length > 0 && (
+                    <div className={styles.section}>
+                        <div className={styles.sectionTitleWrap}>
+                            <h2 className={styles.sectionTitle}>Chats</h2>
+                        </div>
+                        <div className={styles.sectionBody}>{filteredDirectRooms.map(renderRoomItem)}</div>
+                    </div>
+                )}
+
+                {filteredGroupRooms.length > 0 && (
+                    <div className={styles.section}>
+                        <div className={styles.sectionTitleRow}>
+                            <h2 className={styles.sectionTitle}>Groups</h2>
+                            <button
+                                type="button"
+                                className={styles.browsePill}
+                                onClick={() => router.push('/connections')}
+                            >
+                                Browse
+                            </button>
+                        </div>
+                        <div className={styles.sectionBody}>{filteredGroupRooms.map(renderRoomItem)}</div>
+                    </div>
+                )}
+
+                {normalizedQuery && !hasSearchResults && (
+                    <div className={styles.empty}>No chats matched &quot;{searchQuery.trim()}&quot;</div>
+                )}
+
+                {!normalizedQuery && hasNoChatsOrGroups && (
+                    <div className={styles.emptyCard}>
+                        <p>No chats yet. Add friends from Connections, or join a group.</p>
+                        <button
+                            type="button"
+                            className={styles.emptyCardBtn}
+                            onClick={() => router.push('/connections')}
+                        >
+                            Browse groups
+                        </button>
+                    </div>
+                )}
+            </div>
+        );
+    } else if (activeTab === 'chats') {
         const hasAnyResults = filteredRequestRooms.length > 0 || filteredDirectRooms.length > 0 || !!filteredSupportRoom;
         tabContent = (
             <div className={styles.sections}>
@@ -391,18 +511,6 @@ export default function ChatsListPage() {
             )}
         </DashboardLayout>
     );
-}
-
-function formatRelativeTime(value: string): string {
-    const seconds = Math.max(1, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
-    if (seconds < 60) return 'now';
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes}m`;
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours}h`;
-    const days = Math.floor(hours / 24);
-    if (days < 7) return `${days}d`;
-    return new Date(value).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 }
 
 function SearchIcon() {

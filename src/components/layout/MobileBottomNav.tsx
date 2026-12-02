@@ -26,7 +26,8 @@ export const MobileBottomNav: React.FC = () => {
 
     const shouldHide = !user
         || loading
-        || hiddenPrefixes.some((prefix) => pathname?.startsWith(prefix));
+        || hiddenPrefixes.some((prefix) => pathname?.startsWith(prefix))
+        || (user.user_type === 'player' && pathname === '/chat');
 
     useEffect(() => {
         if (typeof document === 'undefined') return;

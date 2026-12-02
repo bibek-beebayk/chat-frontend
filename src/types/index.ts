@@ -164,6 +164,7 @@ export interface Room {
     direct_request_initiator?: User | null;
     awaiting_reply?: boolean | null;
     waiting_since?: string | null;
+    queue_position?: number | null;
 }
 
 export interface SupportRoom {

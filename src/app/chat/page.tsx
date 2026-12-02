@@ -4,7 +4,17 @@ import { Fragment, Suspense, useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { formatDayLabel, formatFullTimestamp, formatMessageTime, isSameCalendarDay } from '@/lib/chatTime';
+import {
+    formatDayLabel,
+    formatFullTimestamp,
+    formatMessageTime,
+    formatPreviewWithSender,
+    formatRelativeTime,
+    isSameCalendarDay,
+} from '@/lib/chatTime';
+import { resolveProfileImageUrl } from '@/lib/social';
+import { PlayerSupportCard } from '@/components/chat/PlayerSupportCard';
+import { PlayerEmptyState, SUPPORT_TOPICS } from '@/components/chat/PlayerEmptyState';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useTypingThrottle } from '@/hooks/useTypingThrottle';
@@ -142,6 +152,17 @@ function ChatPageContent() {
     const [chatSwitcherOpen, setChatSwitcherOpen] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
+    const [uploadError, setUploadError] = useState<string | null>(null);
+    const uploadAbortRef = useRef<AbortController | null>(null);
+    const [playerSearchQuery, setPlayerSearchQuery] = useState('');
+    const messageRequestsSectionRef = useRef<HTMLDivElement>(null);
+    const composerInputRef = useRef<HTMLTextAreaElement>(null);
+    const [firstUnreadMessageId, setFirstUnreadMessageId] = useState<number | null>(null);
+    const pendingUnreadCountRef = useRef<number>(0);
+    const unreadDividerTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const [isScrolledUp, setIsScrolledUp] = useState(false);
+    const [hasNewWhileScrolledUp, setHasNewWhileScrolledUp] = useState(false);
+    const [isReopeningSupport, setIsReopeningSupport] = useState(false);
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const emojiPickerRef = useRef<HTMLDivElement>(null);
     const emojiButtonRef = useRef<HTMLButtonElement>(null);
@@ -294,6 +315,16 @@ function ChatPageContent() {
     const switchToRoom = (roomId: number, updateUrlForNonStaff: boolean = true) => {
         roomLoadTokenRef.current += 1;
         selectedRoomRef.current = roomId;
+        const targetRoom = rooms.find((r) => r.id === roomId) || messageRequestRooms.find((r) => r.id === roomId);
+        pendingUnreadCountRef.current = targetRoom?.unread_count || 0;
+        setFirstUnreadMessageId(null);
+        if (unreadDividerTimerRef.current) {
+            clearTimeout(unreadDividerTimerRef.current);
+            unreadDividerTimerRef.current = null;
+        }
+        setIsScrolledUp(false);
+        setHasNewWhileScrolledUp(false);
+        setUploadError(null);
         const cachedMessages = roomMessagesCacheRef.current[roomId] ?? [];
         const cachedPinned = roomPinnedCacheRef.current[roomId] ?? [];
         setSelectedRoom(roomId);
@@ -310,11 +341,16 @@ function ChatPageContent() {
         }
     };
 
-    // ... (logic)
+    // Auto-resize composer textarea (1 to 5 lines)
+    useEffect(() => {
+        const el = composerInputRef.current;
+        if (!el) return;
+        el.style.height = 'auto';
+        const maxHeight = 124; // ~5 lines
+        el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
+    }, [messageInput, selectedRoom]);
 
-
-
-    const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
         setMessageInput(e.target.value);
 
         if (isConnected && selectedRoom) {
@@ -322,38 +358,124 @@ function ChatPageContent() {
         }
     };
 
+    const handleCancelUpload = () => {
+        uploadAbortRef.current?.abort();
+        uploadAbortRef.current = null;
+        setIsUploading(false);
+        setUploadProgress({ current: 0, total: 0 });
+    };
+
+    const uploadPendingFiles = async (roomId: number, filesToUpload: File[]): Promise<boolean> => {
+        if (filesToUpload.length === 0) return true;
+        const controller = new AbortController();
+        uploadAbortRef.current = controller;
+        setUploadError(null);
+        try {
+            setIsUploading(true);
+            setUploadProgress({ current: 0, total: filesToUpload.length });
+
+            for (let i = 0; i < filesToUpload.length; i++) {
+                if (controller.signal.aborted) return false;
+                setUploadProgress({ current: i + 1, total: filesToUpload.length });
+                const formData = new FormData();
+                formData.append('file', filesToUpload[i]);
+                await apiClient.postFormData(`/api/rooms/${roomId}/attachments/`, formData, {
+                    signal: controller.signal,
+                });
+            }
+
+            setSelectedFiles([]);
+            setUploadProgress({ current: 0, total: 0 });
+            setUploadError(null);
+            return true;
+        } catch (error: unknown) {
+            if (error instanceof DOMException && error.name === 'AbortError') {
+                setUploadProgress({ current: 0, total: 0 });
+                return false;
+            }
+            console.error('Upload failed:', error);
+            setUploadError('Upload failed. Please try again.');
+            showToast('Failed to upload files', 'error');
+            setUploadProgress({ current: 0, total: 0 });
+            return false;
+        } finally {
+            uploadAbortRef.current = null;
+            setIsUploading(false);
+        }
+    };
+
     const handleSendMessage = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!selectedRoom) return;
+        if (selectedRoomData && selectedRoomData.status !== 'OPEN') return;
 
-        // Upload files first if any are selected
-        if (selectedFiles.length > 0 && selectedRoom) {
-            try {
-                setIsUploading(true);
-                setUploadProgress({ current: 0, total: selectedFiles.length });
-
-                // Upload files sequentially
-                for (let i = 0; i < selectedFiles.length; i++) {
-                    setUploadProgress({ current: i + 1, total: selectedFiles.length });
-                    const formData = new FormData();
-                    formData.append('file', selectedFiles[i]);
-                    await apiClient.postFormData(`/api/rooms/${selectedRoom}/attachments/`, formData);
-                }
-
-                setSelectedFiles([]);
-                setUploadProgress({ current: 0, total: 0 });
-            } catch (error) {
-                console.error('Upload failed:', error);
-                showToast('Failed to upload files', 'error');
-                setUploadProgress({ current: 0, total: 0 });
-            } finally {
-                setIsUploading(false);
-            }
+        if (selectedFiles.length > 0) {
+            const ok = await uploadPendingFiles(selectedRoom, selectedFiles);
+            if (!ok) return;
         }
 
-        // Send text message if there is one
         if (messageInput.trim() && isConnected) {
             sendMessage(messageInput);
             setMessageInput('');
+        }
+    };
+
+    const handleComposerKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key !== 'Enter') return;
+        if (isMobileViewport) {
+            // Mobile: Enter inserts newline, only the send button sends
+            return;
+        }
+        if (!e.shiftKey) {
+            e.preventDefault();
+            if ((!messageInput.trim() && selectedFiles.length === 0) || !isConnected || isUploading) return;
+            if (selectedRoomData && selectedRoomData.status !== 'OPEN') return;
+            void handleSendMessage(e as unknown as React.FormEvent);
+        }
+    };
+
+    const handleStartNewSupportChat = async () => {
+        setIsReopeningSupport(true);
+        try {
+            const data = await apiClient.get<Room[]>('/api/rooms/');
+            setRooms(data);
+            const support = data.find((r) => r.room_type === 'support');
+            if (support) {
+                switchToRoom(support.id, true);
+            }
+        } catch (err) {
+            console.error('Failed to start new support chat:', err);
+            showToast('Could not start a new support chat', 'error');
+        } finally {
+            setIsReopeningSupport(false);
+        }
+    };
+
+    const handleSelectSupportTopic = (topic: string) => {
+        const prefill = `${topic}: `;
+        if (clientSupportRoom) {
+            if (selectedRoom !== clientSupportRoom.id) {
+                switchToRoom(clientSupportRoom.id, true);
+            }
+            setMessageInput(prefill);
+            requestAnimationFrame(() => {
+                const el = composerInputRef.current;
+                if (el) {
+                    el.focus();
+                    el.setSelectionRange(prefill.length, prefill.length);
+                }
+            });
+        } else {
+            void handleStartNewSupportChat().then(() => {
+                setMessageInput(prefill);
+                requestAnimationFrame(() => {
+                    const el = composerInputRef.current;
+                    if (el) {
+                        el.focus();
+                        el.setSelectionRange(prefill.length, prefill.length);
+                    }
+                });
+            });
         }
     };
 
@@ -486,7 +608,9 @@ function ChatPageContent() {
     // ... (existing code)
 
     const roomDisplayName = (room: Room) => {
-        if (room.room_type === 'support') return 'Support Chat';
+        if (room.room_type === 'support') {
+            return user?.user_type === 'player' ? 'Rollin Support' : 'Support Chat';
+        }
         if (room.room_type === 'direct_agent') {
             return room.counterpart?.username || 'Direct Chat';
         }
@@ -1154,10 +1278,23 @@ function ChatPageContent() {
         loadMessages('around', messageId);
     };
 
-    // Handle Scroll for Infinite Loading
+    // Handle Scroll for Infinite Loading + Unread Divider / Jump-to-Latest
     const handleScroll = () => {
         if (messagesContainerRef.current && !isFetchingMore) {
             const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
+            const distanceFromBottom = scrollHeight - (scrollTop + clientHeight);
+            const nearBottom = distanceFromBottom < 80;
+            setIsScrolledUp(!nearBottom);
+            if (nearBottom) {
+                setHasNewWhileScrolledUp(false);
+                if (firstUnreadMessageId !== null) {
+                    setFirstUnreadMessageId(null);
+                    if (unreadDividerTimerRef.current) {
+                        clearTimeout(unreadDividerTimerRef.current);
+                        unreadDividerTimerRef.current = null;
+                    }
+                }
+            }
 
             // Scroll Up (Older)
             if (scrollTop === 0 && hasMore && messages.length > 0) {
@@ -1263,17 +1400,46 @@ function ChatPageContent() {
         }
     }, [messages, wsMessages]);
 
-    // Separate effect for WS messages to scroll to bottom
-    // Separate effect for WS messages to scroll to bottom - ONLY for new messages
+    // Compute first unread message once on room open (when unread_count > 0), then clear after 5s
+    useEffect(() => {
+        if (!selectedRoom || !user || pendingUnreadCountRef.current <= 0) return;
+        if (messages.length === 0) return;
+        const unreadCount = pendingUnreadCountRef.current;
+        pendingUnreadCountRef.current = 0;
+        const incoming = messages.filter((m) => m.sender.id !== user.id && !m.is_deleted);
+        if (incoming.length === 0) return;
+        const idx = Math.max(0, incoming.length - unreadCount);
+        const firstUnread = incoming[idx];
+        if (firstUnread) {
+            setFirstUnreadMessageId(firstUnread.id);
+            if (unreadDividerTimerRef.current) clearTimeout(unreadDividerTimerRef.current);
+            unreadDividerTimerRef.current = setTimeout(() => {
+                setFirstUnreadMessageId(null);
+                unreadDividerTimerRef.current = null;
+            }, 5000);
+        }
+    }, [messages, selectedRoom, user]);
+
+    useEffect(() => {
+        return () => {
+            if (unreadDividerTimerRef.current) {
+                clearTimeout(unreadDividerTimerRef.current);
+            }
+        };
+    }, []);
+
     // Separate effect for WS messages to scroll to bottom - ONLY for new messages
     useEffect(() => {
         if (!isFetchingMore && wsMessages.length > 0) {
             const lastMsg = wsMessages[wsMessages.length - 1];
             // Only scroll for new messages if we are NOT viewing history (hasMoreNewer is false)
             if (lastMsg.type === 'chat_message' && !hasMoreNewer) {
-                // Check if user is near bottom? Or just force?
-                // For simplicity, force scroll if live.
-                messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+                const isFromMe = !!(user?.username && lastMsg.username === user.username);
+                if (isScrolledUp && !isFromMe) {
+                    setHasNewWhileScrolledUp(true);
+                } else {
+                    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+                }
 
                 // Play notification sound if message is not from current user
                 if (user?.username && lastMsg.username !== user.username) {
@@ -1281,7 +1447,7 @@ function ChatPageContent() {
                 }
             }
         }
-    }, [wsMessages, hasMoreNewer, user]);
+    }, [wsMessages, hasMoreNewer, user, isScrolledUp]);
 
 
     const closeChat = async () => {
@@ -1542,18 +1708,37 @@ function ChatPageContent() {
             ? (room.client ? room.client.username : room.name)
             : roomDisplayName(room);
         const initial = displayName.charAt(0).toUpperCase();
+        const isPlayer = user?.user_type === 'player';
+        const unread = room.unread_count || 0;
+        const counterpartImage = isPlayer && room.room_type === 'direct_agent'
+            ? resolveProfileImageUrl(room.counterpart || null)
+            : null;
+        const isDirectOnline = room.room_type === 'direct_agent' && room.counterpart?.presence_status === 'ONLINE';
+        const previewText = isPlayer
+            ? (formatPreviewWithSender(room.last_message_preview, room.last_message_sender_id === user?.id) || roomSubtitle(room))
+            : (user?.user_type === 'staff'
+                ? 'Support chat'
+                : `${roomSubtitle(room)}${user?.user_type === 'agent' && needsReply(room) ? ' • Needs reply' : ''}`);
 
         return (
             <button
                 key={room.id}
-                className={`${styles.roomButton} ${selectedRoom === room.id ? styles.active : ''}`}
+                type="button"
+                className={`${styles.roomButton} ${selectedRoom === room.id ? styles.active : ''} ${isPlayer ? styles.playerRoomButton : ''}`}
                 onClick={() => {
                     switchToRoom(room.id, true);
                     onSelect?.();
                 }}
             >
                 <div className={styles.roomAvatar}>
-                    {initial}
+                    {counterpartImage ? (
+                        <img src={counterpartImage} alt={displayName} className={styles.roomAvatarImg} />
+                    ) : (
+                        initial
+                    )}
+                    {isPlayer && room.room_type === 'direct_agent' && isDirectOnline && (
+                        <span className={styles.playerOnlineDot} aria-hidden="true" />
+                    )}
                     {room.room_type === 'group' && (
                         <span className={styles.roomTypeBadge} title="Group chat" aria-label="Group chat">
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -1570,17 +1755,20 @@ function ChatPageContent() {
                     <div className={styles.roomName}>
                         {displayName}
                     </div>
-                    <div className={styles.roomSubtext}>
-                        {user?.user_type === 'staff'
-                            ? 'Support chat'
-                            : `${roomSubtitle(room)}${user?.user_type === 'agent' && needsReply(room) ? ' • Needs reply' : ''}`}
+                    <div className={`${styles.roomSubtext} ${isPlayer && unread > 0 ? styles.playerRoomSubtextUnread : ''}`}>
+                        {previewText}
                     </div>
                 </div>
 
                 <div className={styles.roomMeta}>
-                    {room.unread_count && room.unread_count > 0 ? (
-                        <span className={styles.unreadBadge}>
-                            {room.unread_count}
+                    {isPlayer && room.last_activity && (
+                        <span className={`${styles.playerRoomTime} ${unread > 0 ? styles.playerRoomTimeUnread : ''}`}>
+                            {formatRelativeTime(room.last_activity)}
+                        </span>
+                    )}
+                    {unread > 0 ? (
+                        <span className={`${styles.unreadBadge} ${isPlayer ? styles.playerUnreadBadge : ''}`}>
+                            {unread > 99 ? '99+' : unread}
                         </span>
                     ) : null}
                 </div>
@@ -1589,9 +1777,61 @@ function ChatPageContent() {
     };
     const renderMessageRequestItem = (room: Room, onSelect?: () => void) => {
         const displayName = roomDisplayName(room);
-        const subtitle = room.message_request_direction === 'incoming'
-            ? 'Incoming message request'
-            : 'Pending request (outgoing)';
+        const isPlayer = user?.user_type === 'player';
+        const incoming = room.message_request_direction === 'incoming';
+        const subtitle = isPlayer
+            ? (incoming ? 'wants to chat' : 'Pending request')
+            : (incoming ? 'Incoming message request' : 'Pending request (outgoing)');
+        const avatarImg = isPlayer ? resolveProfileImageUrl(room.counterpart || null) : null;
+
+        if (isPlayer) {
+            return (
+                <div key={`request-${room.id}`} className={styles.playerRequestCard}>
+                    <button
+                        type="button"
+                        className={styles.playerRequestMain}
+                        onClick={() => {
+                            switchToRoom(room.id, true);
+                            onSelect?.();
+                        }}
+                    >
+                        <div className={styles.roomAvatar}>
+                            {avatarImg ? (
+                                <img src={avatarImg} alt={displayName} className={styles.roomAvatarImg} />
+                            ) : (
+                                displayName.charAt(0).toUpperCase()
+                            )}
+                        </div>
+                        <div className={styles.roomInfo}>
+                            <div className={styles.roomName}>{displayName}</div>
+                            <div className={styles.roomSubtext}>{subtitle}</div>
+                        </div>
+                    </button>
+                    {incoming && (
+                        <div className={styles.playerRequestBtns}>
+                            <button
+                                type="button"
+                                className={styles.playerRequestAcceptBtn}
+                                onClick={() => respondToMessageRequest(room.id, 'accept')}
+                                disabled={requestActionRoomId === room.id}
+                            >
+                                {requestActionRoomId === room.id ? '...' : 'Accept'}
+                            </button>
+                            <button
+                                type="button"
+                                className={styles.playerRequestRejectBtn}
+                                onClick={() => respondToMessageRequest(room.id, 'reject')}
+                                disabled={requestActionRoomId === room.id}
+                                aria-label={`Reject message request from ${displayName}`}
+                                title="Reject"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
 
         return (
             <div key={`request-${room.id}`} className={styles.messageRequestCard}>
@@ -1617,7 +1857,7 @@ function ChatPageContent() {
                         ) : null}
                     </div>
                 </button>
-                {room.message_request_direction === 'incoming' && (
+                {incoming && (
                     <div className={styles.messageRequestActions}>
                         <button
                             className={styles.messageRequestRejectBtn}
@@ -1850,38 +2090,101 @@ function ChatPageContent() {
                                             )}
                                         </>
                                     ) : user.user_type === 'player' ? (
-                                        <>
-                                            {clientSupportRoom && renderRoomListButton(clientSupportRoom)}
-                                            <div className={styles.agentChatsHeader}>Message Requests</div>
-                                            {messageRequestRooms.length > 0 ? (
-                                                messageRequestRooms.map((room) => renderMessageRequestItem(room))
-                                            ) : (
-                                                <div className={styles.noRooms}>No message requests</div>
-                                            )}
-                                            {clientDirectRooms.length > 0 && (
+                                        (() => {
+                                            const q = playerSearchQuery.trim().toLowerCase();
+                                            const matchesPlayerRoom = (r: Room) => {
+                                                if (!q) return true;
+                                                const name = roomDisplayName(r).toLowerCase();
+                                                const preview = (r.last_message_preview || roomSubtitle(r)).toLowerCase();
+                                                return name.includes(q) || preview.includes(q);
+                                            };
+                                            const filteredRequests = messageRequestRooms.filter(matchesPlayerRoom);
+                                            const filteredDirect = clientDirectRooms.filter(matchesPlayerRoom);
+                                            const filteredGroups = clientGroupRooms.filter(matchesPlayerRoom);
+                                            const hasNoChatsOrGroups = clientDirectRooms.length === 0 && clientGroupRooms.length === 0;
+                                            const hasSearchNoResults = Boolean(q) && filteredRequests.length === 0 && filteredDirect.length === 0 && filteredGroups.length === 0;
+
+                                            return (
                                                 <>
-                                                    <div className={styles.agentChatsHeader}>Chats</div>
-                                                    {clientDirectRooms.map((room) => renderRoomListButton(room))}
+                                                    {clientSupportRoom && (
+                                                        <PlayerSupportCard
+                                                            room={clientSupportRoom}
+                                                            selected={selectedRoom === clientSupportRoom.id}
+                                                            onClick={() => switchToRoom(clientSupportRoom.id, true)}
+                                                        />
+                                                    )}
+
+                                                    <div className={styles.playerSearchWrap}>
+                                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                            <circle cx="11" cy="11" r="8" />
+                                                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                                        </svg>
+                                                        <input
+                                                            type="search"
+                                                            value={playerSearchQuery}
+                                                            onChange={(e) => setPlayerSearchQuery(e.target.value)}
+                                                            placeholder="Search chats..."
+                                                            aria-label="Search chats"
+                                                            className={styles.playerSearchInput}
+                                                        />
+                                                    </div>
+
+                                                    {filteredRequests.length > 0 && (
+                                                        <div ref={messageRequestsSectionRef} tabIndex={-1} className={styles.playerSection}>
+                                                            <div className={styles.playerSectionHeader}>
+                                                                <span>Message requests</span>
+                                                                <span className={styles.playerSectionCount}>{filteredRequests.length}</span>
+                                                            </div>
+                                                            {filteredRequests.map((room) => renderMessageRequestItem(room))}
+                                                        </div>
+                                                    )}
+
+                                                    {filteredDirect.length > 0 && (
+                                                        <div className={styles.playerSection}>
+                                                            <div className={styles.playerSectionHeader}>
+                                                                <span>Chats</span>
+                                                            </div>
+                                                            {filteredDirect.map((room) => renderRoomListButton(room))}
+                                                        </div>
+                                                    )}
+
+                                                    {filteredGroups.length > 0 && (
+                                                        <div className={styles.playerSection}>
+                                                            <div className={styles.playerSectionHeader}>
+                                                                <span>Groups</span>
+                                                                <button
+                                                                    type="button"
+                                                                    className={styles.playerBrowsePill}
+                                                                    onClick={() => setGroupDiscoverOpen(true)}
+                                                                >
+                                                                    Browse
+                                                                </button>
+                                                            </div>
+                                                            {filteredGroups.map((room) => renderRoomListButton(room))}
+                                                        </div>
+                                                    )}
+
+                                                    {hasSearchNoResults && (
+                                                        <div className={styles.playerEmptyListCard}>
+                                                            <p>No chats match &ldquo;{playerSearchQuery.trim()}&rdquo;.</p>
+                                                        </div>
+                                                    )}
+
+                                                    {!q && hasNoChatsOrGroups && (
+                                                        <div className={styles.playerEmptyListCard}>
+                                                            <p>No chats yet. Add friends from Connections, or join a group.</p>
+                                                            <button
+                                                                type="button"
+                                                                className={styles.playerBrowseBtn}
+                                                                onClick={() => setGroupDiscoverOpen(true)}
+                                                            >
+                                                                Browse groups
+                                                            </button>
+                                                        </div>
+                                                    )}
                                                 </>
-                                            )}
-                                            <div className={styles.agentChatsHeader}>Groups</div>
-                                            <div className={styles.agentFilterRow}>
-                                                <button
-                                                    className={styles.agentFilterPill}
-                                                    onClick={() => setGroupDiscoverOpen(true)}
-                                                >
-                                                    Browse
-                                                </button>
-                                            </div>
-                                            {clientGroupRooms.length > 0 ? (
-                                                clientGroupRooms.map((room) => renderRoomListButton(room))
-                                            ) : (
-                                                <div className={styles.noRooms}>No groups</div>
-                                            )}
-                                            {!clientSupportRoom && messageRequestRooms.length === 0 && clientDirectRooms.length === 0 && clientGroupRooms.length === 0 && (
-                                                <div className={styles.noRooms}>No active chats</div>
-                                            )}
-                                        </>
+                                            );
+                                        })()
                                     ) : user.user_type === 'staff' ? (
                                         filteredStaffRooms.length > 0 ? (
                                             filteredStaffRooms.map((room) => (
@@ -1906,15 +2209,38 @@ function ChatPageContent() {
                         )}
 
                         {!isStaffMobileList && (
-                        <div className={`${styles.chatArea} glass ${isStaffMobileChat ? styles.staffMobileChatPane : ''}`}>
+                        <div className={`${styles.chatArea} glass ${isStaffMobileChat ? styles.staffMobileChatPane : ''} ${user.user_type === 'player' ? styles.playerChatArea : ''}`}>
+                            {user.user_type === 'player' && !selectedRoomData ? (
+                                <PlayerEmptyState
+                                    isStaffOnline={Boolean(clientSupportRoom?.is_staff_online || clientSupportRoom?.current_handler)}
+                                    hasMessageRequests={messageRequestRooms.length > 0}
+                                    messageRequestCount={messageRequestRooms.length}
+                                    onOpenSupport={() => {
+                                        if (clientSupportRoom) {
+                                            switchToRoom(clientSupportRoom.id, true);
+                                        } else {
+                                            void handleStartNewSupportChat();
+                                        }
+                                    }}
+                                    onSelectTopic={handleSelectSupportTopic}
+                                    onBrowseGroups={() => setGroupDiscoverOpen(true)}
+                                    onFocusMessageRequests={() => {
+                                        messageRequestsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                        messageRequestsSectionRef.current?.focus();
+                                    }}
+                                />
+                            ) : (
+                            <>
                             <div className={styles.chatHeader}>
                                 {/* Left Side: Title & Back Button */}
                                 <div className={styles.chatHeaderTitleWrap}>
                                     {/* Back Button for non-staff */}
                                     {user.user_type !== 'staff' && !isMobileViewport && (
                                         <button
+                                            type="button"
                                             className={styles.backButton}
                                             onClick={() => setShowRoomList(true)}
+                                            aria-label="Show chat list"
                                         >
                                             ←
                                         </button>
@@ -1923,7 +2249,7 @@ function ChatPageContent() {
                                     {isMobileViewport && (
                                         <button
                                             type="button"
-                                            className={styles.mobileBackButton}
+                                            className={user.user_type === 'player' ? styles.playerMobileBackBtn : styles.mobileBackButton}
                                             onClick={() => {
                                                 if (user.user_type === 'staff') {
                                                     setStaffMobileView('list');
@@ -1938,13 +2264,68 @@ function ChatPageContent() {
                                             </svg>
                                         </button>
                                     )}
-                                    <h2 className={styles.chatHeaderTitle}>
-                                        {user.user_type === 'staff'
-                                            ? (selectedRoomData
-                                                ? (selectedRoomData.client ? `${selectedRoomData.client.username}` : selectedRoomData.name)
-                                                : 'Select a chat')
-                                            : (selectedRoomData ? roomDisplayName(selectedRoomData) : 'Select a chat')}
-                                    </h2>
+                                    {user.user_type === 'player' && selectedRoomData ? (
+                                        (() => {
+                                            const headerName = roomDisplayName(selectedRoomData);
+                                            const isSupport = selectedRoomData.room_type === 'support';
+                                            const isDirect = selectedRoomData.room_type === 'direct_agent';
+                                            const isGroup = selectedRoomData.room_type === 'group';
+                                            const headerImg = isSupport
+                                                ? '/icon-192.png'
+                                                : isDirect
+                                                    ? resolveProfileImageUrl(selectedRoomData.counterpart || null)
+                                                    : null;
+                                            const supportOnline = Boolean(selectedRoomData.is_staff_online || selectedRoomData.current_handler);
+                                            const directOnline = selectedRoomData.counterpart?.presence_status === 'ONLINE';
+                                            let statusDotClass = styles.headerDotOffline;
+                                            let statusLabel = '';
+                                            if (isSupport) {
+                                                if (supportOnline) {
+                                                    statusDotClass = styles.headerDotOnline;
+                                                    statusLabel = selectedRoomData.queue_name
+                                                        ? `Online · ${selectedRoomData.queue_name}`
+                                                        : 'Online · Support';
+                                                } else {
+                                                    statusDotClass = styles.headerDotAway;
+                                                    statusLabel = 'Away · replies may be delayed';
+                                                }
+                                            } else if (isDirect) {
+                                                statusDotClass = directOnline ? styles.headerDotOnline : styles.headerDotOffline;
+                                                statusLabel = directOnline ? 'Online' : 'Offline';
+                                            } else if (isGroup) {
+                                                const memberCount = selectedRoomData.group_member_count || selectedRoomData.participant_count || 0;
+                                                statusLabel = `${memberCount} members`;
+                                            }
+                                            return (
+                                                <div className={styles.playerHeaderIdentity}>
+                                                    <div className={styles.playerHeaderAvatar}>
+                                                        {headerImg ? (
+                                                            <img src={headerImg} alt={headerName} className={styles.playerHeaderAvatarImg} />
+                                                        ) : (
+                                                            <span>{headerName.charAt(0).toUpperCase()}</span>
+                                                        )}
+                                                    </div>
+                                                    <div className={styles.playerHeaderText}>
+                                                        <h2 className={styles.chatHeaderTitle}>{headerName}</h2>
+                                                        {statusLabel && (
+                                                            <div className={styles.playerHeaderStatus}>
+                                                                {!isGroup && <span className={`${styles.headerStatusDot} ${statusDotClass}`} aria-hidden="true" />}
+                                                                <span>{statusLabel}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })()
+                                    ) : (
+                                        <h2 className={styles.chatHeaderTitle}>
+                                            {user.user_type === 'staff'
+                                                ? (selectedRoomData
+                                                    ? (selectedRoomData.client ? `${selectedRoomData.client.username}` : selectedRoomData.name)
+                                                    : 'Select a chat')
+                                                : (selectedRoomData ? roomDisplayName(selectedRoomData) : 'Select a chat')}
+                                        </h2>
+                                    )}
                                 </div>
 
                                 {/* Right Side: Actions & Status */}
@@ -2153,62 +2534,122 @@ function ChatPageContent() {
                                             )}
                                         </div>
                                     )}
-                                    <div className={styles.status}>
-                                        <span className={isConnected ? styles.connected : styles.disconnected} title={isConnected ? 'Connected' : 'Disconnected'}></span>
-                                    </div>
+                                    {user.user_type === 'player' ? (
+                                        <div
+                                            className={`${styles.playerConnPill} ${isConnected ? styles.playerConnOnline : styles.playerConnOffline}`}
+                                            role="status"
+                                            aria-label={isConnected ? 'Connected' : 'Reconnecting'}
+                                            title={isConnected ? 'Connected' : 'Reconnecting'}
+                                        >
+                                            <span className={isConnected ? styles.connected : styles.disconnected} aria-hidden="true" />
+                                            <span className={styles.playerConnLabel}>
+                                                {isConnected ? 'Connected' : 'Reconnecting'}
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <div className={styles.status}>
+                                            <span className={isConnected ? styles.connected : styles.disconnected} title={isConnected ? 'Connected' : 'Disconnected'}></span>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
-                            {/* Away Message Banner */}
-                            {user.user_type !== 'staff'
-                                && selectedRoomData
-                                && selectedRoomData.room_type === 'support'
-                                && (!selectedRoomData.current_handler && !selectedRoomData.is_staff_online) && (
-                                <div className={styles.awayMessageBanner}>
-                                    All our staffs are away right now. Your messages might take some time to be responded.
-                                </div>
+                            {/* Conversation Status Banner (Player: priority closed > reconnecting > queue > away; Agent: existing away banner) */}
+                            {user.user_type === 'player' && selectedRoomData ? (
+                                selectedRoomData.status !== 'OPEN' ? (
+                                    <div className={`${styles.playerBanner} ${styles.playerBannerClosed}`} role="status">
+                                        <span>This chat was closed by support. Start a new chat if you still need help.</span>
+                                        <button
+                                            type="button"
+                                            className={styles.playerBannerActionBtn}
+                                            onClick={handleStartNewSupportChat}
+                                            disabled={isReopeningSupport}
+                                        >
+                                            {isReopeningSupport ? 'Starting…' : 'Start new chat'}
+                                        </button>
+                                    </div>
+                                ) : !isConnected ? (
+                                    <div className={`${styles.playerBanner} ${styles.playerBannerReconnecting}`} role="status">
+                                        <span className={styles.playerBannerSpinner} aria-hidden="true" />
+                                        <span>Reconnecting… Messages you type will send once you&apos;re back online.</span>
+                                    </div>
+                                ) : selectedRoomData.room_type === 'support' && typeof selectedRoomData.queue_position === 'number' && selectedRoomData.queue_position > 0 ? (
+                                    <div className={`${styles.playerBanner} ${styles.playerBannerQueue}`} role="status">
+                                        <span>You&apos;re #{selectedRoomData.queue_position} in line.</span>
+                                    </div>
+                                ) : selectedRoomData.room_type === 'support' && !selectedRoomData.current_handler && !selectedRoomData.is_staff_online ? (
+                                    <div className={`${styles.playerBanner} ${styles.playerBannerAway}`} role="status">
+                                        <span>Our team is away right now. Leave your message and we&apos;ll reply as soon as someone is back.</span>
+                                    </div>
+                                ) : null
+                            ) : (
+                                user.user_type !== 'staff'
+                                    && selectedRoomData
+                                    && selectedRoomData.room_type === 'support'
+                                    && (!selectedRoomData.current_handler && !selectedRoomData.is_staff_online) && (
+                                    <div className={styles.awayMessageBanner}>
+                                        All our staffs are away right now. Your messages might take some time to be responded.
+                                    </div>
+                                )
                             )}
 
                             {/* Pinned Messages Header - Show if any pinned messages exists in current room */}
                             {unifiedMessages.some(m => m.is_pinned && !m.is_deleted) && (
-                                <div className={styles.pinnedMessagesBar}>
-                                    <div className={styles.pinnedIcon}>📌</div>
-                                    <div className={styles.pinnedContent}>
-                                        {unifiedMessages.filter(m => m.is_pinned && !m.is_deleted).map(m => (
-                                            <div key={m.id} className={styles.pinnedItem} onClick={() => handleJumpToMessage(m.id)}>
-                                                <span className={styles.pinnedSender}>{m.sender.username}: </span>
-                                                {m.content.substring(0, 50)}{m.content.length > 50 ? '...' : ''}
-                                            </div>
-                                        ))}
+                                user.user_type === 'player' ? (
+                                    (() => {
+                                        const latestPinned = unifiedMessages.filter(m => m.is_pinned && !m.is_deleted).slice(-1)[0];
+                                        if (!latestPinned) return null;
+                                        return (
+                                            <button
+                                                type="button"
+                                                className={styles.playerPinnedBar}
+                                                onClick={() => handleJumpToMessage(latestPinned.id)}
+                                                aria-label={`Jump to pinned message from ${latestPinned.sender.username}`}
+                                            >
+                                                <svg className={styles.playerPinnedIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                                    <line x1="12" y1="17" x2="12" y2="22" />
+                                                    <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
+                                                </svg>
+                                                <span className={styles.playerPinnedText}>
+                                                    <strong>{latestPinned.sender.username}:</strong> {latestPinned.content}
+                                                </span>
+                                            </button>
+                                        );
+                                    })()
+                                ) : (
+                                    <div className={styles.pinnedMessagesBar}>
+                                        <div className={styles.pinnedIcon}>📌</div>
+                                        <div className={styles.pinnedContent}>
+                                            {unifiedMessages.filter(m => m.is_pinned && !m.is_deleted).map(m => (
+                                                <div key={m.id} className={styles.pinnedItem} onClick={() => handleJumpToMessage(m.id)}>
+                                                    <span className={styles.pinnedSender}>{m.sender.username}: </span>
+                                                    {m.content.substring(0, 50)}{m.content.length > 50 ? '...' : ''}
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
-                                </div>
+                                )
                             )}
 
-                            {/* Scroll to Bottom Button */}
-                            {hasMoreNewer && (
+                            {/* Scroll to Bottom / Jump to Latest Pill */}
+                            {(hasMoreNewer || hasNewWhileScrolledUp) && (
                                 <button
-                                    onClick={scrollToBottom}
-                                    style={{
-                                        position: 'absolute',
-                                        bottom: '80px',
-                                        right: '20px',
-                                        background: 'var(--color-primary)',
-                                        color: 'white',
-                                        border: 'none',
-                                        borderRadius: '50%',
-                                        width: '40px',
-                                        height: '40px',
-                                        cursor: 'pointer',
-                                        zIndex: 10,
-                                        boxShadow: '0 2px 10px rgba(0,0,0,0.2)',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        fontSize: '1.2rem'
+                                    type="button"
+                                    className={styles.jumpToLatestPill}
+                                    onClick={() => {
+                                        if (hasMoreNewer) {
+                                            scrollToBottom();
+                                        } else {
+                                            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+                                        }
+                                        setHasNewWhileScrolledUp(false);
                                     }}
-                                    title="Scroll to Bottom"
+                                    aria-label="Jump to latest messages"
                                 >
-                                    ↓
+                                    <span>Jump to latest</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9" />
+                                    </svg>
                                 </button>
                             )}
 
@@ -2255,15 +2696,23 @@ function ChatPageContent() {
 
                                         const isEditing = editingMessageId === msg.id;
                                         const sharedPost = parsePostSharePayload(msg.content || '');
+                                        const isOwn = msg.sender.id === user.id;
+                                        const isPlayerView = user.user_type === 'player';
+                                        const showUnreadDivider = isPlayerView && firstUnreadMessageId !== null && msg.id === firstUnreadMessageId;
 
                                         return (
                                             <Fragment key={msg.id}>
                                             {dayDivider}
+                                            {showUnreadDivider && (
+                                                <div className={styles.newMessagesDivider} role="separator" aria-label="New messages">
+                                                    <span>NEW MESSAGES</span>
+                                                </div>
+                                            )}
                                             <div
                                                 id={`msg-${msg.id}`}
-                                                className={`${styles.message} ${msg.sender.id === user.id ? styles.own : ''} ${isGrouped ? styles.grouped : ''} ${msg.is_pinned ? styles.pinnedMessage : ''}`}
+                                                className={`${styles.message} ${isOwn ? styles.own : ''} ${isGrouped ? styles.grouped : ''} ${msg.is_pinned ? styles.pinnedMessage : ''} ${isPlayerView ? styles.playerMessage : ''}`}
                                             >
-                                                {!isGrouped && (
+                                                {!isPlayerView && !isGrouped && (
                                                     <div className={styles.messageHeader}>
                                                         <span className={styles.sender}>{msg.sender.username}</span>
                                                         <span className={styles.time} title={formatFullTimestamp(msg.timestamp)}>
@@ -2292,13 +2741,18 @@ function ChatPageContent() {
                                                         {msg.attachment && (
                                                             <div className={styles.mediaContent} style={{ marginBottom: (!msg.attachment || !msg.content.startsWith('Sent a file:')) && msg.content ? '0.5rem' : '0' }}>
                                                                 {msg.attachment.match(/\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i) ? (
-                                                                    <a href={msg.attachment} target="_blank" rel="noopener noreferrer">
-                                                                        <img src={msg.attachment} alt="Attachment" style={{ maxWidth: '100%', maxHeight: '300px', borderRadius: '8px', cursor: 'pointer', display: 'block' }} />
+                                                                    <a href={msg.attachment} target="_blank" rel="noopener noreferrer" className={styles.attachmentImageLink}>
+                                                                        <img
+                                                                            src={msg.attachment}
+                                                                            alt="Attachment"
+                                                                            className={isPlayerView ? styles.playerAttachmentThumb : undefined}
+                                                                            style={isPlayerView ? undefined : { maxWidth: '100%', maxHeight: '300px', borderRadius: '8px', cursor: 'pointer', display: 'block' }}
+                                                                        />
                                                                     </a>
                                                                 ) : msg.attachment.match(/\.(mp4|webm|ogg|mov)(\?.*)?$/i) ? (
                                                                     <video src={msg.attachment} controls style={{ maxWidth: '100%', borderRadius: '8px', display: 'block' }} />
                                                                 ) : (
-                                                                    <a href={msg.attachment} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-primary)', textDecoration: 'none', padding: '0.5rem', background: 'rgba(0,0,0,0.05)', borderRadius: '6px' }}>
+                                                                    <a href={msg.attachment} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-primary-text)', textDecoration: 'none', padding: '0.5rem', background: 'var(--surface-sunken)', borderRadius: '6px' }}>
                                                                         <span style={{ fontSize: '1.2rem' }}>📄</span>
                                                                         <span>Download File</span>
                                                                     </a>
@@ -2307,7 +2761,7 @@ function ChatPageContent() {
                                                         )}
 
                                                         {(!msg.attachment || !msg.content.startsWith('Sent a file:')) && msg.content && (
-                                                            <div className={styles.messageContent}>
+                                                            <div className={`${styles.messageContent} ${isPlayerView ? styles.playerBubble : ''}`}>
                                                                 {msg.is_broadcast && (
                                                                     <span className={styles.broadcastBadge}>Broadcast</span>
                                                                 )}
@@ -2352,7 +2806,7 @@ function ChatPageContent() {
                                                                                 borderRadius: '999px',
                                                                                 padding: '0.28rem 0.7rem',
                                                                                 fontSize: '0.8rem',
-                                                                                color: 'var(--color-primary-light)',
+                                                                                color: 'var(--color-primary-text)',
                                                                             }}
                                                                         >
                                                                             View Post
@@ -2362,6 +2816,19 @@ function ChatPageContent() {
                                                                     msg.content
                                                                 )}
                                                                 {msg.is_edited && <span className={styles.editedLabel}>(edited)</span>}
+                                                            </div>
+                                                        )}
+
+                                                        {isPlayerView && (
+                                                            <div className={`${styles.playerMsgMeta} ${isOwn ? styles.playerMsgMetaOwn : ''}`} title={formatFullTimestamp(msg.timestamp)}>
+                                                                {isOwn ? (
+                                                                    <>
+                                                                        <span>{formatMessageTime(msg.timestamp)}</span>
+                                                                        {msg.is_read && <span> · Seen</span>}
+                                                                    </>
+                                                                ) : (
+                                                                    <span>{msg.sender.username} · {formatMessageTime(msg.timestamp)}</span>
+                                                                )}
                                                             </div>
                                                         )}
                                                     </>
@@ -2402,9 +2869,102 @@ function ChatPageContent() {
 
 
 
-                            <form className={styles.messageForm} onSubmit={handleSendMessage}>
+                            {/* Empty support thread topic chips (above composer, disappear after first message) */}
+                            {user.user_type === 'player'
+                                && selectedRoomData?.room_type === 'support'
+                                && selectedRoomData.status === 'OPEN'
+                                && unifiedMessages.length === 0 && (
+                                <div className={styles.composerTopicsRow} role="group" aria-label="Quick support topics">
+                                    {SUPPORT_TOPICS.map((topic) => (
+                                        <button
+                                            key={topic}
+                                            type="button"
+                                            className={styles.composerTopicChip}
+                                            onClick={() => handleSelectSupportTopic(topic)}
+                                        >
+                                            {topic}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Attachment upload progress / error row above composer */}
+                            {(isUploading || uploadError) && (
+                                <div
+                                    className={`${styles.uploadRow} ${uploadError ? styles.uploadRowError : ''}`}
+                                    role={uploadError ? 'alert' : 'status'}
+                                >
+                                    <div className={styles.uploadRowThumb} aria-hidden="true">
+                                        {selectedFiles[0]?.type.startsWith('image/') ? (
+                                            <img
+                                                src={URL.createObjectURL(selectedFiles[0])}
+                                                alt=""
+                                                className={styles.uploadRowThumbImg}
+                                            />
+                                        ) : (
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                                <polyline points="14 2 14 8 20 8" />
+                                            </svg>
+                                        )}
+                                    </div>
+                                    <div className={styles.uploadRowBody}>
+                                        <div className={styles.uploadRowTop}>
+                                            <span className={styles.uploadRowName}>
+                                                {selectedFiles[0]?.name || 'Attachment'}
+                                                {selectedFiles.length > 1 ? ` (+${selectedFiles.length - 1})` : ''}
+                                            </span>
+                                            <span className={styles.uploadRowStatus}>
+                                                {uploadError
+                                                    ? uploadError
+                                                    : uploadProgress.total > 1
+                                                        ? `Uploading · ${uploadProgress.current}/${uploadProgress.total}`
+                                                        : 'Uploading…'}
+                                            </span>
+                                        </div>
+                                        {isUploading && (
+                                            <div className={styles.uploadIndeterminateTrack}>
+                                                <div className={styles.uploadIndeterminateFill} />
+                                            </div>
+                                        )}
+                                    </div>
+                                    {uploadError ? (
+                                        <div className={styles.uploadRowActions}>
+                                            <button
+                                                type="button"
+                                                className={styles.uploadRetryBtn}
+                                                onClick={() => selectedRoom && void uploadPendingFiles(selectedRoom, selectedFiles)}
+                                            >
+                                                Retry
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={styles.uploadCancelBtn}
+                                                onClick={() => setUploadError(null)}
+                                                aria-label="Dismiss upload error"
+                                            >
+                                                ×
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            className={styles.uploadCancelBtn}
+                                            onClick={handleCancelUpload}
+                                            aria-label="Cancel upload"
+                                        >
+                                            ×
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                            <form
+                                className={`${styles.messageForm} ${user.user_type === 'player' ? styles.playerMessageForm : ''}`}
+                                onSubmit={handleSendMessage}
+                            >
                                 {showEmojiPicker && (
-                                    <div ref={emojiPickerRef} style={{ position: 'absolute', bottom: '80px', left: '1rem', zIndex: 10 }}>
+                                    <div ref={emojiPickerRef} className={styles.emojiPickerPopover}>
                                         <EmojiPicker
                                             onEmojiClick={onEmojiClick}
                                             theme={resolvedTheme === 'light' ? Theme.LIGHT : Theme.DARK}
@@ -2415,7 +2975,7 @@ function ChatPageContent() {
                                     </div>
                                 )}
                                 {/* File Preview Section */}
-                                {selectedFiles.length > 0 && (
+                                {selectedFiles.length > 0 && !isUploading && (
                                     <div className={styles.filePreviewContainer}>
                                         {selectedFiles.map((file, index) => {
                                             const isImage = file.type.startsWith('image/');
@@ -2427,6 +2987,7 @@ function ChatPageContent() {
                                                         type="button"
                                                         className={styles.removeFileBtn}
                                                         onClick={() => removeFile(index)}
+                                                        aria-label={`Remove ${file.name}`}
                                                         title="Remove file"
                                                     >
                                                         ×
@@ -2445,26 +3006,6 @@ function ChatPageContent() {
                                         })}
                                     </div>
                                 )}
-                                {/* Upload Progress Indicator */}
-                                {isUploading && uploadProgress.total > 0 && (
-                                    <div className={styles.uploadProgressContainer}>
-                                        <div className={styles.uploadProgressBar}>
-                                            <div
-                                                className={styles.uploadProgressFill}
-                                                style={{ width: `${(uploadProgress.current / uploadProgress.total) * 100}%` }}
-                                            />
-                                        </div>
-                                        <div className={styles.uploadProgressText}>
-                                            Uploading file {uploadProgress.current} of {uploadProgress.total}...
-                                        </div>
-                                    </div>
-                                )}
-                                {isUploading && (
-                                    <div className={styles.uploadingIndicator}>
-                                        <div className="spinner-small"></div>
-                                        <span>Uploading file...</span>
-                                    </div>
-                                )}
                                 <input
                                     type="file"
                                     ref={fileInputRef}
@@ -2472,88 +3013,83 @@ function ChatPageContent() {
                                     style={{ display: 'none' }}
                                     multiple
                                 />
-                                <button
-                                    type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className={styles.attachButton}
-                                    disabled={!isConnected}
-                                    style={{
-                                        marginRight: '0.5rem',
-                                        background: 'none',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        fontSize: '1.2rem',
-                                        color: 'var(--color-text-secondary)'
-                                    }}
-                                    title="Attach file"
-                                >
-                                    📎
-                                </button>
-                                {user.user_type === 'agent' && selectedRoomData?.room_type === 'direct_agent' && (
+                                <div className={styles.composerRow}>
                                     <button
                                         type="button"
-                                        onClick={openQuickReplies}
-                                        className={styles.emojiButton}
-                                        style={{
-                                            marginRight: '0.5rem',
-                                            background: 'none',
-                                            border: 'none',
-                                            cursor: 'pointer',
-                                            fontSize: '1.05rem',
-                                            color: 'var(--color-text-secondary)'
-                                        }}
-                                        title="Instant replies"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className={styles.composerIconBtn}
+                                        disabled={!isConnected || Boolean(selectedRoomData && selectedRoomData.status !== 'OPEN')}
+                                        aria-label="Attach a file"
+                                        title="Attach a file"
                                     >
-                                        ⚡
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                                        </svg>
                                     </button>
-                                )}
-                                <button
-                                    type="button"
-                                    ref={emojiButtonRef}
-                                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                                    className={styles.emojiButton}
-                                    style={{
-                                        marginRight: '0.5rem',
-                                        background: 'none',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                        fontSize: '1.2rem',
-                                        color: 'var(--color-text-secondary)'
-                                    }}
-                                    title="Add emoji"
-                                >
-                                    😊
-                                </button>
-                                <input
-                                    type="text"
-                                    value={messageInput}
-                                    onChange={handleInput}
-                                    placeholder="Type your message..."
-                                    className={styles.messageInput}
-                                    disabled={!isConnected || (selectedRoomData && selectedRoomData.status !== 'OPEN')}
-                                />
-                                <button
-                                    type="submit"
-                                    className={styles.sendButton}
-                                    disabled={(!messageInput.trim() && selectedFiles.length === 0) || !isConnected}
-                                >
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                    </svg>
-                                </button>
-                                {user.user_type === 'agent' && selectedRoomData?.room_type === 'group' && selectedRoomData.user_is_group_admin && (
+                                    {user.user_type === 'agent' && selectedRoomData?.room_type === 'direct_agent' && (
+                                        <button
+                                            type="button"
+                                            onClick={openQuickReplies}
+                                            className={styles.composerIconBtn}
+                                            aria-label="Instant replies"
+                                            title="Instant replies"
+                                        >
+                                            ⚡
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
-                                        className={styles.headerActionBtn}
-                                        onClick={sendBroadcast}
-                                        disabled={!messageInput.trim() || sendingBroadcast}
-                                        title="Send as broadcast message"
+                                        ref={emojiButtonRef}
+                                        onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                                        className={styles.composerIconBtn}
+                                        disabled={!isConnected || Boolean(selectedRoomData && selectedRoomData.status !== 'OPEN')}
+                                        aria-label="Add emoji"
+                                        title="Add emoji"
                                     >
-                                        {sendingBroadcast ? '...' : 'Broadcast'}
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                                            <line x1="9" y1="9" x2="9.01" y2="9" />
+                                            <line x1="15" y1="9" x2="15.01" y2="9" />
+                                        </svg>
                                     </button>
-                                )}
+                                    <textarea
+                                        ref={composerInputRef}
+                                        rows={1}
+                                        value={messageInput}
+                                        onChange={handleInput}
+                                        onKeyDown={handleComposerKeyDown}
+                                        placeholder={selectedRoomData && selectedRoomData.status !== 'OPEN' ? 'This chat is closed' : 'Type your message…'}
+                                        aria-label="Message"
+                                        className={styles.messageTextarea}
+                                        disabled={!isConnected || Boolean(selectedRoomData && selectedRoomData.status !== 'OPEN')}
+                                    />
+                                    <button
+                                        type="submit"
+                                        aria-label="Send message"
+                                        className={`${styles.sendButton} ${user.user_type === 'player' ? styles.playerSendBtn : ''}`}
+                                        disabled={(!messageInput.trim() && selectedFiles.length === 0) || !isConnected || isUploading || Boolean(selectedRoomData && selectedRoomData.status !== 'OPEN')}
+                                    >
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                        </svg>
+                                    </button>
+                                    {user.user_type === 'agent' && selectedRoomData?.room_type === 'group' && selectedRoomData.user_is_group_admin && (
+                                        <button
+                                            type="button"
+                                            className={styles.headerActionBtn}
+                                            onClick={sendBroadcast}
+                                            disabled={!messageInput.trim() || sendingBroadcast}
+                                            title="Send as broadcast message"
+                                        >
+                                            {sendingBroadcast ? '...' : 'Broadcast'}
+                                        </button>
+                                    )}
+                                </div>
                             </form>
+                            </>
+                            )}
                         </div>
                         )}
                         {user.user_type === 'staff' && !isMobileViewport && (
