@@ -2,7 +2,7 @@
     background: linear-gradient(
         90deg,
         var(--color-bg-tertiary) 25%,
-        rgba(var(--color-primary-rgb), 0.14) 50%,
+        rgb(var(--color-primary-rgb) / 0.14) 50%,
         var(--color-bg-tertiary) 75%
     );
     background-size: 200% 100%;

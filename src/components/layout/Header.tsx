@@ -69,21 +69,7 @@ export const Header: React.FC = () => {
                                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                             </svg>
                             {unreadCount > 0 && (
-                                <span style={{
-                                    position: 'absolute',
-                                    top: '4px',
-                                    right: '4px',
-                                    background: 'var(--color-error)',
-                                    color: 'white',
-                                    fontSize: '0.65rem',
-                                    borderRadius: '50%',
-                                    width: '16px',
-                                    height: '16px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    border: '1px solid var(--color-bg-primary)'
-                                }}>
+                                <span className={styles.notifBadgeMobile}>
                                     {unreadCount}
                                 </span>
                             )}
@@ -165,20 +151,7 @@ export const Header: React.FC = () => {
                                     <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                                 </svg>
                                 {unreadCount > 0 && (
-                                    <span style={{
-                                        position: 'absolute',
-                                        top: '-4px',
-                                        right: '-4px',
-                                        background: 'var(--color-error)',
-                                        color: 'white',
-                                        fontSize: '0.7rem',
-                                        borderRadius: '50%',
-                                        width: '16px',
-                                        height: '16px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center'
-                                    }}>
+                                    <span className={styles.notifBadgeDesktop}>
                                         {unreadCount}
                                     </span>
                                 )}
@@ -202,19 +175,7 @@ export const Header: React.FC = () => {
                                 {user.username}
                                 {(user.user_type === 'player' || user.user_type === 'agent') && (
                                     user.is_verified ? (
-                                        <span
-                                            style={{
-                                                marginLeft: '6px',
-                                                color: '#3b82f6',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                verticalAlign: 'middle',
-                                                gap: '4px',
-                                                fontSize: '0.85rem',
-                                                fontWeight: 500
-                                            }}
-                                            title="Verified Account"
-                                        >
+                                        <span className={styles.verifiedTag} title="Verified Account">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                                                 <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
                                                 <path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7l2 2 4-4" stroke="none" fill="currentColor" fillOpacity="0.2" />
@@ -222,19 +183,7 @@ export const Header: React.FC = () => {
                                             Verified
                                         </span>
                                     ) : user.verification_status === 'pending' ? (
-                                        <span
-                                            style={{
-                                                marginLeft: '6px',
-                                                color: '#fbbf24',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                verticalAlign: 'middle',
-                                                gap: '4px',
-                                                fontSize: '0.85rem',
-                                                fontWeight: 500
-                                            }}
-                                            title="Verification Pending"
-                                        >
+                                        <span className={styles.pendingTag} title="Verification Pending">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                 <circle cx="12" cy="12" r="10"></circle>
                                                 <polyline points="12 6 12 12 16 14"></polyline>
@@ -248,17 +197,7 @@ export const Header: React.FC = () => {
                                                 e.stopPropagation();
                                                 setShowVerifyModal(true);
                                             }}
-                                            style={{
-                                                marginLeft: '6px',
-                                                cursor: 'pointer',
-                                                color: '#9ca3af',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                verticalAlign: 'middle',
-                                                gap: '4px',
-                                                fontSize: '0.85rem',
-                                                fontWeight: 500
-                                            }}
+                                            className={styles.verifyNowTag}
                                             title="Click to verify your account"
                                         >
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -276,55 +215,18 @@ export const Header: React.FC = () => {
                             </button>
 
                             {isUserMenuOpen && (
-                                <div style={{
-                                    position: 'absolute',
-                                    top: '100%',
-                                    right: 0,
-                                    marginTop: '0.5rem',
-                                    backgroundColor: 'var(--color-bg-secondary)',
-                                    border: '1px solid var(--color-border)',
-                                    borderRadius: '8px',
-                                    padding: '0.5rem',
-                                    minWidth: '160px',
-                                    boxShadow: 'var(--shadow-md)',
-                                    zIndex: 100,
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '0.25rem'
-                                }}>
+                                <div className={styles.dropdownMenu}>
                                     <Link
                                         href="/profile"
                                         onClick={() => setIsUserMenuOpen(false)}
-                                        style={{
-                                            color: 'var(--color-text-primary)',
-                                            textDecoration: 'none',
-                                            padding: '0.5rem 1rem',
-                                            borderRadius: '4px',
-                                            fontSize: '0.9rem',
-                                            display: 'block',
-                                            transition: 'background 0.2s',
-                                            textAlign: 'left'
-                                        }}
-                                        onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-                                        onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                                        className={styles.dropdownItem}
                                     >
                                         Profile
                                     </Link>
                                     <Link
                                         href="/settings"
                                         onClick={() => setIsUserMenuOpen(false)}
-                                        style={{
-                                            color: 'var(--color-text-primary)',
-                                            textDecoration: 'none',
-                                            padding: '0.5rem 1rem',
-                                            borderRadius: '4px',
-                                            fontSize: '0.9rem',
-                                            display: 'block',
-                                            transition: 'background 0.2s',
-                                            textAlign: 'left'
-                                        }}
-                                        onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-                                        onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                                        className={styles.dropdownItem}
                                     >
                                         Appearance
                                     </Link>
@@ -332,20 +234,7 @@ export const Header: React.FC = () => {
                                         <Link
                                             href="/?intro=1"
                                             onClick={() => setIsUserMenuOpen(false)}
-                                            style={{
-                                                color: 'var(--color-text-primary)',
-                                                textDecoration: 'none',
-                                                padding: '0.5rem 1rem',
-                                                borderRadius: '4px',
-                                                fontSize: '0.9rem',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '0.45rem',
-                                                transition: 'background 0.2s',
-                                                textAlign: 'left'
-                                            }}
-                                            onMouseOver={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-                                            onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                                            className={styles.dropdownItem}
                                         >
                                             <span aria-hidden="true">▶</span>
                                             Watch intro
@@ -356,20 +245,7 @@ export const Header: React.FC = () => {
                                             setIsUserMenuOpen(false);
                                             handleLogout();
                                         }}
-                                        style={{
-                                            background: 'transparent',
-                                            border: 'none',
-                                            color: 'var(--color-error)',
-                                            textAlign: 'left',
-                                            padding: '0.5rem 1rem',
-                                            borderRadius: '4px',
-                                            fontSize: '0.9rem',
-                                            cursor: 'pointer',
-                                            width: '100%',
-                                            transition: 'background 0.2s'
-                                        }}
-                                        onMouseOver={(e) => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.14)'}
-                                        onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                                        className={styles.dropdownLogout}
                                     >
                                         Logout
                                     </button>

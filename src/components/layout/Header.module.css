@@ -60,7 +60,7 @@
 }
 
 .nav a:hover {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .nav a.active {
@@ -100,7 +100,7 @@
 
 .logoutBtn:hover {
     background: var(--color-error);
-    color: white;
+    color: var(--on-primary);
 }
 
 /* Hamburger Button */
@@ -126,12 +126,12 @@
     width: 34px;
     height: 34px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid var(--border-strong);
     overflow: hidden;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.04);
-    color: white;
+    background: var(--surface-raised);
+    color: var(--color-text-primary);
 }
 
 .mobileProfileImage {
@@ -293,7 +293,7 @@
 .mobileDrawerBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.46);
+    background: var(--scrim);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--transition-fast);
@@ -348,7 +348,7 @@
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: white;
+    color: var(--on-primary);
     font-size: 0.84rem;
     font-weight: 700;
 }
@@ -405,12 +405,12 @@
 
 .mobileDrawerLink:hover {
     border-color: var(--color-border);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--surface-hover);
     color: var(--color-text-primary);
 }
 
 .mobileDrawerLogout {
-    color: #fca5a5;
+    color: var(--text-danger);
 }
 
 .mobileDrawerBackdrop.open {
@@ -440,7 +440,7 @@
     height: 18px;
     border-radius: 999px;
     background: var(--color-error);
-    color: white;
+    color: var(--on-primary);
     font-size: 0.65rem;
     font-weight: 700;
     display: inline-flex;
@@ -490,7 +490,7 @@
     }
 
     .mobileMenuItem:hover {
-        background: rgba(255, 255, 255, 0.05);
+        background: var(--surface-hover);
         color: var(--color-text-primary);
     }
 
@@ -502,4 +502,112 @@
         align-items: center;
         gap: 0.5rem;
     }
+}
+
+.notifBadgeMobile {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: var(--color-error);
+    color: var(--on-primary);
+    font-size: 0.65rem;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-bg-primary);
+}
+
+.notifBadgeDesktop {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--color-error);
+    color: var(--on-primary);
+    font-size: 0.7rem;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.verifiedTag,
+.pendingTag,
+.verifyNowTag {
+    margin-left: 6px;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.verifiedTag {
+    color: var(--text-info);
+}
+
+.pendingTag {
+    color: var(--text-warning);
+}
+
+.verifyNowTag {
+    cursor: pointer;
+    color: var(--color-text-muted);
+}
+
+.dropdownMenu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background-color: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 0.5rem;
+    min-width: 160px;
+    box-shadow: var(--shadow-md);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.dropdownItem {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: background 0.2s;
+    text-align: left;
+}
+
+.dropdownItem:hover {
+    background: var(--surface-hover);
+    color: var(--color-text-primary);
+}
+
+.dropdownLogout {
+    background: transparent;
+    border: none;
+    color: var(--text-danger);
+    text-align: left;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+}
+
+.dropdownLogout:hover {
+    background: var(--bg-danger);
 }

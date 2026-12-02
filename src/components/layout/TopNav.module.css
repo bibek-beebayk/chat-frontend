@@ -15,7 +15,7 @@
     background: var(--color-bg-glass);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 @media (max-width: 1024px) {
@@ -51,7 +51,7 @@
 }
 
 .mobileLogo span:first-child {
-    filter: drop-shadow(0 0 6px rgba(var(--brand-gold-rgb), 0.6));
+    filter: drop-shadow(0 0 6px rgb(var(--brand-gold-rgb) / 0.6));
     font-size: 1.2rem;
 }
 
@@ -62,6 +62,12 @@
     font-size: 1.15rem;
     font-weight: 900;
     letter-spacing: 0.06em;
+}
+
+:global(html[data-theme='light']) .mobileLogoText {
+    background: linear-gradient(135deg, var(--color-primary-dark), #b7791f);
+    background-clip: text;
+    color: transparent;
 }
 
 .rightSection {
@@ -75,7 +81,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     color: var(--color-text-secondary);
     display: flex;
     align-items: center;
@@ -85,7 +92,7 @@
 }
 
 .iconBtn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-hover);
     color: var(--color-text-primary);
 }
 
@@ -94,7 +101,7 @@
     top: -2px;
     right: -2px;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--on-primary);
     font-size: 0.65rem;
     font-weight: bold;
     border-radius: 50%;
@@ -114,7 +121,8 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     padding: 0.3rem 0.5rem 0.3rem 0.3rem;
     border-radius: 30px;
     transition: all var(--transition-fast);
@@ -122,7 +130,7 @@
 }
 
 .profileSection:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-hover);
 }
 
 .chevron {
@@ -147,7 +155,7 @@
 }
 
 .profileMenuHeader {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--border-subtle);
     display: flex;
     flex-direction: column;
     padding: 0.75rem 0.9rem;
@@ -185,23 +193,23 @@
 }
 
 .profileMenuItem:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--surface-hover);
     color: var(--color-text-primary);
 }
 
 .profileMenuLogout {
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--border-subtle);
     color: var(--color-text-muted);
 }
 
 .profileMenuLogout:hover {
-    background: rgba(239, 68, 68, 0.12);
-    color: #f87171;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .avatar {
     align-items: center;
-    background: linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.28), rgba(var(--color-accent-rgb), 0.14));
+    background: linear-gradient(135deg, rgb(var(--color-primary-rgb) / 0.28), rgb(var(--color-accent-rgb) / 0.14));
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -218,7 +226,7 @@
 }
 
 .avatarFallback {
-    border-color: rgba(var(--color-primary-rgb), 0.44);
+    border-color: rgb(var(--color-primary-rgb) / 0.44);
 }
 
 .profileInfo {

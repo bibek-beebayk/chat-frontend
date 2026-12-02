@@ -64,7 +64,7 @@
 .input:focus {
     border-color: var(--color-primary-light);
     background: rgba(255, 255, 255, 0.06);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .input::placeholder {
@@ -90,7 +90,7 @@
 
 .errorText {
     font-size: 0.75rem;
-    color: var(--color-error);
+    color: var(--text-danger);
     margin-top: 0.25rem;
 }
 
@@ -104,7 +104,7 @@
 :global(html[data-theme='light']) .input:focus {
     background: #fff;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
 }
 
 :global(html[data-theme='light']) .input:-webkit-autofill,

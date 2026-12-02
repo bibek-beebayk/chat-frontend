@@ -32,7 +32,7 @@
 .select:focus {
     background: rgba(255, 255, 255, 0.06);
     border-color: var(--color-primary-light);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.16);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16);
 }
 
 .select.error {
@@ -46,7 +46,7 @@
 
 .errorText {
     font-size: 0.75rem;
-    color: var(--color-error);
+    color: var(--text-danger);
     margin-top: 0.25rem;
 }
 
@@ -69,7 +69,7 @@
 :global(html[data-theme='light']) .select:focus {
     background: #fff;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
 }
 
 :global(html[data-theme='light']) .select option {

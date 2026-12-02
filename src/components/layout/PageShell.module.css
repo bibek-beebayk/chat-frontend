@@ -34,7 +34,7 @@
 }
 
 .eyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.76rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -75,7 +75,7 @@
 
 .emptyState {
     align-items: center;
-    background: linear-gradient(180deg, var(--color-bg-secondary), rgba(var(--color-primary-rgb), 0.06));
+    background: linear-gradient(180deg, var(--color-bg-secondary), rgb(var(--color-primary-rgb) / 0.06));
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-lg);
     display: flex;
@@ -89,10 +89,10 @@
 
 .emptyIcon {
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.12);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.24);
+    background: rgb(var(--color-primary-rgb) / 0.12);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.24);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     height: 48px;
     justify-content: center;

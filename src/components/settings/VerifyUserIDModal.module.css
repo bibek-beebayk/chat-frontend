@@ -1,7 +1,7 @@
 .backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.62);
+    background: var(--scrim);
     backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
@@ -72,7 +72,7 @@
 }
 
 .closeButton:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-hover);
     color: var(--color-text-primary);
 }
 
@@ -118,7 +118,7 @@
 .input:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.12);
+    box-shadow: 0 0 0 4px rgb(var(--color-primary-rgb) / 0.12);
 }
 
 .input:disabled {
@@ -146,10 +146,10 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    background: rgba(239, 68, 68, 0.12);
+    background: var(--bg-danger);
     border: 1px solid rgba(239, 68, 68, 0.25);
     border-radius: 10px;
-    color: #ef4444;
+    color: var(--text-danger);
     margin-bottom: 1rem;
     animation: shake 0.4s ease;
 }
@@ -170,10 +170,10 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    background: rgba(22, 163, 74, 0.1);
+    background: var(--bg-success);
     border: 1px solid rgba(22, 163, 74, 0.25);
     border-radius: 10px;
-    color: #16a34a;
+    color: var(--text-success);
     margin-bottom: 1rem;
     animation: slideIn 0.3s ease;
 }
@@ -192,8 +192,8 @@
 .successIcon {
     font-size: 1.1rem;
     flex-shrink: 0;
-    background: #16a34a;
-    color: white;
+    background: #15803d;
+    color: var(--on-primary);
     width: 1.25rem;
     height: 1.25rem;
     border-radius: 50%;
@@ -221,7 +221,7 @@
 }
 
 .cancelButton:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-hover);
 }
 
 .cancelButton:disabled {
@@ -232,19 +232,19 @@
 .verifyButton {
     padding: 0.75rem 1.5rem;
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-    color: white;
+    color: var(--on-primary);
     border: none;
     border-radius: 10px;
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.3);
+    box-shadow: 0 4px 12px rgb(var(--color-primary-rgb) / 0.3);
 }
 
 .verifyButton:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(var(--color-primary-rgb), 0.38);
+    box-shadow: 0 6px 16px rgb(var(--color-primary-rgb) / 0.38);
     filter: brightness(1.08);
 }
 

@@ -19,7 +19,7 @@
     align-items: center;
     margin-bottom: var(--spacing-md);
     padding-bottom: var(--spacing-xs);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .widgetHeader h3 {
@@ -46,7 +46,7 @@
 
 .headerLink {
     font-size: 0.75rem;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-weight: 600;
 }
 
@@ -54,11 +54,11 @@
     display: block;
     text-align: center;
     font-size: 0.8rem;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-weight: 600;
     margin-top: var(--spacing-md);
     padding-top: var(--spacing-sm);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--border-subtle);
     transition: color var(--transition-fast);
 }
 
@@ -84,14 +84,14 @@
 }
 
 .memberItem:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-hover);
 }
 
 .memberAvatar {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    border: 2px solid rgba(var(--color-primary-rgb), 0.3);
+    border: 2px solid rgb(var(--color-primary-rgb) / 0.3);
 }
 
 .memberInfo {
@@ -129,8 +129,8 @@
 }
 
 .eventDateBox {
-    background: rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
@@ -143,7 +143,7 @@
 
 .eventMonth {
     font-size: 0.65rem;
-    color: var(--color-accent);
+    color: var(--text-gold);
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -175,7 +175,7 @@
 
 .joinLink {
     font-size: 0.7rem;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-weight: 600;
 }
 
@@ -202,10 +202,10 @@
 
 .activityAvatarFallback {
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.16);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: 50%;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: flex;
     flex-shrink: 0;
     font-size: 0.68rem;
@@ -264,7 +264,7 @@
 .progressBarBg {
     width: 100%;
     height: 6px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--track-bg);
     border-radius: 3px;
     overflow: hidden;
 }
@@ -301,9 +301,9 @@
 }
 
 .completeBtn {
-    background: rgba(var(--color-primary-rgb), 0.15);
+    background: rgb(var(--color-primary-rgb) / 0.15);
     border: 1px solid var(--color-primary);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     border-radius: var(--radius-md);
     padding: 0.6rem;
     font-size: 0.8rem;
@@ -314,22 +314,22 @@
 
 .completeBtn:hover {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .streakWidget {
     background:
-        radial-gradient(circle at 18% 0%, rgba(var(--color-primary-rgb), 0.22), transparent 38%),
+        radial-gradient(circle at 18% 0%, rgb(var(--color-primary-rgb) / 0.22), transparent 38%),
         linear-gradient(180deg, rgba(20, 10, 35, 0.92), rgba(11, 7, 22, 0.94));
     position: relative;
     z-index: 150;
 }
 
 .streakReward {
-    background: rgba(234, 179, 8, 0.14);
-    border: 1px solid rgba(234, 179, 8, 0.28);
+    background: var(--bg-gold);
+    border: 1px solid rgb(var(--brand-gold-rgb) / 0.35);
     border-radius: 999px;
-    color: #facc15;
+    color: var(--text-gold);
     font-size: 0.7rem;
     font-weight: 800;
     padding: 0.24rem 0.5rem;
@@ -344,8 +344,8 @@
 
 .streakInfo {
     align-items: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-strong);
     border-radius: 999px;
     color: var(--color-text-secondary);
     cursor: help;
@@ -362,7 +362,7 @@
 
 .streakInfo::after {
     background: rgba(10, 6, 20, 0.98);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.24);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.24);
     border-radius: var(--radius-md);
     bottom: calc(100% + 0.55rem);
     box-shadow: var(--shadow-md);
@@ -440,20 +440,20 @@
 }
 
 .requestStatus {
-    background: rgba(255, 255, 255, 0.055);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 0.65rem;
     text-transform: capitalize;
 }
 
 .requestStatus strong {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .lastRedemptionStatus {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     display: grid;
     gap: 0.25rem;
@@ -481,49 +481,49 @@
 }
 
 .redemptionStatus_pending {
-    background: rgba(234, 179, 8, 0.1);
-    border-color: rgba(234, 179, 8, 0.24);
+    background: var(--bg-warning);
+    border-color: rgba(234, 179, 8, 0.28);
 }
 
 .redemptionStatus_pending strong {
-    color: #fde68a;
+    color: var(--text-warning);
 }
 
 .redemptionStatus_approved {
-    background: rgba(59, 130, 246, 0.1);
-    border-color: rgba(59, 130, 246, 0.24);
+    background: var(--bg-info);
+    border-color: rgba(59, 130, 246, 0.28);
 }
 
 .redemptionStatus_approved strong {
-    color: #93c5fd;
+    color: var(--text-info);
 }
 
 .redemptionStatus_completed {
-    background: rgba(34, 197, 94, 0.1);
-    border-color: rgba(34, 197, 94, 0.24);
+    background: var(--bg-success);
+    border-color: rgba(34, 197, 94, 0.28);
 }
 
 .redemptionStatus_completed strong {
-    color: #86efac;
+    color: var(--text-success);
 }
 
 .redemptionStatus_rejected {
-    background: rgba(239, 68, 68, 0.1);
-    border-color: rgba(239, 68, 68, 0.24);
+    background: var(--bg-danger);
+    border-color: rgba(239, 68, 68, 0.28);
 }
 
 .redemptionStatus_rejected strong {
-    color: #fca5a5;
+    color: var(--text-danger);
 }
 
 .streakError {
-    color: #fca5a5;
+    color: var(--text-danger);
     margin-top: 0.65rem;
 }
 
 .redeemModalBackdrop {
     align-items: center;
-    background: rgba(5, 3, 12, 0.72);
+    background: var(--scrim);
     display: flex;
     inset: 0;
     justify-content: center;
@@ -534,7 +534,7 @@
 
 .redeemModal {
     background: linear-gradient(180deg, rgba(20, 10, 35, 0.98), rgba(12, 7, 24, 0.98));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: var(--radius-lg);
     box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
     display: grid;
@@ -552,7 +552,7 @@
 }
 
 .redeemModalHeader span {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.72rem;
     font-weight: 850;
     text-transform: uppercase;
@@ -566,8 +566,8 @@
 
 .redeemModalHeader button {
     align-items: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     border-radius: 999px;
     color: var(--color-text-primary);
     display: inline-flex;
@@ -599,7 +599,7 @@
 
 .redeemField input {
     background: rgba(8, 5, 16, 0.76);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
     color: var(--color-text-primary);
     font-size: 0.92rem;
@@ -609,7 +609,7 @@
 
 .redeemField input:focus {
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
 }
 
 .redeemActions {
@@ -627,15 +627,15 @@
 }
 
 .redeemActions button:first-child {
-    background: rgba(255, 255, 255, 0.055);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     color: var(--color-text-secondary);
 }
 
 .redeemActions button:last-child {
     background: var(--color-primary);
     border: 1px solid var(--color-primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .redeemActions button:disabled,
