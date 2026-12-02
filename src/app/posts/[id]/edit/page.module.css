@@ -19,17 +19,17 @@
 }
 
 .backBtn {
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border-subtle);
     border-radius: 12px;
     color: var(--color-text-secondary);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-raised);
     padding: 0.5rem 1rem;
     transition: all 0.2s ease;
     cursor: pointer;
 }
 
 .backBtn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-hover);
     transform: translateY(-1px);
 }
 
@@ -43,6 +43,14 @@
     text-shadow: 0 0 20px rgba(255, 165, 0, 0.2);
 }
 
+:global(html[data-theme='light']) .title {
+    background: none;
+    -webkit-background-clip: initial;
+    -webkit-text-fill-color: initial;
+    color: var(--color-text-primary);
+    text-shadow: none;
+}
+
 .errorBox,
 .infoBox {
     border-radius: var(--radius-md);
@@ -51,15 +59,15 @@
 }
 
 .errorBox {
-    color: #fca5a5;
+    color: var(--text-danger);
     border-color: rgba(239, 68, 68, 0.45);
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--bg-danger);
 }
 
 .infoBox {
-    color: var(--color-primary-light);
-    border-color: rgba(var(--color-primary-rgb), 0.35);
-    background: rgba(var(--color-primary-rgb), 0.08);
+    color: var(--color-primary-text);
+    border-color: rgb(var(--color-primary-rgb) / 0.35);
+    background: rgb(var(--color-primary-rgb) / 0.08);
 }
 
 .loadingArea {
@@ -95,9 +103,9 @@
 }
 
 .commentComposer {
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--border-strong);
     border-radius: 0.88rem;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--surface-raised);
     padding: 0.38rem 0.42rem;
     display: flex;
     align-items: flex-end;
@@ -106,8 +114,8 @@
 
 .commentInput {
     border-radius: 0.72rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-sunken);
     color: var(--color-text-primary);
     padding: 0.62rem 0.72rem;
     resize: none;
@@ -122,7 +130,7 @@
     height: 40px;
     padding: 0 0.75rem;
     background: var(--color-accent);
-    color: white;
+    color: var(--on-primary);
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;

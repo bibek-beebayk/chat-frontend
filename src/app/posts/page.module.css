@@ -22,8 +22,8 @@
 
 .iconBtn {
     align-items: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 50%;
     color: var(--color-text-secondary);
     display: flex;
@@ -34,16 +34,16 @@
 }
 
 .iconBtn:hover {
-    background: rgba(var(--color-primary-rgb), 0.14);
-    border-color: rgba(var(--color-primary-rgb), 0.35);
-    color: var(--color-primary-light);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.35);
+    color: var(--color-primary-text);
 }
 
 .composeBtn {
     align-items: center;
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
     border-radius: 50%;
-    color: #fff;
+    color: var(--on-primary);
     display: flex;
     flex-shrink: 0;
     height: 40px;
@@ -63,8 +63,8 @@
 }
 
 .tabBtn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 999px;
     color: var(--color-text-secondary);
     font-size: 0.86rem;
@@ -75,12 +75,12 @@
 .tabBtnActive {
     background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
     border-color: transparent;
-    color: #fff;
+    color: var(--on-primary);
 }
 
 :global(html[data-theme='light']) .tabBtn {
-    background: rgba(var(--color-primary-rgb), 0.06);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    background: rgb(var(--color-primary-rgb) / 0.06);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
 }
 
 /* Must come after the light-theme .tabBtn override above - both classes
@@ -89,7 +89,7 @@
 :global(html[data-theme='light']) .tabBtnActive {
     background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
     border-color: transparent;
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .errorBox,
@@ -105,8 +105,8 @@
 
 .errorBox {
     border-color: rgba(239, 68, 68, 0.4);
-    background: rgba(239, 68, 68, 0.1);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .loadingArea {

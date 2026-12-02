@@ -529,15 +529,15 @@ function ChatPageContent() {
     const availabilityColor = (availability?: string) => {
         switch (availability) {
             case 'online':
-                return '#22c55e';
+                return 'var(--text-success)';
             case 'busy':
-                return '#f59e0b';
+                return 'var(--text-warning)';
             case 'away':
-                return '#facc15';
+                return 'var(--text-gold)';
             case 'offline':
-                return '#ef4444';
+                return 'var(--text-danger)';
             default:
-                return '#94a3b8';
+                return 'var(--color-text-muted)';
         }
     };
 
@@ -2317,7 +2317,7 @@ function ChatPageContent() {
                                                                             border: '1px solid var(--color-border)',
                                                                             borderRadius: '10px',
                                                                             padding: '0.6rem',
-                                                                            background: 'rgba(255,255,255,0.03)',
+                                                                            background: 'var(--surface-raised)',
                                                                             display: 'flex',
                                                                             flexDirection: 'column',
                                                                             gap: '0.45rem',

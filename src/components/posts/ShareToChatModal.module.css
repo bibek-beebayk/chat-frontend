@@ -6,8 +6,8 @@
 }
 
 .error {
-    color: #fca5a5;
-    background: rgba(239, 68, 68, 0.12);
+    color: var(--text-danger);
+    background: var(--bg-danger);
     border: 1px solid rgba(239, 68, 68, 0.3);
     border-radius: 0.65rem;
     padding: 0.55rem 0.65rem;
@@ -31,7 +31,7 @@
     width: 100%;
     border: 1px solid var(--color-border);
     border-radius: 0.7rem;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-raised);
     color: var(--color-text-secondary);
     display: flex;
     align-items: center;
@@ -42,7 +42,7 @@
 
 .itemBtn.selected {
     border-color: var(--color-primary);
-    background: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.16);
 }
 
 .avatarWrap {
@@ -101,7 +101,7 @@
     align-items: center;
     justify-content: center;
     font-size: 0.75rem;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     flex-shrink: 0;
 }
 

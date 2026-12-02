@@ -15,10 +15,10 @@
 }
 
 .backBtn {
-    border: 1px solid rgba(var(--color-primary-rgb), 0.22);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
     border-radius: 999px;
     color: var(--color-text-primary);
-    background: rgba(var(--color-primary-rgb), 0.1);
+    background: rgb(var(--color-primary-rgb) / 0.1);
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -34,13 +34,13 @@
 }
 
 .backBtn:hover {
-    background: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.16);
     transform: translateY(-1px);
 }
 
 .eyebrow,
 .sectionEyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.72rem;
     font-weight: 900;
     letter-spacing: 0.08em;
@@ -66,15 +66,15 @@
 }
 
 .errorBox {
-    color: #fca5a5;
+    color: var(--text-danger);
     border-color: rgba(239, 68, 68, 0.45);
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--bg-danger);
 }
 
 .infoBox {
-    color: var(--color-primary-light);
-    border-color: rgba(var(--color-primary-rgb), 0.35);
-    background: rgba(var(--color-primary-rgb), 0.08);
+    color: var(--color-primary-text);
+    border-color: rgb(var(--color-primary-rgb) / 0.35);
+    background: rgb(var(--color-primary-rgb) / 0.08);
 }
 
 .loadingArea {
@@ -103,7 +103,7 @@
     background:
         radial-gradient(circle at 88% 0%, rgba(255, 215, 0, 0.06), transparent 30%),
         linear-gradient(180deg, rgba(20, 10, 35, 0.92), rgba(10, 7, 20, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
@@ -131,7 +131,7 @@
     justify-content: space-between;
     gap: var(--spacing-md);
     padding-bottom: 0.85rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .commentsHeader h2 {
@@ -145,8 +145,8 @@
     min-width: 34px;
     height: 34px;
     border-radius: 999px;
-    background: rgba(var(--color-primary-rgb), 0.14);
-    color: var(--color-primary-light);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    color: var(--color-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -155,9 +155,9 @@
 }
 
 .commentComposer {
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--surface-raised);
     padding: 0.65rem;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -167,8 +167,8 @@
 
 .commentInput {
     border-radius: var(--radius-md);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-sunken);
     color: var(--color-text-primary);
     padding: 0.72rem 0.8rem;
     resize: vertical;
@@ -181,8 +181,8 @@
 }
 
 .commentInput:focus {
-    border-color: var(--color-primary-light);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
 }
 
 .commentSendBtn {
@@ -190,7 +190,7 @@
     min-height: 40px;
     padding: 0 1rem;
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: white;
+    color: var(--on-primary);
     font-size: 0.82rem;
     font-weight: 900;
     white-space: nowrap;
@@ -205,7 +205,7 @@
 
 .loadingComments {
     color: var(--color-text-muted);
-    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border: 1px dashed var(--border-strong);
     border-radius: var(--radius-md);
     padding: 1rem;
     text-align: center;
@@ -244,7 +244,7 @@
 }
 
 .authorCard p {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.82rem;
     font-weight: 800;
     margin: 0.15rem 0 0;
@@ -259,8 +259,8 @@
 
 .metricGrid div {
     min-width: 0;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 0.7rem;
 }

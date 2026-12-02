@@ -179,7 +179,7 @@
 
 .agentFilterPill {
     border: 1px solid var(--color-border);
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--surface-raised);
     color: var(--color-text-primary);
     border-radius: 999px;
     padding: 0.2rem 0.55rem;
@@ -190,7 +190,7 @@
 .activeFilter {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 /* ... */
@@ -343,13 +343,13 @@
 
 .messageRequestAcceptBtn {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .messageRequestRejectBtn {
     border: 1px solid rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.13);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .messageRequestAcceptBtn:disabled,
@@ -475,7 +475,7 @@
 .sender {
     font-weight: 600;
     font-size: 0.875rem;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .time {
@@ -520,7 +520,7 @@
 .message.own .messageContent {
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
     border: none;
-    color: white;
+    color: var(--on-primary);
 }
 
 .messageForm {
@@ -801,13 +801,13 @@
 }
 
 .mobileOptionsDanger {
-    color: #f87171;
+    color: var(--text-danger);
 }
 
 .resolveBtn {
     border: none;
-    background: rgba(34, 197, 94, 0.2);
-    color: #86efac;
+    background: var(--bg-success);
+    color: var(--text-success);
     border-radius: 999px;
     padding: 0.28rem 0.75rem;
     font-size: 0.75rem;
@@ -1178,8 +1178,8 @@
 
 /* Active Queues Dashboard */
 .activeRoomIndicator {
-    background: rgba(var(--color-primary-rgb), 0.1);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    background: rgb(var(--color-primary-rgb) / 0.1);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: var(--radius-lg);
     padding: var(--spacing-lg);
     margin-bottom: var(--spacing-xl);
@@ -1188,7 +1188,7 @@
 .activeRoomHeader {
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     margin-bottom: var(--spacing-md);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1238,8 +1238,8 @@
 /* Updated support room card styles */
 /* Updated support room card styles */
 .supportRoomCard {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
     padding: var(--spacing-xl);
     cursor: pointer;
@@ -1262,16 +1262,16 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at top right, rgba(var(--color-primary-rgb), 0.1), transparent 60%);
+    background: radial-gradient(circle at top right, rgb(var(--color-primary-rgb) / 0.1), transparent 60%);
     opacity: 0;
     transition: opacity 0.3s ease;
 }
 
 .supportRoomCard:hover:not(.occupied):not(.active) {
-    border-color: rgba(var(--color-primary-rgb), 0.5);
+    border-color: rgb(var(--color-primary-rgb) / 0.5);
     transform: translateY(-4px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-    background: rgba(255, 255, 255, 0.05);
+    box-shadow: var(--shadow-md);
+    background: var(--surface-hover);
 }
 
 .supportRoomCard:hover:not(.occupied):not(.active)::before {
@@ -1280,14 +1280,14 @@
 
 .supportRoomCard.active {
     border-color: var(--color-primary);
-    background: rgba(var(--color-primary-rgb), 0.1);
-    box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb), 0.2);
+    background: rgb(var(--color-primary-rgb) / 0.1);
+    box-shadow: 0 0 0 2px rgb(var(--color-primary-rgb) / 0.2);
 }
 
 .supportRoomCard.occupied {
     opacity: 0.6;
     cursor: not-allowed;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--surface-sunken);
     border-color: transparent;
 }
 
@@ -1308,18 +1308,18 @@
     display: inline-block;
     padding: 0.25rem 0.75rem;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--surface-hover);
     transition: all 0.2s;
 }
 
 .supportRoomCard:hover .roomStatus {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--track-bg);
     color: var(--color-text-primary);
 }
 
 .active .roomStatus {
-    color: var(--color-primary-light);
-    background: rgba(var(--color-primary-rgb), 0.2);
+    color: var(--color-primary-text);
+    background: rgb(var(--color-primary-rgb) / 0.2);
     font-weight: 600;
 }
 
@@ -1423,8 +1423,8 @@
 
 .queueAddItem {
     padding: 0.75rem 1rem;
-    background: rgba(var(--color-primary-rgb), 0.05);
-    color: var(--color-primary);
+    background: rgb(var(--color-primary-rgb) / 0.05);
+    color: var(--color-primary-text);
     font-weight: 600;
     cursor: pointer;
     text-align: center;
@@ -1437,7 +1437,7 @@
 }
 
 .queueAddItem:hover {
-    background: rgba(var(--color-primary-rgb), 0.1);
+    background: rgb(var(--color-primary-rgb) / 0.1);
 }
 
 .broadcastBadge {
@@ -1446,8 +1446,8 @@
     padding: 0.08rem 0.38rem;
     border-radius: 999px;
     border: 1px solid rgba(251, 191, 36, 0.45);
-    background: rgba(251, 191, 36, 0.15);
-    color: #f59e0b;
+    background: var(--bg-warning);
+    color: var(--text-warning);
     font-size: 0.64rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -1650,7 +1650,7 @@
 
 .quickReplyAddBtn:hover {
     border-color: var(--color-primary);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .quickRepliesList {
@@ -1709,12 +1709,12 @@
 
 .quickReplyUseBtn {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .quickReplyDeleteBtn {
-    background: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .noRooms {
@@ -1745,7 +1745,7 @@
         border-right: none;
         border-bottom: 1px solid var(--color-border);
         padding: 0.65rem;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0));
+        background: var(--surface-sunken);
         overflow-y: auto;
     }
 
@@ -1785,10 +1785,10 @@
     .clientLayout .roomButton {
         justify-content: flex-start;
         padding: 0.48rem 0.58rem;
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        border: 1px solid var(--border-subtle);
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.02);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        background: var(--surface-raised);
+        box-shadow: var(--shadow-sm);
         min-height: 60px;
         gap: 0.52rem;
         align-items: center;
@@ -1811,7 +1811,7 @@
         width: 32px;
         height: 32px;
         font-size: 0.82rem;
-        border: 1px solid rgba(255, 255, 255, 0.18);
+        border: 1px solid var(--border-strong);
     }
 
     .clientLayout .roomName {

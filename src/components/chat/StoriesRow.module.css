@@ -43,7 +43,7 @@
 }
 
 .ringMuted {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--track-bg);
 }
 
 .addBadge {
@@ -52,7 +52,7 @@
     border: 2px solid var(--color-bg-primary, #0a0616);
     border-radius: 50%;
     bottom: -2px;
-    color: #fff;
+    color: var(--on-primary);
     display: flex;
     font-size: 0.85rem;
     font-weight: 900;

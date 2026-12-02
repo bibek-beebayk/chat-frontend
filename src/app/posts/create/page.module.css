@@ -1,24 +1,24 @@
 .backBtn {
-    border: 1px solid rgba(var(--color-primary-rgb), 0.22);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
     border-radius: var(--radius-md);
     color: var(--color-text-primary);
-    background: rgba(var(--color-primary-rgb), 0.1);
+    background: rgb(var(--color-primary-rgb) / 0.1);
     min-height: 40px;
     padding: 0.55rem 0.95rem;
     font-weight: 800;
 }
 
 .backBtn:hover {
-    background: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.16);
     transform: translateY(-1px);
 }
 
 .errorBox {
     border-radius: var(--radius-md);
     padding: 0.75rem 0.85rem;
-    color: #fca5a5;
+    color: var(--text-danger);
     border: 1px solid rgba(239, 68, 68, 0.45);
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--bg-danger);
 }
 
 .loadingArea {
@@ -44,9 +44,9 @@
 .authorStrip,
 .publishCard {
     background:
-        radial-gradient(circle at 12% 0%, rgba(var(--color-primary-rgb), 0.14), transparent 30%),
+        radial-gradient(circle at 12% 0%, rgb(var(--color-primary-rgb) / 0.14), transparent 30%),
         linear-gradient(180deg, rgba(20, 10, 35, 0.9), rgba(12, 8, 24, 0.94));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
@@ -89,11 +89,11 @@
     justify-content: space-between;
     gap: 1rem;
     padding-bottom: var(--spacing-sm);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .publishHeader strong {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.95rem;
     text-align: right;
 }
@@ -115,8 +115,8 @@
     width: 18px;
     height: 18px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-raised);
     flex-shrink: 0;
 }
 
@@ -126,7 +126,7 @@
 
 .checkList .complete span {
     border-color: rgba(34, 197, 94, 0.38);
-    background: radial-gradient(circle, #86efac 35%, rgba(34, 197, 94, 0.18) 38%);
+    background: radial-gradient(circle, var(--text-success) 35%, var(--bg-success) 38%);
 }
 
 .publishMeta {
@@ -137,8 +137,8 @@
 
 .publishMeta div {
     min-width: 0;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     padding: 0.65rem;
 }

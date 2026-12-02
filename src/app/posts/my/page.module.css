@@ -14,7 +14,7 @@
 }
 
 .primaryBtn {
-    color: white;
+    color: var(--on-primary);
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
     border: 1px solid transparent;
 }
@@ -26,12 +26,12 @@
 
 .secondaryBtn {
     color: var(--color-text-secondary);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
 }
 
 .secondaryBtn:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--surface-hover);
     transform: translateY(-1px);
 }
 
@@ -48,8 +48,8 @@
 
 .errorBox {
     border-color: rgba(239, 68, 68, 0.4);
-    background: rgba(239, 68, 68, 0.1);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .loadingArea {

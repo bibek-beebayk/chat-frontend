@@ -1,9 +1,9 @@
 .heroPanel {
     background:
-        radial-gradient(circle at 12% 0%, rgba(var(--color-primary-rgb), 0.2), transparent 32%),
+        radial-gradient(circle at 12% 0%, rgb(var(--color-primary-rgb) / 0.2), transparent 32%),
         radial-gradient(circle at 92% 18%, rgba(255, 215, 0, 0.08), transparent 28%),
         linear-gradient(135deg, rgba(20, 10, 35, 0.94), rgba(10, 7, 18, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     display: grid;
@@ -17,10 +17,10 @@
 }
 
 .heroEyebrow {
-    background: rgba(var(--color-primary-rgb), 0.14);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     font-size: 0.74rem;
     font-weight: 850;
@@ -53,8 +53,8 @@
 }
 
 .statCard {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     min-width: 0;
     padding: 0.85rem;
@@ -79,7 +79,7 @@
 .requestPanel,
 .emptyCard {
     background: linear-gradient(180deg, rgba(20, 10, 35, 0.88), rgba(13, 8, 24, 0.92));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
@@ -92,8 +92,8 @@
 }
 
 .tabs {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 999px;
     display: grid;
     gap: 0.22rem;
@@ -118,7 +118,7 @@
 
 .tabBtn span {
     align-items: center;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--surface-hover);
     border-radius: 999px;
     color: inherit;
     display: inline-flex;
@@ -131,9 +131,9 @@
 }
 
 .activeTab {
-    background: linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.86), rgba(99, 102, 241, 0.72));
-    box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.18);
-    color: #fff;
+    background: linear-gradient(135deg, rgb(var(--color-primary-rgb) / 0.86), rgba(99, 102, 241, 0.72));
+    box-shadow: 0 8px 20px rgb(var(--color-primary-rgb) / 0.18);
+    color: var(--on-primary);
 }
 
 .activeTab span {
@@ -141,8 +141,8 @@
 }
 
 .backBtn {
-    background: rgba(var(--color-primary-rgb), 0.12);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.3);
+    background: rgb(var(--color-primary-rgb) / 0.12);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.3);
     border-radius: var(--radius-md);
     color: var(--color-text-primary);
     font-size: 0.84rem;
@@ -153,14 +153,14 @@
 }
 
 .backBtn:hover {
-    background: rgba(var(--color-primary-rgb), 0.18);
+    background: rgb(var(--color-primary-rgb) / 0.18);
 }
 
 .errorBox {
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--bg-danger);
     border: 1px solid rgba(239, 68, 68, 0.4);
     border-radius: var(--radius-md);
-    color: #fda4af;
+    color: var(--text-danger);
     font-size: 0.86rem;
     margin: 0;
     padding: 0.72rem 0.8rem;
@@ -204,7 +204,7 @@
 
 .sectionHeader {
     align-items: flex-start;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--border-subtle);
     display: flex;
     gap: var(--spacing-md);
     justify-content: space-between;
@@ -227,10 +227,10 @@
 
 .sectionHeader > span {
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.14);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.22);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     flex-shrink: 0;
     font-size: 0.78rem;
@@ -252,8 +252,8 @@
 
 .userCard {
     align-items: start;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     cursor: pointer;
     display: grid;
@@ -264,8 +264,8 @@
 }
 
 .userCard:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(var(--color-primary-rgb), 0.24);
+    background: var(--surface-hover);
+    border-color: rgb(var(--color-primary-rgb) / 0.24);
     transform: translateY(-1px);
 }
 
@@ -300,10 +300,10 @@
 }
 
 .userType {
-    background: rgba(var(--color-primary-rgb), 0.13);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    background: rgb(var(--color-primary-rgb) / 0.13);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     flex-shrink: 0;
     font-size: 0.66rem;
     font-weight: 850;
@@ -321,10 +321,10 @@
 }
 
 .statusPill {
-    background: rgba(251, 191, 36, 0.11);
-    border: 1px solid rgba(251, 191, 36, 0.2);
+    background: var(--bg-warning);
+    border: 1px solid rgba(251, 191, 36, 0.25);
     border-radius: 999px;
-    color: #fbbf24;
+    color: var(--text-warning);
     display: inline-flex;
     font-size: 0.74rem;
     font-weight: 850;
@@ -353,20 +353,20 @@
 }
 
 .acceptBtn {
-    background: linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.92), rgba(99, 102, 241, 0.78));
-    color: white;
+    background: linear-gradient(135deg, rgb(var(--color-primary-rgb) / 0.92), rgba(99, 102, 241, 0.78));
+    color: var(--on-primary);
 }
 
 .rejectBtn {
-    background: rgba(239, 68, 68, 0.13);
+    background: var(--bg-danger);
     border: 1px solid rgba(239, 68, 68, 0.3);
-    color: #fca5a5;
+    color: var(--text-danger);
 }
 
 .unsendBtn {
-    background: rgba(251, 191, 36, 0.13);
+    background: var(--bg-warning);
     border: 1px solid rgba(251, 191, 36, 0.28);
-    color: #fcd34d;
+    color: var(--text-warning);
     grid-column: 1 / -1;
 }
 
@@ -377,10 +377,10 @@
 
 :global(html[data-theme='light']) .heroPanel {
     background:
-        radial-gradient(circle at 12% 0%, rgba(var(--color-primary-rgb), 0.14), transparent 32%),
+        radial-gradient(circle at 12% 0%, rgb(var(--color-primary-rgb) / 0.14), transparent 32%),
         radial-gradient(circle at 92% 18%, rgba(255, 193, 7, 0.14), transparent 28%),
         linear-gradient(135deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
     box-shadow: 0 10px 28px rgba(86, 42, 145, 0.08);
 }
 
@@ -388,7 +388,7 @@
 :global(html[data-theme='light']) .requestPanel,
 :global(html[data-theme='light']) .emptyCard {
     background: linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
     box-shadow: 0 10px 28px rgba(86, 42, 145, 0.08);
 }
 
@@ -396,11 +396,11 @@
 :global(html[data-theme='light']) .tabs,
 :global(html[data-theme='light']) .userCard {
     background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.12);
 }
 
 :global(html[data-theme='light']) .tabBtn span {
-    background: rgba(var(--color-primary-rgb), 0.09);
+    background: rgb(var(--color-primary-rgb) / 0.09);
 }
 
 :global(html[data-theme='light']) .activeTab span {
@@ -408,7 +408,7 @@
 }
 
 :global(html[data-theme='light']) .sectionHeader {
-    border-bottom-color: rgba(var(--color-primary-rgb), 0.12);
+    border-bottom-color: rgb(var(--color-primary-rgb) / 0.12);
 }
 
 @media (min-width: 700px) {

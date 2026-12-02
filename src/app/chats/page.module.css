@@ -4,19 +4,24 @@
 
 .panel {
     background:
-        radial-gradient(circle at 18% 0%, rgba(var(--color-primary-rgb), 0.16), transparent 28%),
+        radial-gradient(circle at 18% 0%, rgb(var(--color-primary-rgb) / 0.16), transparent 28%),
         linear-gradient(180deg, rgba(20, 10, 35, 0.92), rgba(10, 7, 20, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
+}
+
+:global(html[data-theme='light']) .panel {
+    background: var(--color-bg-secondary);
+    border-color: var(--border-subtle);
 }
 
 .headerRow {
     display: grid;
     gap: 0.85rem;
     padding: 0.9rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
 .topRow {
@@ -35,8 +40,8 @@
 
 .iconBtn {
     align-items: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 50%;
     color: var(--color-text-secondary);
     display: flex;
@@ -48,9 +53,9 @@
 
 .iconBtn:hover,
 .iconBtnActive {
-    background: rgba(var(--color-primary-rgb), 0.14);
-    border-color: rgba(var(--color-primary-rgb), 0.35);
-    color: var(--color-primary-light);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.35);
+    color: var(--color-primary-text);
 }
 
 .tabRow {
@@ -59,8 +64,8 @@
 }
 
 .tabBtn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 999px;
     color: var(--color-text-secondary);
     flex: 1;
@@ -72,16 +77,16 @@
 .tabBtnActive {
     background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
     border-color: transparent;
-    color: #fff;
+    color: var(--on-primary);
 }
 
 .storiesWrap {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid var(--border-subtle);
     padding: 0 0.9rem;
 }
 
 .eyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -98,8 +103,8 @@
 }
 
 .supportQuickBtn {
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
-    background: rgba(var(--color-primary-rgb), 0.14);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.14);
     color: var(--color-text-primary);
     border-radius: 999px;
     font-size: 0.76rem;
@@ -110,8 +115,8 @@
 }
 
 .supportQuickBtn:hover {
-    border-color: rgba(var(--color-primary-rgb), 0.5);
-    color: var(--color-primary-light);
+    border-color: rgb(var(--color-primary-rgb) / 0.5);
+    color: var(--color-primary-text);
 }
 
 .summaryGrid {
@@ -121,8 +126,8 @@
 }
 
 .summaryGrid div {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     min-width: 0;
     padding: 0.62rem 0.5rem;
@@ -153,16 +158,16 @@
     align-items: center;
     gap: 0.45rem;
     width: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-sunken);
     color: var(--color-text-muted);
     border-radius: var(--radius-md);
     padding: 0 0.7rem;
 }
 
 .searchBox:focus-within {
-    border-color: rgba(var(--color-primary-rgb), 0.5);
-    box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.5);
+    box-shadow: 0 0 0 2px rgb(var(--color-primary-rgb) / 0.12);
 }
 
 .searchBox span {
@@ -279,8 +284,8 @@
 
 .roomItem {
     width: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-raised);
     border-radius: var(--radius-md);
     padding: 0.72rem;
     display: grid;
@@ -335,8 +340,8 @@
 }
 
 .roomItem:hover {
-    border-color: rgba(var(--color-primary-rgb), 0.28);
-    background: rgba(255, 255, 255, 0.065);
+    border-color: rgb(var(--color-primary-rgb) / 0.28);
+    background: var(--surface-hover);
 }
 
 .roomAvatar {
@@ -345,8 +350,8 @@
     border-radius: 999px;
     overflow: hidden;
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: white;
+    border: 1px solid var(--border-strong);
+    color: var(--on-primary);
     font-size: 0.92rem;
     font-weight: 900;
     display: inline-flex;
@@ -423,13 +428,13 @@
 
 .acceptBtn {
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: white;
+    color: var(--on-primary);
 }
 
 .rejectBtn {
     border: 1px solid rgba(239, 68, 68, 0.35);
-    background: rgba(239, 68, 68, 0.12);
-    color: #f87171;
+    background: var(--bg-danger);
+    color: var(--text-danger);
 }
 
 .acceptBtn:disabled,
@@ -439,7 +444,7 @@
 }
 
 .empty {
-    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border: 1px dashed var(--border-strong);
     border-radius: var(--radius-md);
     padding: 0.95rem;
     color: var(--color-text-muted);
