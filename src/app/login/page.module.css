@@ -51,7 +51,7 @@
     font-weight: 700;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 /* Left column (desktop only) */
@@ -78,7 +78,7 @@
     font-weight: 700;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .heroHeading {
@@ -372,7 +372,7 @@
     padding: 0 4px;
     background: transparent;
     border: none;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -549,7 +549,7 @@
     align-items: center;
     min-height: 44px;
     padding: 0 4px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-weight: 600;
     text-decoration: none;
     border-radius: 6px;
@@ -701,7 +701,7 @@
 }
 
 .legalLink:hover {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .legalLink:focus-visible {

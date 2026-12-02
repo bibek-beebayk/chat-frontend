@@ -11,11 +11,11 @@
     align-items: center;
     background:
         radial-gradient(circle at 84% 18%, rgba(255, 215, 0, 0.18), transparent 24%),
-        radial-gradient(circle at 18% 12%, rgba(var(--color-primary-rgb), 0.28), transparent 34%),
+        radial-gradient(circle at 18% 12%, rgb(var(--color-primary-rgb) / 0.28), transparent 34%),
         linear-gradient(135deg, rgba(24, 11, 45, 0.98), rgba(8, 6, 18, 0.98));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: var(--radius-lg);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28), inset 0 0 60px rgba(var(--color-primary-rgb), 0.08);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28), inset 0 0 60px rgb(var(--color-primary-rgb) / 0.08);
     display: grid;
     gap: var(--spacing-lg);
     grid-template-columns: minmax(0, 1fr);
@@ -51,7 +51,7 @@
 
 .eyebrow,
 .cardEyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.72rem;
     font-weight: 950;
     letter-spacing: 0.08em;
@@ -110,7 +110,7 @@
         linear-gradient(160deg, rgba(25, 12, 51, 0.98), rgba(8, 6, 18, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 34px;
-    box-shadow: 0 26px 55px rgba(0, 0, 0, 0.36), 0 0 42px rgba(var(--color-primary-rgb), 0.18);
+    box-shadow: 0 26px 55px rgba(0, 0, 0, 0.36), 0 0 42px rgb(var(--color-primary-rgb) / 0.18);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -186,7 +186,7 @@
     background:
         radial-gradient(circle at 92% 0%, rgba(255, 215, 0, 0.07), transparent 34%),
         linear-gradient(180deg, rgba(20, 10, 35, 0.94), rgba(10, 7, 20, 0.97));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
@@ -235,7 +235,7 @@
 }
 
 .downloadCard::before {
-    background: linear-gradient(180deg, rgba(var(--color-primary-rgb), 0.28), transparent);
+    background: linear-gradient(180deg, rgb(var(--color-primary-rgb) / 0.28), transparent);
     content: "";
     height: 100%;
     pointer-events: none;
@@ -310,7 +310,7 @@
     align-items: center;
     background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
     border-radius: var(--radius-md);
-    box-shadow: 0 14px 32px rgba(var(--color-primary-rgb), 0.34);
+    box-shadow: 0 14px 32px rgb(var(--color-primary-rgb) / 0.34);
     color: white;
     display: inline-flex;
     font-size: 0.95rem;
@@ -353,10 +353,10 @@
 
 .guideIcon {
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.14);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.24);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.24);
     border-radius: 14px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     height: 44px;
     justify-content: center;
@@ -382,9 +382,9 @@
 
 .stepList li::before {
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.18);
+    background: rgb(var(--color-primary-rgb) / 0.18);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     content: counter(download-step);
     display: inline-flex;
     font-size: 0.72rem;
@@ -400,9 +400,9 @@
 :global(html[data-theme='light']) .hero {
     background:
         radial-gradient(circle at 84% 18%, rgba(255, 193, 7, 0.22), transparent 24%),
-        radial-gradient(circle at 12% 8%, rgba(var(--color-primary-rgb), 0.16), transparent 32%),
+        radial-gradient(circle at 12% 8%, rgb(var(--color-primary-rgb) / 0.16), transparent 32%),
         linear-gradient(135deg, #ffffff, #f6efff 58%, #fff8df);
-    border-color: rgba(var(--color-primary-rgb), 0.2);
+    border-color: rgb(var(--color-primary-rgb) / 0.2);
     box-shadow: 0 16px 42px rgba(86, 42, 145, 0.12);
 }
 
@@ -426,15 +426,15 @@
 
 :global(html[data-theme='light']) .heroMeta span {
     background: rgba(255, 255, 255, 0.68);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
 }
 
 :global(html[data-theme='light']) .phoneMockup {
     background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 237, 255, 0.98)),
         linear-gradient(160deg, #ffffff, #f4ecff);
-    border-color: rgba(var(--color-primary-rgb), 0.2);
-    box-shadow: 0 22px 45px rgba(86, 42, 145, 0.18), 0 0 32px rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.2);
+    box-shadow: 0 22px 45px rgba(86, 42, 145, 0.18), 0 0 32px rgb(var(--color-primary-rgb) / 0.12);
 }
 
 :global(html[data-theme='light']) .phoneTop {
@@ -443,7 +443,7 @@
 
 :global(html[data-theme='light']) .phoneContent {
     background: rgba(255, 255, 255, 0.76);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
     color: #2b1747;
 }
 
@@ -459,7 +459,7 @@
     background:
         radial-gradient(circle at 92% 0%, rgba(255, 193, 7, 0.1), transparent 34%),
         linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
     box-shadow: 0 10px 28px rgba(86, 42, 145, 0.08);
 }
 
@@ -467,7 +467,7 @@
 :global(html[data-theme='light']) .releaseNotes,
 :global(html[data-theme='light']) .stepList li {
     background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.12);
 }
 
 :global(html[data-theme='light']) .helperText,

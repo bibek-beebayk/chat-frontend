@@ -1,6 +1,6 @@
 .panel {
     background: linear-gradient(180deg, rgba(20, 10, 35, 0.88), rgba(13, 8, 24, 0.92));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     display: grid;
@@ -45,7 +45,7 @@
 
 :global(html[data-theme='light']) .panel {
     background: linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
 }
 
 :global(html[data-theme='light']) .metaCard {

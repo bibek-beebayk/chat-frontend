@@ -40,14 +40,14 @@
 }
 
 .modeBtnActive {
-    background: rgba(var(--color-primary-rgb), 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.28);
     color: var(--color-text-primary);
 }
 
 .listCard,
 .articleCard {
     border-radius: var(--radius-lg);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     background: linear-gradient(180deg, rgba(20, 10, 35, 0.92), rgba(11, 7, 22, 0.96));
     overflow: hidden;
     box-shadow: var(--shadow-sm);
@@ -57,7 +57,7 @@
     aspect-ratio: 16 / 9;
     background:
         radial-gradient(circle at 70% 22%, rgba(255, 215, 0, 0.14), transparent 32%),
-        linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.24), rgba(10, 7, 20, 0.92));
+        linear-gradient(135deg, rgb(var(--color-primary-rgb) / 0.24), rgba(10, 7, 20, 0.92));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -83,7 +83,7 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 1.9rem;
     font-weight: 900;
     display: inline-flex;
@@ -130,9 +130,9 @@
 }
 
 .categoryBadge {
-    background: rgba(var(--color-primary-rgb), 0.16);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.3);
-    color: var(--color-primary-light);
+    background: rgb(var(--color-primary-rgb) / 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.3);
+    color: var(--color-primary-text);
 }
 
 .important {
@@ -221,7 +221,7 @@
 }
 
 .articleContent :global(a) {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     text-decoration: underline;
 }
 
@@ -244,7 +244,7 @@
 :global(html[data-theme='light']) .listCard,
 :global(html[data-theme='light']) .articleCard {
     background: linear-gradient(180deg, #ffffff, #faf7ff);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
 }
 
 :global(html[data-theme='light']) .pinnedBadge {

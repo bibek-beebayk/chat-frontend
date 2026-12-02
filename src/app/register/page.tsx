@@ -254,7 +254,7 @@ function RegisterPageContent() {
                         type="button" 
                         onClick={() => setIsDownloadModalOpen(true)} 
                         className={styles.downloadPrompt}
-                        style={{ background: 'rgba(153, 51, 255, 0.1)', cursor: 'pointer', textAlign: 'left', width: '100%', border: '1px solid rgba(153, 51, 255, 0.28)' }}
+                        style={{ background: 'rgb(var(--color-primary-rgb) / 0.1)', cursor: 'pointer', textAlign: 'left', width: '100%', border: '1px solid rgb(var(--color-primary-rgb) / 0.28)' }}
                     >
                         <span>Prefer the mobile app?</span>
                         <strong>Download App</strong>

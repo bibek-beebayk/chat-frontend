@@ -18,8 +18,8 @@
 
 .iconBtn {
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.1);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    background: rgb(var(--color-primary-rgb) / 0.1);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: 999px;
     color: var(--color-text-primary);
     display: inline-flex;
@@ -34,7 +34,7 @@
 }
 
 .iconBtn:hover {
-    background: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.16);
 }
 
 .iconBtnSpacer {
@@ -236,7 +236,7 @@
 /* ---------- Next unlock ---------- */
 
 .nextUnlockCard {
-    border: 1px solid rgba(var(--color-accent-rgb), 0.35);
+    border: 1px solid rgb(var(--color-accent-rgb) / 0.35);
     border-radius: var(--radius-lg);
     display: grid;
     gap: 0.2rem;

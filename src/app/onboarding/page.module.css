@@ -1,7 +1,7 @@
 .page {
     align-items: center;
     background:
-        radial-gradient(circle at 12% 8%, rgba(var(--color-primary-rgb), 0.24), transparent 34%),
+        radial-gradient(circle at 12% 8%, rgb(var(--color-primary-rgb) / 0.24), transparent 34%),
         radial-gradient(circle at 88% 14%, rgba(255, 215, 0, 0.12), transparent 28%),
         linear-gradient(135deg, #090612, #130a24 52%, #080610);
     display: flex;
@@ -19,7 +19,7 @@
 
 .sidePanel,
 .panel {
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: var(--radius-lg);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
 }
@@ -72,7 +72,7 @@
 
 .sideEyebrow,
 .stepLabel {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.72rem;
     font-weight: 950;
     letter-spacing: 0.08em;
@@ -129,7 +129,7 @@
 }
 
 .progressTrack {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--track-bg);
     border-radius: 999px;
     height: 9px;
     overflow: hidden;
@@ -165,7 +165,7 @@
 
 .hero {
     align-items: start;
-    border: 1px solid rgba(var(--color-primary-rgb), 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
     border-radius: var(--radius-lg);
     background:
         radial-gradient(circle at 92% 0%, rgba(255, 215, 0, 0.08), transparent 34%),
@@ -217,15 +217,15 @@
 }
 
 .stepPills .activeStep {
-    background: linear-gradient(135deg, rgba(var(--color-primary-rgb), 0.9), rgba(99, 102, 241, 0.72));
-    color: #fff;
+    background: linear-gradient(135deg, rgb(var(--color-primary-rgb) / 0.9), rgba(99, 102, 241, 0.72));
+    color: var(--on-primary);
 }
 
 .error {
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--bg-danger);
     border: 1px solid rgba(239, 68, 68, 0.4);
     border-radius: var(--radius-md);
-    color: #fda4af;
+    color: var(--text-danger);
     font-size: 0.86rem;
     margin: 0;
     padding: 0.72rem 0.8rem;
@@ -290,8 +290,8 @@
 }
 
 .card:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(var(--color-primary-rgb), 0.24);
+    background: var(--surface-hover);
+    border-color: rgb(var(--color-primary-rgb) / 0.24);
     transform: translateY(-1px);
 }
 
@@ -329,10 +329,10 @@
 }
 
 .nameRow span {
-    background: rgba(var(--color-primary-rgb), 0.13);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.2);
+    background: rgb(var(--color-primary-rgb) / 0.13);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.2);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.66rem;
     font-weight: 850;
     padding: 0.12rem 0.42rem;
@@ -366,8 +366,8 @@
 
 .primaryBtn {
     background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-    box-shadow: 0 12px 26px rgba(var(--color-primary-rgb), 0.28);
-    color: #fff;
+    box-shadow: 0 12px 26px rgb(var(--color-primary-rgb) / 0.28);
+    color: var(--on-primary);
 }
 
 .primaryBtn:disabled {
@@ -382,7 +382,7 @@
 }
 
 .secondaryBtn:hover {
-    border-color: rgba(var(--color-primary-rgb), 0.32);
+    border-color: rgb(var(--color-primary-rgb) / 0.32);
 }
 
 .footerActions {
@@ -397,7 +397,7 @@
 
 :global(html[data-theme='light']) .page {
     background:
-        radial-gradient(circle at 12% 8%, rgba(var(--color-primary-rgb), 0.14), transparent 34%),
+        radial-gradient(circle at 12% 8%, rgb(var(--color-primary-rgb) / 0.14), transparent 34%),
         radial-gradient(circle at 88% 14%, rgba(255, 193, 7, 0.14), transparent 28%),
         linear-gradient(135deg, #ffffff, #f7f2ff 58%, #fff8df);
 }
@@ -405,7 +405,7 @@
 :global(html[data-theme='light']) .sidePanel,
 :global(html[data-theme='light']) .panel {
     background: linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.16);
     box-shadow: 0 18px 46px rgba(86, 42, 145, 0.12);
 }
 
@@ -422,16 +422,16 @@
 :global(html[data-theme='light']) .footerActions,
 :global(html[data-theme='light']) .stepPills {
     background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.12);
 }
 
 :global(html[data-theme='light']) .empty {
-    border-color: rgba(var(--color-primary-rgb), 0.18);
+    border-color: rgb(var(--color-primary-rgb) / 0.18);
 }
 
 :global(html[data-theme='light']) .secondaryBtn {
     background: rgba(255, 255, 255, 0.72);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
 }
 
 @media (min-width: 760px) {

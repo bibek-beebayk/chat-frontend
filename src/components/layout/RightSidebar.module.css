@@ -402,8 +402,8 @@
 
 .streakRing {
     align-items: baseline;
-    background: rgba(var(--color-primary-rgb), 0.16);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: var(--radius-lg);
     color: var(--color-text-primary);
     display: flex;
@@ -652,29 +652,29 @@
 
 :global(html[data-theme='light']) .streakWidget {
     background:
-        radial-gradient(circle at 18% 0%, rgba(var(--color-primary-rgb), 0.12), transparent 38%),
+        radial-gradient(circle at 18% 0%, rgb(var(--color-primary-rgb) / 0.12), transparent 38%),
         linear-gradient(180deg, #ffffff, #fbf8ff);
 }
 
 :global(html[data-theme='light']) .streakInfo {
-    background: rgba(var(--color-primary-rgb), 0.08);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    background: rgb(var(--color-primary-rgb) / 0.08);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
 }
 
 :global(html[data-theme='light']) .streakInfo::after {
     background: #ffffff;
-    border-color: rgba(var(--color-primary-rgb), 0.18);
+    border-color: rgb(var(--color-primary-rgb) / 0.18);
     color: var(--color-text-primary);
 }
 
 :global(html[data-theme='light']) .requestStatus {
     background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.12);
 }
 
 :global(html[data-theme='light']) .lastRedemptionStatus {
     background: rgba(248, 244, 255, 0.82);
-    border-color: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgb(var(--color-primary-rgb) / 0.12);
 }
 
 :global(html[data-theme='light']) .redemptionStatus_pending {
@@ -715,10 +715,10 @@
 
 :global(html[data-theme='light']) .redeemModal {
     background: linear-gradient(180deg, #ffffff, #fbf8ff);
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
 }
 
 :global(html[data-theme='light']) .redeemField input {
     background: #fff;
-    border-color: rgba(var(--color-primary-rgb), 0.14);
+    border-color: rgb(var(--color-primary-rgb) / 0.14);
 }

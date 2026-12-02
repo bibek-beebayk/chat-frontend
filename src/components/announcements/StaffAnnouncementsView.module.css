@@ -91,7 +91,7 @@
 
 .statTile {
     background: linear-gradient(180deg, rgba(24, 14, 42, 0.92), rgba(14, 9, 27, 0.95));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     padding: 0.95rem 1rem;
     display: flex;
@@ -162,9 +162,9 @@
     width: 44px;
     height: 44px;
     border-radius: var(--radius-md);
-    background: rgba(var(--color-primary-rgb), 0.22);
+    background: rgb(var(--color-primary-rgb) / 0.22);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-weight: 900;
     font-size: 1.05rem;
     display: inline-flex;
@@ -271,7 +271,7 @@
     padding: 0.75rem 0.9rem;
     border-radius: var(--radius-lg);
     background: linear-gradient(180deg, rgba(22, 13, 39, 0.9), rgba(13, 8, 24, 0.94));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
 }
 
 .statusTabs {
@@ -309,8 +309,8 @@
 }
 
 .statusTabActive {
-    background: rgba(var(--color-primary-rgb), 0.24);
-    border-color: rgba(var(--color-primary-rgb), 0.45);
+    background: rgb(var(--color-primary-rgb) / 0.24);
+    border-color: rgb(var(--color-primary-rgb) / 0.45);
     color: #fff;
 }
 
@@ -342,7 +342,7 @@
 }
 
 .searchInput:focus {
-    border-color: rgba(var(--color-primary-rgb), 0.55);
+    border-color: rgb(var(--color-primary-rgb) / 0.55);
 }
 
 .filterWrap {
@@ -382,7 +382,7 @@
     padding: 0.9rem;
     border-radius: var(--radius-lg);
     background: #171028;
-    border: 1px solid rgba(var(--color-primary-rgb), 0.3);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.3);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
@@ -443,7 +443,7 @@
 }
 
 .viewBtnActive {
-    background: rgba(var(--color-primary-rgb), 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.28);
     color: #fff;
 }
 
@@ -451,7 +451,7 @@
 .tableShell {
     border-radius: var(--radius-lg);
     background: linear-gradient(180deg, rgba(20, 12, 36, 0.92), rgba(12, 7, 23, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     overflow-x: auto;
 }
 
@@ -500,9 +500,9 @@
     width: 44px;
     height: 44px;
     border-radius: var(--radius-md);
-    background: rgba(var(--color-primary-rgb), 0.18);
+    background: rgb(var(--color-primary-rgb) / 0.18);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-weight: 900;
     font-size: 1rem;
     display: inline-flex;
@@ -564,9 +564,9 @@
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 750;
-    background: rgba(var(--color-primary-rgb), 0.15);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
-    color: var(--color-primary-light);
+    background: rgb(var(--color-primary-rgb) / 0.15);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
+    color: var(--color-primary-text);
     white-space: nowrap;
 }
 
@@ -666,7 +666,7 @@
     padding: 0.35rem;
     border-radius: var(--radius-md);
     background: #171028;
-    border: 1px solid rgba(var(--color-primary-rgb), 0.3);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.3);
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
     display: flex;
     flex-direction: column;
@@ -712,7 +712,7 @@
     padding: 1rem;
     border-radius: var(--radius-lg);
     background: linear-gradient(180deg, rgba(22, 13, 39, 0.92), rgba(12, 7, 23, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
 }
 
 .cardTop {
@@ -804,8 +804,8 @@
     min-height: 42px;
     padding: 0 1.4rem;
     border-radius: 999px;
-    border: 1px solid rgba(var(--color-primary-rgb), 0.35);
-    background: rgba(var(--color-primary-rgb), 0.12);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.35);
+    background: rgb(var(--color-primary-rgb) / 0.12);
     color: var(--color-text-primary);
     font-size: 0.84rem;
     font-weight: 750;
@@ -846,8 +846,8 @@
     min-height: 34px;
     padding: 0 0.75rem;
     border-radius: var(--radius-md);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.4);
-    background: rgba(var(--color-primary-rgb), 0.16);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.4);
+    background: rgb(var(--color-primary-rgb) / 0.16);
     color: var(--color-text-primary);
     font-size: 0.78rem;
     font-weight: 750;
@@ -872,7 +872,7 @@
 :global(html[data-theme='light']) .tableShell,
 :global(html[data-theme='light']) .card {
     background: linear-gradient(180deg, #ffffff, #faf7ff);
-    border-color: rgba(var(--color-primary-rgb), 0.15);
+    border-color: rgb(var(--color-primary-rgb) / 0.15);
     box-shadow: 0 6px 20px rgba(86, 42, 145, 0.06);
 }
 
@@ -913,7 +913,7 @@
 
 :global(html[data-theme='light']) .statusTabActive,
 :global(html[data-theme='light']) .viewBtnActive {
-    background: rgba(var(--color-primary-rgb), 0.16);
+    background: rgb(var(--color-primary-rgb) / 0.16);
     color: var(--color-primary);
 }
 

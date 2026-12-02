@@ -150,7 +150,7 @@ function SetPasswordForm() {
                 {status === 'success' ? (
                     <div style={{ textAlign: 'center', padding: '2rem 0' }}>
                         <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🎉</div>
-                        <h2 style={{ color: '#16a34a', marginBottom: '0.5rem', fontSize: '1.5rem' }}>Success!</h2>
+                        <h2 style={{ color: 'var(--text-success)', marginBottom: '0.5rem', fontSize: '1.5rem' }}>Success!</h2>
                         <p style={{ color: THEME.textSecondary }}>Redirecting you to the event...</p>
                     </div>
                 ) : (
@@ -226,9 +226,9 @@ function SetPasswordForm() {
                                 style={{
                                     padding: '1rem',
                                     borderRadius: '0.75rem',
-                                    background: 'rgba(239, 68, 68, 0.18)',
+                                    background: 'var(--bg-danger)',
                                     border: '1px solid rgba(239, 68, 68, 0.35)',
-                                    color: 'var(--color-error)',
+                                    color: 'var(--text-danger)',
                                     textAlign: 'center',
                                     fontSize: '0.9rem',
                                 }}
@@ -253,7 +253,7 @@ function SetPasswordForm() {
                                 cursor: status === 'loading' ? 'not-allowed' : 'pointer',
                                 opacity: status === 'loading' ? 0.7 : 1,
                                 marginTop: '0.5rem',
-                                boxShadow: '0 4px 12px rgba(var(--color-primary-rgb), 0.28)',
+                                boxShadow: '0 4px 12px rgb(var(--color-primary-rgb) / 0.28)',
                             }}
                         >
                             {status === 'loading' ? 'Processing...' : 'Set Password'}

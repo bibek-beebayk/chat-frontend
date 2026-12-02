@@ -108,7 +108,7 @@
 
 .messageSender {
     font-weight: 600;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .messageTime {

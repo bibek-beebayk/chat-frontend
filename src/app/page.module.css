@@ -83,18 +83,18 @@
 }
 
 .hero {
-    border: 1px solid rgba(var(--color-primary-rgb), 0.34);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.34);
     border-radius: var(--radius-lg);
     background:
-        radial-gradient(ellipse 60% 75% at 88% 4%, rgba(var(--color-accent-rgb), 0.3), transparent 58%),
-        radial-gradient(ellipse 65% 80% at 8% 102%, rgba(var(--color-primary-rgb), 0.3), transparent 60%),
-        radial-gradient(circle at 68% 52%, rgba(var(--color-primary-rgb), 0.35), transparent 34%),
+        radial-gradient(ellipse 60% 75% at 88% 4%, rgb(var(--color-accent-rgb) / 0.3), transparent 58%),
+        radial-gradient(ellipse 65% 80% at 8% 102%, rgb(var(--color-primary-rgb) / 0.3), transparent 60%),
+        radial-gradient(circle at 68% 52%, rgb(var(--color-primary-rgb) / 0.35), transparent 34%),
         linear-gradient(135deg, rgba(25, 12, 51, 0.96), rgba(8, 6, 18, 0.98));
     box-shadow:
         0 18px 45px rgba(0, 0, 0, 0.32),
-        0 0 90px -30px rgba(var(--color-accent-rgb), 0.4),
+        0 0 90px -30px rgb(var(--color-accent-rgb) / 0.4),
         inset 0 1px 0 rgba(255, 255, 255, 0.07),
-        inset 0 0 60px rgba(var(--color-primary-rgb), 0.08);
+        inset 0 0 60px rgb(var(--color-primary-rgb) / 0.08);
     display: grid;
     grid-template-columns: 1fr;
     min-height: 330px;
@@ -165,7 +165,7 @@
     margin: 0;
     max-width: 760px;
     text-transform: uppercase;
-    text-shadow: 0 0 30px rgba(var(--color-primary-rgb), 0.35);
+    text-shadow: 0 0 30px rgb(var(--color-primary-rgb) / 0.35);
 }
 
 .heroText {
@@ -251,7 +251,7 @@
 
 .primaryAction {
     background: linear-gradient(135deg, var(--color-accent), var(--color-primary));
-    box-shadow: 0 12px 28px rgba(var(--color-accent-rgb), 0.24);
+    box-shadow: 0 12px 28px rgb(var(--color-accent-rgb) / 0.24);
     color: white;
 }
 
@@ -275,7 +275,7 @@
 
 .statCard {
     background: linear-gradient(180deg, rgba(20, 12, 38, 0.96), rgba(10, 7, 22, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.22);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.22);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     min-height: 145px;
@@ -298,7 +298,7 @@
 }
 
 .purple {
-    background: rgba(var(--color-accent-rgb), 0.2);
+    background: rgb(var(--color-accent-rgb) / 0.2);
     color: var(--color-accent);
 }
 
@@ -340,7 +340,7 @@
 
 .feedPanel {
     background: rgba(12, 8, 25, 0.92);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
@@ -495,7 +495,7 @@
     aspect-ratio: 2 / 1;
     background:
         radial-gradient(circle at 20% 25%, rgba(255, 214, 74, 0.85), transparent 18%),
-        radial-gradient(circle at 78% 70%, rgba(var(--color-primary-rgb), 0.82), transparent 28%),
+        radial-gradient(circle at 78% 70%, rgb(var(--color-primary-rgb) / 0.82), transparent 28%),
         linear-gradient(135deg, #2a0e56, #f59e0b);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: var(--radius-md);
@@ -553,7 +553,7 @@
 
 .inlineAction:hover,
 .likedInlineAction {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .viewPostButton {
@@ -669,7 +669,7 @@
 }
 
 :global(html[data-theme='light']) .purple {
-    background: rgba(var(--color-accent-rgb), 0.14);
+    background: rgb(var(--color-accent-rgb) / 0.14);
     color: var(--color-primary-dark);
 }
 

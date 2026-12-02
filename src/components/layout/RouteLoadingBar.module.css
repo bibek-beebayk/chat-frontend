@@ -15,7 +15,7 @@
     background: linear-gradient(90deg, var(--color-accent), var(--color-primary-light));
     border-radius: 999px;
     animation: loadingSlide 0.95s ease-in-out infinite;
-    box-shadow: 0 0 10px rgba(var(--color-accent-rgb), 0.45);
+    box-shadow: 0 0 10px rgb(var(--color-accent-rgb) / 0.45);
 }
 
 @keyframes loadingSlide {

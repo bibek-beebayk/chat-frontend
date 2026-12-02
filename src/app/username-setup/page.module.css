@@ -2,7 +2,7 @@
 .loading {
     align-items: center;
     background:
-        radial-gradient(circle at 20% 12%, rgba(var(--color-primary-rgb), 0.28), transparent 32%),
+        radial-gradient(circle at 20% 12%, rgb(var(--color-primary-rgb) / 0.28), transparent 32%),
         radial-gradient(circle at 85% 18%, rgba(255, 215, 0, 0.16), transparent 28%),
         var(--color-bg-primary);
     display: grid;
@@ -11,10 +11,10 @@
 }
 
 .card {
-    background: rgba(var(--color-surface-rgb), 0.9);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    background: var(--color-bg-secondary);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: 18px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.32);
+    box-shadow: var(--shadow-lg);
     margin: 0 auto;
     max-width: 460px;
     padding: clamp(1.35rem, 4vw, 2rem);
@@ -31,7 +31,7 @@
 }
 
 .eyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.78rem;
     font-weight: 900;
     letter-spacing: 0.08em;
@@ -68,7 +68,7 @@
 }
 
 .form input {
-    background: rgba(var(--color-bg-secondary-rgb), 0.82);
+    background: var(--color-input-bg);
     border: 1px solid var(--color-border);
     border-radius: 12px;
     color: var(--color-text-primary);
@@ -80,8 +80,8 @@
 }
 
 .form input:focus {
-    border-color: rgba(var(--color-primary-rgb), 0.8);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.16);
+    border-color: rgb(var(--color-primary-rgb) / 0.8);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.16);
 }
 
 .form small {
@@ -93,7 +93,7 @@
     background: var(--color-primary);
     border: 0;
     border-radius: 12px;
-    color: #fff;
+    color: var(--on-primary);
     cursor: pointer;
     font: inherit;
     font-weight: 900;
@@ -107,10 +107,10 @@
 }
 
 .error {
-    background: rgba(255, 92, 122, 0.12);
+    background: var(--bg-danger);
     border: 1px solid rgba(255, 92, 122, 0.32);
     border-radius: 10px;
-    color: #ffb4c2;
+    color: var(--text-danger);
     font-size: 0.9rem;
     font-weight: 700;
     padding: 0.75rem 0.85rem;
