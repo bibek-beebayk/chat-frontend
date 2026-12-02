@@ -240,6 +240,7 @@ export interface PostComment {
 export type AnnouncementCategory = 'general' | 'event' | 'reward' | 'maintenance' | 'security' | 'vip' | string;
 export type AnnouncementAudience = 'all' | 'players' | 'agents' | 'staff' | string;
 export type AnnouncementPriority = 'normal' | 'important' | 'urgent' | string;
+export type AnnouncementStatus = 'live' | 'scheduled' | 'draft' | 'expired';
 
 export interface Announcement {
     id: number;
@@ -256,6 +257,13 @@ export interface Announcement {
     is_pinned: boolean;
     is_published: boolean;
     published_at?: string | null;
+    expires_at?: string | null;
+    notify_on_publish?: boolean;
+    notified_at?: string | null;
+    status?: AnnouncementStatus;
+    read_count?: number | null;
+    audience_size?: number | null;
+    is_read?: boolean;
     created_by?: User | null;
     created_at: string;
     updated_at: string;

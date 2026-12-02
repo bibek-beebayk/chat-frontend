@@ -1,10 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { statusChipMeta } from '@/components/announcements/AnnouncementTable';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { StatusChip } from '@/components/staff/StaffUi';
 import { useAuth } from '@/contexts/AuthContext';
-import { announcementApi } from '@/lib/announcements';
+import { announcementApi, computeAnnouncementStatus } from '@/lib/announcements';
 import { Announcement } from '@/types';
 import styles from './page.module.css';
 
@@ -13,6 +15,8 @@ export default function AnnouncementDetailPage() {
     const params = useParams();
     const { user, loading: authLoading } = useAuth();
     const announcementId = Number(params?.id);
+    const isStaff = user?.user_type === 'staff';
+    const markedReadIdRef = useRef<number | null>(null);
 
     const [announcement, setAnnouncement] = useState<Announcement | null>(null);
     const [loading, setLoading] = useState(true);
@@ -38,8 +42,16 @@ export default function AnnouncementDetailPage() {
             return;
         }
         if (!user) return;
-        loadAnnouncement();
+        void loadAnnouncement();
     }, [authLoading, loadAnnouncement, router, user]);
+
+    useEffect(() => {
+        if (!user || !announcementId || markedReadIdRef.current === announcementId) return;
+        markedReadIdRef.current = announcementId;
+        announcementApi.markRead(announcementId).catch(() => {
+            // ignore read receipt errors
+        });
+    }, [announcementId, user]);
 
     if (authLoading || !user) {
         return (
@@ -51,13 +63,36 @@ export default function AnnouncementDetailPage() {
         );
     }
 
+    const staffStatus = announcement ? statusChipMeta(computeAnnouncementStatus(announcement)) : null;
+
     return (
         <DashboardLayout>
             <main className={styles.main}>
-                <button type="button" className={styles.backBtn} onClick={() => router.push('/announcements')}>
-                    <span aria-hidden="true">‹</span>
-                    Announcements
-                </button>
+                <div className={styles.topRow}>
+                    <button type="button" className={styles.backBtn} onClick={() => router.push('/announcements')}>
+                        <span aria-hidden="true">‹</span>
+                        Announcements
+                    </button>
+
+                    {isStaff && announcement && staffStatus && (
+                        <div className={styles.staffBar}>
+                            <StatusChip tone={staffStatus.tone} label={staffStatus.label} />
+                            {typeof announcement.read_count === 'number' &&
+                                typeof announcement.audience_size === 'number' && (
+                                    <span className={styles.staffReadCount}>
+                                        Read by {announcement.read_count} of {announcement.audience_size}
+                                    </span>
+                                )}
+                            <button
+                                type="button"
+                                className={styles.staffEditBtn}
+                                onClick={() => router.push(`/announcements?edit=${announcement.id}`)}
+                            >
+                                Edit
+                            </button>
+                        </div>
+                    )}
+                </div>
 
                 {error && <p className={styles.errorBox}>{error}</p>}
 
