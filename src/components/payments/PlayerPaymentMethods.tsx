@@ -33,36 +33,27 @@ export const PlayerPaymentMethods: React.FC = () => {
 
             <div className={styles.grid}>
                 {PAYMENT_METHODS.map((method) => (
-                    <div key={method.id} className={`${styles.card} glass`} style={{ cursor: 'pointer', transition: 'transform 0.2s' }} onMouseOver={(e) => e.currentTarget.style.transform = 'translateY(-5px)'} onMouseOut={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
-                        <div className={styles.cardHeader} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <div style={{
-                                width: '48px',
-                                height: '48px',
-                                borderRadius: '50%',
-                                background: method.color,
-                                color: 'white',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '1.5rem',
-                                fontWeight: 'bold'
-                            }}>
+                    <div key={method.id} className={`${styles.card} ${styles.methodCard} glass`}>
+                        <div className={`${styles.cardHeader} ${styles.methodHeader}`}>
+                            <div
+                                className={styles.methodIcon}
+                                style={{ background: method.color }}
+                            >
                                 {method.icon}
                             </div>
                             <h2>{method.name}</h2>
                         </div>
                         <div className={styles.cardBody}>
-                            <p style={{ color: '#ccc', marginBottom: '1rem' }}>{method.description}</p>
+                            <p className={styles.methodDescription}>{method.description}</p>
                         </div>
                     </div>
                 ))}
             </div>
 
-            <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(255,255,255,0.05)', borderRadius: '12px' }}>
-                <h3 style={{ marginBottom: '0.5rem', color: '#ffd700' }}>Need Help?</h3>
-                <p style={{ color: '#ccc' }}>If you have any issues with deposits, please contact our support team via the chat bubble in the bottom right corner.</p>
+            <div className={styles.helpBanner}>
+                <h3>Need Help?</h3>
+                <p>If you have any issues with deposits, please contact our support team via the chat bubble in the bottom right corner.</p>
             </div>
-
         </div>
     );
 };

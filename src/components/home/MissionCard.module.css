@@ -189,7 +189,7 @@
     height: 22px;
     border-radius: 6px;
     background: var(--surface-track);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -234,7 +234,7 @@
     min-height: 44px;
     font-size: 13px;
     font-weight: 600;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     text-decoration: none;
     border-radius: 6px;
 }
@@ -254,7 +254,7 @@
     height: 40px;
     border-radius: 12px;
     background: var(--surface-track);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -299,8 +299,8 @@
 .wide {
     padding: 24px;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(168, 110, 255, 0.18);
+    background: var(--surface-raised);
+    border: 1px solid var(--surface-glass-border);
     gap: 18px;
 }
 

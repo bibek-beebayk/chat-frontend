@@ -248,13 +248,47 @@
 }
 
 .errorBox {
-    background: #fee2e2;
-    border: 1px solid #fecaca;
-    color: #ef4444;
+    background: var(--bg-danger);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    color: var(--text-danger);
     padding: 1rem;
     border-radius: 0.75rem;
     text-align: center;
     margin-bottom: 1rem;
+}
+
+.registeredBtn {
+    background: #15803d;
+    color: var(--on-primary);
+    cursor: default;
+}
+
+.pendingGoldBox {
+    text-align: center;
+    color: var(--text-gold);
+    padding: 1rem;
+    background: var(--bg-gold);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    border-radius: 8px;
+}
+
+.pendingMutedBox {
+    text-align: center;
+    color: var(--color-text-secondary);
+    padding: 1rem;
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+}
+
+.disclaimerNote {
+    color: var(--text-danger);
+    font-style: italic;
+}
+
+.modalMessage {
+    color: var(--color-text-secondary);
+    margin: 0;
 }
 
 /* Verify Modal styling needs to be compatible or extracted? 

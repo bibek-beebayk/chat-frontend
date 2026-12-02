@@ -36,10 +36,10 @@
 }
 
 .heroEyebrow {
-    background: rgba(var(--color-primary-rgb), 0.14);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.28);
+    background: rgb(var(--color-primary-rgb) / 0.14);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.28);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     font-size: 0.74rem;
     font-weight: 850;
@@ -403,15 +403,15 @@
 }
 
 .important {
-    background: rgba(251, 191, 36, 0.12);
-    border-color: rgba(251, 191, 36, 0.28);
-    color: #fcd34d;
+    background: var(--bg-warning);
+    border-color: rgba(251, 191, 36, 0.32);
+    color: var(--text-warning);
 }
 
 .urgent {
-    background: rgba(239, 68, 68, 0.12);
-    border-color: rgba(239, 68, 68, 0.28);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    border-color: rgba(239, 68, 68, 0.32);
+    color: var(--text-danger);
 }
 
 .cardMeta {

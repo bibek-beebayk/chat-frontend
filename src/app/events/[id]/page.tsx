@@ -167,7 +167,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
         // 1. Registered
         if (event.is_registered) {
             return (
-                <button className={styles.checkBtn} style={{ background: '#4ade80', cursor: 'default' }} disabled>
+                <button className={`${styles.checkBtn} ${styles.registeredBtn}`} disabled>
                     ✓ You are Registered!
                 </button>
             );
@@ -176,7 +176,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
         // 2. Eligibility Pending (Show this first if pending, regardless of other states, assuming user triggered it)
         if (event.eligibility_status === 'pending') {
             return (
-                <div className={styles.pendingMessage} style={{ textAlign: 'center', color: '#ffd700', padding: '1rem', background: 'rgba(255, 215, 0, 0.1)', borderRadius: '8px' }}>
+                <div className={`${styles.pendingMessage} ${styles.pendingGoldBox}`}>
                     Your eligibility is being checked. Please check back in a while.
                 </div>
             );
@@ -185,7 +185,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
         // 3. Verification Checks
         if (user.verification_status === 'pending') {
             return (
-                <div className={styles.pendingMessage} style={{ textAlign: 'center', color: '#a0aec0', padding: '1rem', background: 'rgba(255, 255, 255, 0.05)', borderRadius: '8px' }}>
+                <div className={`${styles.pendingMessage} ${styles.pendingMutedBox}`}>
                     Your verification is pending, we will send you an email after your verification is approved.
                 </div>
             );
@@ -269,7 +269,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                             <li>Rewards increase progressively with higher activity.</li>
                         </ul>
                         <div className={styles.footer} style={{ display: 'flex', flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: '10px' }}>
-                            <em style={{ color: '#f1428bff' }}>*Please contact support for information regarding verification and eligibility criteria.</em>
+                            <em className={styles.disclaimerNote}>*Please contact support for information regarding verification and eligibility criteria.</em>
                         </div>
                     </div>
 
@@ -340,7 +340,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
                     onClose={closeMessage}
                     title={msgModal.title}
                 >
-                    <p style={{ color: '#e0e0e0' }}>{msgModal.message}</p>
+                    <p className={styles.modalMessage}>{msgModal.message}</p>
                 </Modal>
             </div>
             </div>

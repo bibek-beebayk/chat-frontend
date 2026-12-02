@@ -94,11 +94,15 @@
     border: 1px solid rgba(246, 200, 96, 0.32);
     border-radius: 18px;
     box-shadow: 0 0 22px rgba(246, 200, 96, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    color: inherit;
+    color: var(--panel-dark-text);
     display: flex;
     gap: 1rem;
     padding: 1.1rem 1.25rem;
     text-decoration: none;
+}
+
+.currentCard .metaLabel {
+    color: var(--panel-dark-muted);
 }
 
 .currentCardText {
@@ -124,7 +128,7 @@
 }
 
 .currentCardValue {
-    color: #fff;
+    color: var(--panel-dark-text);
     font-size: 1.4rem;
     font-weight: 900;
     line-height: 1.15;
@@ -142,8 +146,8 @@
 
 .tierRow {
     align-items: center;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 15px;
     color: inherit;
     display: flex;
@@ -160,7 +164,7 @@
 }
 
 .tierRowLabel {
-    color: #fff;
+    color: var(--color-text-primary);
     font-size: 0.98rem;
     font-weight: 900;
 }
@@ -171,10 +175,10 @@
 }
 
 .currentPill {
-    background: rgba(139, 92, 246, 0.22);
-    border: 1px solid rgba(139, 92, 246, 0.55);
+    background: rgb(var(--color-primary-rgb) / 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.48);
     border-radius: 999px;
-    color: #c9b6ff;
+    color: var(--color-primary-text);
     flex-shrink: 0;
     font-size: 0.66rem;
     font-weight: 900;
@@ -208,9 +212,16 @@
 }
 
 .rollin_legend {
-    background: linear-gradient(105deg, rgba(124, 63, 214, 0.3), rgba(20, 12, 35, 0.5));
+    background: linear-gradient(105deg, #2d1659, #140c23);
     border-color: rgba(246, 210, 108, 0.5);
     box-shadow: 0 0 18px rgba(246, 210, 108, 0.1);
+    color: var(--panel-dark-text);
+}
+
+.rollin_legend .tierRowRange,
+.rollin_legend .lock,
+.rollin_legend .chevron {
+    color: var(--panel-dark-muted);
 }
 
 .rollin_legend .tierRowLabel {
@@ -231,15 +242,15 @@
 /* ---------- How XP Works ---------- */
 
 .howItWorks {
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     border-radius: 16px;
     margin-top: 0.4rem;
     padding: 1.1rem 1.25rem;
 }
 
 .howItWorksTitle {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.8rem;
     font-weight: 900;
     letter-spacing: 0.05em;

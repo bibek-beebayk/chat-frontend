@@ -82,7 +82,7 @@
 
 .coverWrap {
     aspect-ratio: 16 / 7;
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--surface-sunken);
     overflow: hidden;
 }
 
@@ -148,15 +148,15 @@
 }
 
 .important {
-    background: rgba(251, 191, 36, 0.12);
-    border-color: rgba(251, 191, 36, 0.28);
-    color: #fcd34d;
+    background: var(--bg-warning);
+    border-color: rgba(251, 191, 36, 0.32);
+    color: var(--text-warning);
 }
 
 .urgent {
-    background: rgba(239, 68, 68, 0.12);
-    border-color: rgba(239, 68, 68, 0.28);
-    color: #fca5a5;
+    background: var(--bg-danger);
+    border-color: rgba(239, 68, 68, 0.32);
+    color: var(--text-danger);
 }
 
 .content {

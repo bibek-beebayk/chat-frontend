@@ -67,7 +67,7 @@
 }
 
 .headerLink {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     flex-shrink: 0;
     font-size: 0.78rem;
     font-weight: 700;
@@ -118,7 +118,7 @@
 }
 
 .tile {
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--surface-raised);
     border: 1px solid rgb(var(--color-primary-rgb) / 0.16);
     border-radius: var(--radius-lg);
     color: inherit;
@@ -157,7 +157,7 @@
 .periodPill {
     background: rgb(var(--color-primary-rgb) / 0.16);
     border-radius: 999px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.62rem;
     font-weight: 800;
     letter-spacing: 0.03em;
@@ -167,23 +167,23 @@
 }
 
 .periodPillEvent {
-    background: rgb(var(--brand-gold-rgb) / 0.2);
-    color: var(--brand-gold);
+    background: var(--bg-gold);
+    color: var(--text-gold);
 }
 
 .tileViolet {
     background: rgb(var(--color-primary-rgb) / 0.22);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
 }
 
 .tileGreen {
-    background: rgba(34, 197, 94, 0.18);
-    color: #4ade80;
+    background: var(--bg-success);
+    color: var(--text-success);
 }
 
 .tileGold {
-    background: rgb(var(--brand-gold-rgb) / 0.22);
-    color: var(--brand-gold);
+    background: var(--bg-gold);
+    color: var(--text-gold);
 }
 
 .label {
@@ -194,21 +194,21 @@
 }
 
 .xpTag {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.75rem;
     font-weight: 800;
     white-space: nowrap;
 }
 
 .completedTag {
-    color: var(--color-success);
+    color: var(--text-success);
     font-size: 0.75rem;
     font-weight: 800;
     white-space: nowrap;
 }
 
 .progressTrack {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--track-bg);
     border-radius: 999px;
     height: 6px;
     overflow: hidden;

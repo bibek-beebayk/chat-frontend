@@ -33,7 +33,7 @@
     padding: 0 4px;
     font-size: 14px;
     font-weight: 600;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     text-decoration: none;
     border-radius: 6px;
 }
@@ -187,7 +187,7 @@
     height: 48px;
     border-radius: 14px;
     background: var(--surface-track);
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     display: inline-flex;
     align-items: center;
     justify-content: center;

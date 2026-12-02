@@ -98,7 +98,7 @@
 }
 
 .menuDivider {
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--border-subtle);
     margin: 0.3rem 0;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .subSection {
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid var(--border-subtle);
     margin-top: 0.3rem;
     padding-top: 0.85rem;
 }
@@ -310,7 +310,7 @@
 .input:focus {
     background: rgba(255, 255, 255, 0.06);
     border-color: var(--color-primary-light);
-    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+    box-shadow: 0 0 0 3px rgb(var(--color-primary-rgb) / 0.14);
 }
 
 .input:disabled {

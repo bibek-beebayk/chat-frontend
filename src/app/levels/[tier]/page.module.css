@@ -88,14 +88,19 @@
     background:
         radial-gradient(circle at 86% 0%, rgba(255, 215, 0, 0.08), transparent 30%),
         linear-gradient(180deg, rgba(20, 10, 35, 0.92), rgba(10, 7, 20, 0.96));
-    border: 1px solid rgba(var(--color-primary-rgb), 0.18);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.18);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     padding: var(--spacing-md);
 }
 
+:global(html[data-theme='light']) .sectionCard {
+    background: var(--surface-raised);
+    border-color: var(--border-subtle);
+}
+
 .sectionTitle {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.76rem;
     font-weight: 900;
     letter-spacing: 0.06em;
@@ -130,13 +135,13 @@
 }
 
 .progressXp {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.86rem;
     font-weight: 800;
 }
 
 .progressTrack {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--track-bg);
     border-radius: 999px;
     height: 10px;
     overflow: hidden;
@@ -175,8 +180,8 @@
 }
 
 .subLevelTile {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     display: grid;
     gap: 0.3rem;
@@ -204,8 +209,8 @@
 }
 
 .perkTile {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     display: grid;
     gap: 0.25rem;

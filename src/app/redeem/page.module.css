@@ -35,7 +35,7 @@
 }
 
 .eyebrow {
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.75rem;
     font-weight: 850;
     text-transform: uppercase;
@@ -99,8 +99,8 @@
 }
 
 .secondaryBtn {
-    background: rgba(255, 255, 255, 0.055);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
     color: var(--color-text-secondary);
 }
 
@@ -579,7 +579,7 @@
 }
 
 .formError {
-    color: #fca5a5 !important;
+    color: var(--text-danger) !important;
     font-size: 0.84rem !important;
 }
 

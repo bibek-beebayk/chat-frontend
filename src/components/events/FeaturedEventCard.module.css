@@ -2,8 +2,8 @@
     position: relative;
     border-radius: var(--radius-xl);
     overflow: hidden;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
     backdrop-filter: blur(10px);
     transition: all var(--transition-normal);
     display: flex;
@@ -12,8 +12,8 @@
 
 .eventCard:hover {
     transform: translateY(-5px);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgba(var(--color-primary-rgb), 0.2);
+    border-color: var(--border-strong);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 20px rgb(var(--color-primary-rgb) / 0.2);
 }
 
 .posterWrapper {
@@ -56,11 +56,11 @@
 .dateBadge {
     display: inline-flex;
     align-items: center;
-    background: rgba(var(--color-primary-rgb), 0.2);
-    border: 1px solid rgba(var(--color-primary-rgb), 0.3);
+    background: rgb(var(--color-primary-rgb) / 0.2);
+    border: 1px solid rgb(var(--color-primary-rgb) / 0.3);
     padding: 4px 12px;
     border-radius: 20px;
-    color: var(--color-primary-light);
+    color: var(--color-primary-text);
     font-size: 0.85rem;
     font-weight: 600;
     margin-bottom: var(--spacing-sm);
@@ -71,10 +71,7 @@
     font-size: 1.75rem;
     font-weight: 800;
     margin-bottom: var(--spacing-sm);
-    background: linear-gradient(135deg, #fff, #bbb);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--color-text-primary);
 }
 
 .description {
@@ -94,21 +91,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--border-subtle);
     padding-top: var(--spacing-lg);
     margin-top: var(--spacing-lg);
 }
 
 .viewBtn {
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: white;
+    color: var(--on-primary);
     border: none;
     padding: 10px 24px;
     border-radius: var(--radius-full);
     font-weight: 600;
     cursor: pointer;
     transition: all var(--transition-fast);
-    box-shadow: 0 4px 15px rgba(var(--color-primary-rgb), 0.3);
+    box-shadow: 0 4px 15px rgb(var(--color-primary-rgb) / 0.3);
     text-transform: uppercase;
     font-size: 0.85rem;
     letter-spacing: 0.5px;
@@ -116,7 +113,7 @@
 
 .viewBtn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(var(--color-primary-rgb), 0.5);
+    box-shadow: 0 6px 20px rgb(var(--color-primary-rgb) / 0.5);
     filter: brightness(1.1);
 }
 

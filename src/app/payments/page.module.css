@@ -56,7 +56,7 @@
     margin-top: var(--spacing-md);
     padding: var(--spacing-sm) var(--spacing-lg);
     background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-    color: white;
+    color: var(--on-primary);
     border-radius: var(--radius-md);
     font-weight: 600;
     transition: all var(--transition-fast);
@@ -82,4 +82,55 @@
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 1px;
+}
+
+.methodCard {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.methodCard:hover {
+    transform: translateY(-5px);
+}
+
+.methodHeader {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.methodIcon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    color: var(--on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.methodDescription {
+    color: var(--color-text-secondary);
+    margin-bottom: 1rem;
+}
+
+.helpBanner {
+    margin-top: 2rem;
+    padding: 1rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+}
+
+.helpBanner h3 {
+    margin-bottom: 0.5rem;
+    color: var(--text-gold);
+}
+
+.helpBanner p {
+    color: var(--color-text-secondary);
+    margin: 0;
 }
