@@ -36,6 +36,7 @@ export interface User {
 
 export interface StaffUsersMeta {
     count: number;
+    filtered_count?: number;
     limit: number;
     offset: number;
     has_more: boolean;
@@ -49,6 +50,7 @@ export interface StaffUsersStats {
     active: number;
     verified: number;
     test: number;
+    never_logged_in?: number;
 }
 
 export interface StaffUsersResponse {
