@@ -2918,3 +2918,51 @@
         transition: none;
     }
 }
+
+/* Staff support desk sort grouping */
+.staffRoomsRegion {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.staffStationGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.staffStationGroup + .staffStationGroup {
+    margin-top: 0.45rem;
+}
+
+.staffStationGroupHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.45rem;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+}
+
+.staffStationGroupName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.staffStationGroupCount {
+    padding: 0.05rem 0.42rem;
+    border-radius: 999px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-subtle);
+    color: var(--color-text-secondary);
+    font-size: 0.68rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}

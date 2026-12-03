@@ -27,6 +27,13 @@ import { MessageActionMenu } from '@/components/chat/MessageActionMenu';
 import { StationBar } from '@/components/staff/support/StationBar';
 import { OffDutyPanel } from '@/components/staff/support/OffDutyPanel';
 import {
+    DEFAULT_DESK_SORT,
+    DeskSortOption,
+    groupRoomsByStation,
+    readDeskSortPreference,
+    writeDeskSortPreference,
+} from '@/lib/deskSort';
+import {
     StaffChatFilter,
     StaffChatListHeader,
     filterAndSortStaffRooms,
@@ -76,6 +83,15 @@ function ChatPageContent() {
     const [staffChatSearch, setStaffChatSearch] = useState('');
     const [staffChatFilter, setStaffChatFilter] = useState<StaffChatFilter>('all');
     const [staffStationFilter, setStaffStationFilter] = useState<number | 'all'>('all');
+    const [staffSortOption, setStaffSortOption] = useState<DeskSortOption>(DEFAULT_DESK_SORT);
+    const [displayedStaffOrderIds, setDisplayedStaffOrderIds] = useState<number[]>([]);
+    const staffListHoveredRef = useRef(false);
+    const staffListFocusedRef = useRef(false);
+    const staffListPressLockUntilRef = useRef(0);
+    const staffListPressTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const pendingStaffReorderRef = useRef(false);
+    const lastStaffCriteriaKeyRef = useRef('');
+    const latestFilteredStaffIdsRef = useRef<number[]>([]);
     const [contextSheetOpen, setContextSheetOpen] = useState(false);
     const [staffMobileView, setStaffMobileView] = useState<'list' | 'chat'>('list');
     const [rooms, setRooms] = useState<Room[]>([]);
@@ -1639,6 +1655,54 @@ function ChatPageContent() {
         }
     };
 
+    useEffect(() => {
+        if (!user || user.user_type !== 'staff') return;
+        setStaffSortOption(readDeskSortPreference(user.id));
+    }, [user]);
+
+    useEffect(() => {
+        return () => {
+            if (staffListPressTimerRef.current) {
+                clearTimeout(staffListPressTimerRef.current);
+            }
+        };
+    }, []);
+
+    const handleStaffSortChange = (next: DeskSortOption) => {
+        setStaffSortOption(next);
+        if (user?.user_type === 'staff') {
+            writeDeskSortPreference(user.id, next);
+        }
+    };
+
+    const isStaffListInteracting = () =>
+        staffListHoveredRef.current
+        || staffListFocusedRef.current
+        || Date.now() < staffListPressLockUntilRef.current;
+
+    const flushDeferredStaffReorder = () => {
+        if (!pendingStaffReorderRef.current) return;
+        if (isStaffListInteracting()) return;
+        pendingStaffReorderRef.current = false;
+        setDisplayedStaffOrderIds(latestFilteredStaffIdsRef.current);
+    };
+
+    const handleStaffListPress = () => {
+        staffListPressLockUntilRef.current = Date.now() + 1500;
+        if (staffListPressTimerRef.current) {
+            clearTimeout(staffListPressTimerRef.current);
+        }
+        staffListPressTimerRef.current = setTimeout(() => {
+            staffListPressTimerRef.current = null;
+            flushDeferredStaffReorder();
+        }, 1550);
+    };
+
+    const stationOrderIds = useMemo(
+        () => supportRooms.map((s) => s.id),
+        [supportRooms],
+    );
+
     const filteredStaffRooms = useMemo(() => {
         if (!user || user.user_type !== 'staff') return [];
         return filterAndSortStaffRooms(rooms, {
@@ -1646,8 +1710,53 @@ function ChatPageContent() {
             filter: staffChatFilter,
             stationFilterId: staffStationFilter,
             currentUserId: user.id,
+            sortOption: staffSortOption,
+            stationOrder: stationOrderIds,
         });
-    }, [rooms, staffChatFilter, staffChatSearch, staffStationFilter, user]);
+    }, [rooms, staffChatFilter, staffChatSearch, staffStationFilter, staffSortOption, stationOrderIds, user]);
+
+    useEffect(() => {
+        if (!user || user.user_type !== 'staff') return;
+        const nextIds = filteredStaffRooms.map((r) => r.id);
+        latestFilteredStaffIdsRef.current = nextIds;
+        const criteriaKey = `${user.id}|${staffSortOption}|${staffChatFilter}|${staffStationFilter}|${staffChatSearch}`;
+        const criteriaChanged = criteriaKey !== lastStaffCriteriaKeyRef.current;
+        if (criteriaChanged || !isStaffListInteracting()) {
+            lastStaffCriteriaKeyRef.current = criteriaKey;
+            pendingStaffReorderRef.current = false;
+            setDisplayedStaffOrderIds(nextIds);
+            return;
+        }
+        pendingStaffReorderRef.current = true;
+        setDisplayedStaffOrderIds((prev) => {
+            const nextSet = new Set(nextIds);
+            const kept = prev.filter((id) => nextSet.has(id));
+            const keptSet = new Set(kept);
+            const added = nextIds.filter((id) => !keptSet.has(id));
+            return [...kept, ...added];
+        });
+    }, [filteredStaffRooms, staffChatFilter, staffChatSearch, staffSortOption, staffStationFilter, user]);
+
+    const displayedStaffRooms = useMemo(() => {
+        if (filteredStaffRooms.length === 0) return [];
+        if (displayedStaffOrderIds.length === 0) return filteredStaffRooms;
+        const byId = new Map(filteredStaffRooms.map((r) => [r.id, r]));
+        const ordered: Room[] = [];
+        for (const id of displayedStaffOrderIds) {
+            const room = byId.get(id);
+            if (room) {
+                ordered.push(room);
+                byId.delete(id);
+            }
+        }
+        byId.forEach((room) => ordered.push(room));
+        return ordered;
+    }, [displayedStaffOrderIds, filteredStaffRooms]);
+
+    const groupedStaffRooms = useMemo(() => {
+        if (staffSortOption !== 'by_station') return null;
+        return groupRoomsByStation(displayedStaffRooms, supportRooms);
+    }, [displayedStaffRooms, staffSortOption, supportRooms]);
 
     const staffFilterCounts = useMemo(() => {
         if (!user || user.user_type !== 'staff') return { all: 0, mine: 0, unanswered: 0 };
@@ -1994,6 +2103,8 @@ function ChatPageContent() {
                                         onFilterChange={setStaffChatFilter}
                                         stationFilterId={staffStationFilter}
                                         onStationFilterChange={setStaffStationFilter}
+                                        sortOption={staffSortOption}
+                                        onSortChange={handleStaffSortChange}
                                         myStations={mySupportRooms}
                                         counts={staffFilterCounts}
                                     />
@@ -2186,19 +2297,60 @@ function ChatPageContent() {
                                             );
                                         })()
                                     ) : user.user_type === 'staff' ? (
-                                        filteredStaffRooms.length > 0 ? (
-                                            filteredStaffRooms.map((room) => (
-                                                <StaffChatRow
-                                                    key={room.id}
-                                                    room={room}
-                                                    selected={selectedRoom === room.id}
-                                                    currentUserId={user.id}
-                                                    onClick={() => switchToRoom(room.id)}
-                                                />
-                                            ))
-                                        ) : (
-                                            <div className={styles.noRooms}>No matching chats</div>
-                                        )
+                                        <div
+                                            className={styles.staffRoomsRegion}
+                                            onMouseEnter={() => {
+                                                staffListHoveredRef.current = true;
+                                            }}
+                                            onMouseLeave={() => {
+                                                staffListHoveredRef.current = false;
+                                                flushDeferredStaffReorder();
+                                            }}
+                                            onFocus={() => {
+                                                staffListFocusedRef.current = true;
+                                            }}
+                                            onBlur={(e) => {
+                                                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                                                    staffListFocusedRef.current = false;
+                                                    flushDeferredStaffReorder();
+                                                }
+                                            }}
+                                            onPointerDown={handleStaffListPress}
+                                        >
+                                            {displayedStaffRooms.length > 0 ? (
+                                                groupedStaffRooms ? (
+                                                    groupedStaffRooms.map((group) => (
+                                                        <div key={group.key} className={styles.staffStationGroup}>
+                                                            <div className={styles.staffStationGroupHeader}>
+                                                                <span className={styles.staffStationGroupName}>{group.name}</span>
+                                                                <span className={styles.staffStationGroupCount}>{group.rooms.length}</span>
+                                                            </div>
+                                                            {group.rooms.map((room) => (
+                                                                <StaffChatRow
+                                                                    key={room.id}
+                                                                    room={room}
+                                                                    selected={selectedRoom === room.id}
+                                                                    currentUserId={user.id}
+                                                                    onClick={() => switchToRoom(room.id)}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    ))
+                                                ) : (
+                                                    displayedStaffRooms.map((room) => (
+                                                        <StaffChatRow
+                                                            key={room.id}
+                                                            room={room}
+                                                            selected={selectedRoom === room.id}
+                                                            currentUserId={user.id}
+                                                            onClick={() => switchToRoom(room.id)}
+                                                        />
+                                                    ))
+                                                )
+                                            ) : (
+                                                <div className={styles.noRooms}>No matching chats</div>
+                                            )}
+                                        </div>
                                     ) : orderedClientRooms.length > 0 ? (
                                         orderedClientRooms.map((room) => renderRoomListButton(room))
                                     ) : (
