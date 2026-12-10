@@ -1,3 +1,39 @@
+// Activate new versions immediately instead of waiting for every tab to close.
+self.addEventListener('install', function () {
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', function (event) {
+    event.waitUntil(self.clients.claim());
+});
+
+// Must be registered before firebase.messaging() so it runs ahead of the SDK's
+// own click handler, which focuses an open window without navigating it.
+self.addEventListener('notificationclick', function (event) {
+    event.stopImmediatePropagation();
+    event.notification.close();
+
+    // Notifications displayed by the FCM SDK keep their payload under FCM_MSG.
+    const data = event.notification.data || {};
+    const fcm = data.FCM_MSG || {};
+    const link = (fcm.data && fcm.data.link) || (fcm.fcmOptions && fcm.fcmOptions.link) || data.link || '/';
+
+    // Always open on this app's own origin, whatever domain the sender used.
+    const parsed = new URL(link, self.location.origin);
+    const url = self.location.origin + parsed.pathname + parsed.search + parsed.hash;
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
+            const client = clientList[0];
+            if (!client) return self.clients.openWindow(url);
+            if (client.url === url) return client.focus();
+            return client.focus()
+                .then(function (focused) { return focused.navigate(url); })
+                .catch(function () { return self.clients.openWindow(url); });
+        })
+    );
+});
+
 importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js');
 
@@ -38,29 +74,4 @@ messaging.onBackgroundMessage(function (payload) {
     };
     self.registration.showNotification(notificationTitle, notificationOptions);
     */
-});
-
-self.addEventListener('notificationclick', function (event) {
-    console.log('[Service Worker] Notification click Received.', event.notification);
-    event.notification.close();
-
-    const link = event.notification.data.link || '/';
-
-    event.waitUntil(
-        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
-            // Check if there's already a tab open with this URL
-            for (var i = 0; i < clientList.length; i++) {
-                var client = clientList[i];
-                if (client.url.includes(link) && 'focus' in client)
-                    return client.focus();
-            }
-            if (clientList.length > 0 && 'focus' in clientList[0]) {
-                // Focus existing tab and navigate? Or just open new?
-                // Simplest: open new if not found, or focus any and navigate
-                return clients.openWindow(link);
-            }
-            if (clients.openWindow)
-                return clients.openWindow(link);
-        })
-    );
 });

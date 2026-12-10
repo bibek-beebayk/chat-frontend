@@ -114,7 +114,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 });
 
                 if (currentToken) {
-                    alert("FCM Token Retrieved!");
                     setToken(currentToken);
                     await syncToken(currentToken);
                 } else {

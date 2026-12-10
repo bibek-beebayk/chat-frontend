@@ -27,8 +27,8 @@ export function PWAManager() {
                     });
                 }
 
-                // Register the service worker
-                const registration = await navigator.serviceWorker.register('/sw.js', {
+                // Register the service worker that handles push notifications
+                const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js', {
                     scope: '/',
                 });
 
