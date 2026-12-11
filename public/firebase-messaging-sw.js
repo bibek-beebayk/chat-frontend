@@ -40,12 +40,12 @@ importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-comp
 // Initialize Firebase
 // TODO: Replace with your project's config
 const firebaseConfig = {
-    apiKey: "AIzaSyBiRh7NVaLQmQjagl8WN9olD9nOMQbo37A",
-    authDomain: "rollin-community.firebaseapp.com",
-    projectId: "rollin-community",
-    storageBucket: "rollin-community.firebasestorage.app",
-    messagingSenderId: "195206028710",
-    appId: "1:195206028710:web:679e28b5500192f4284367"
+    apiKey: "AIzaSyDMQQCGPet6Jlj8_RWzNPcFnCaeKVH8oQs",
+    authDomain: "community-499908.firebaseapp.com",
+    projectId: "community-499908",
+    storageBucket: "community-499908.firebasestorage.app",
+    messagingSenderId: "178215873544",
+    appId: "1:178215873544:web:50fa4fa0360dc0eb51f5bd"
 };
 
 firebase.initializeApp(firebaseConfig);
