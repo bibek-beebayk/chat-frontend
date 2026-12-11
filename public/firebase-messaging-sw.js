@@ -34,6 +34,36 @@ self.addEventListener('notificationclick', function (event) {
     );
 });
 
+// Safari (every browser on iOS) cancels the push subscription after a few
+// pushes that don't show a notification. The FCM SDK shows none while it thinks
+// the app is on screen, which on iOS includes the moments after it is closed.
+// So on WebKit, show every push here and keep it away from the SDK.
+// Registered before firebase.messaging() so that it runs first.
+const ua = self.navigator.userAgent;
+const isWebKit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua);
+
+self.addEventListener('push', function (event) {
+    if (!isWebKit) return;
+    event.stopImmediatePropagation();
+
+    let payload = {};
+    try {
+        payload = event.data.json() || {};
+    } catch (e) {
+        // Still show something: a silent push counts against the subscription.
+    }
+    const notification = payload.notification || {};
+    const data = payload.data || {};
+
+    event.waitUntil(
+        self.registration.showNotification(notification.title || data.title || 'New message', {
+            body: notification.body || data.body || '',
+            icon: '/logo.png',
+            data: { link: data.link || (payload.fcmOptions && payload.fcmOptions.link) || '/' }
+        })
+    );
+});
+
 importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js');
 
