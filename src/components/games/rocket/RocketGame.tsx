@@ -252,13 +252,16 @@ export function RocketGame() {
 
     const handleCashOut = async () => {
         if (!currentRound || visualPhase !== 'running' || busy) return;
+        const pressedElapsed = sync.pressCashOut();
+        if (pressedElapsed === null) return;
         rocketAudio.playCashOutPress();
         vibrate(20);
         setBusy(true);
         try {
-            const round = await rocketApi.cashOut();
+            const round = await rocketApi.cashOut(pressedElapsed);
             handleResolved(round);
         } catch (err: any) {
+            sync.cancelCashOut();
             setErrorMessage(err?.message || 'Unable to cash out. Please try again.');
         } finally {
             setBusy(false);

@@ -111,7 +111,7 @@ export function RocketMobileControls({
 
             {isRunning ? (
                 <button type="button" className={`${styles.actionBtn} ${styles.actionBtnCashOut}`} onClick={onCashOut} disabled={busy}>
-                    <span className={styles.actionLabel}>Cash Out</span>
+                    <span className={styles.actionLabel}>{busy ? 'Cashing Out…' : 'Cash Out'}</span>
                     <span className={styles.actionAmount}>{potentialReturn.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
                 </button>
             ) : visualPhase === 'countdown' ? (

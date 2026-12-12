@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { rocketApi } from '@/lib/rocket';
 import { RocketConfig, RocketRoundState } from '@/types';
 import { FlightIntensity, computeMultiplier, flightIntensityForMultiplier } from './flightIntensity';
@@ -11,7 +11,8 @@ import { FlightIntensity, computeMultiplier, flightIntensityForMultiplier } from
 // UI catches a resolution (natural crash or auto-cashout) promptly, not
 // frequent enough to drive the animation itself - that's what the
 // requestAnimationFrame loop below is for. Cut from the previous ~150ms.
-const SYNC_INTERVAL_MS = 500;
+// Counted from the previous answer, so requests never pile up.
+const SYNC_INTERVAL_MS = 300;
 // The numeric text still updates via React state (not raw DOM writes), so
 // it's throttled to a fraction of the RAF rate - a counting number reads
 // just as smooth at ~20fps as at 60fps, and this keeps React's involvement
@@ -19,12 +20,35 @@ const SYNC_INTERVAL_MS = 500;
 // vibration) is unaffected - those run as real GPU-accelerated @keyframes
 // at full display refresh rate regardless of how often their "speed"
 // custom property is nudged.
-const STATE_UPDATE_EVERY_N_FRAMES = 3;
+const STATE_UPDATE_EVERY_N_FRAMES = 2;
 
-interface SyncSnapshot {
-    elapsedSeconds: number;
-    secondsRemaining: number | null;
-    perfTimeAtSync: number;
+/**
+ * When lift-off happens on the performance.now() clock. Every answer from the
+ * server is another estimate of it; the one with the shortest round trip is
+ * the most accurate.
+ */
+interface LaunchClock {
+    launchAt: number;
+    target: number;
+    bestTrip: number;
+    frameAt: number;
+}
+
+// How fast a better estimate is eased in, so nothing jumps (ms per ms).
+const SLEW = 0.25;
+
+/** Milliseconds from lift-off until the moment the server described. */
+function flightMsAtSync(round: RocketRoundState): number {
+    return round.seconds_remaining != null
+        ? -Number(round.seconds_remaining) * 1000
+        : Number(round.elapsed_seconds ?? 0) * 1000;
+}
+
+export interface RocketSync extends RocketSyncState {
+    /** Freezes the display and returns the flight time, or null if not flying. */
+    pressCashOut: () => number | null;
+    /** Resumes after a Cash Out request that failed. */
+    cancelCashOut: () => void;
 }
 
 export interface RocketSyncState {
@@ -58,10 +82,12 @@ export function useRocketSync(
     round: RocketRoundState | null,
     config: RocketConfig | null,
     onResolved: (round: RocketRoundState) => void,
-): RocketSyncState {
+): RocketSync {
     const [state, setState] = useState<RocketSyncState>(IDLE_STATE);
 
-    const snapshotRef = useRef<SyncSnapshot | null>(null);
+    const clockRef = useRef<LaunchClock | null>(null);
+    const pressedRef = useRef<number | null>(null);
+    const resumeRef = useRef<() => void>(() => {});
     const roundIdRef = useRef<number | null>(null);
     const pollTimerRef = useRef<number | null>(null);
     const rafRef = useRef<number | null>(null);
@@ -86,34 +112,32 @@ export function useRocketSync(
 
         if (!round || round.status !== 'active') {
             stopLoops();
-            snapshotRef.current = null;
+            clockRef.current = null;
             roundIdRef.current = null;
             setState(IDLE_STATE);
             return;
         }
 
         roundIdRef.current = round.round_id;
-        snapshotRef.current = {
-            elapsedSeconds: round.elapsed_seconds != null ? Number(round.elapsed_seconds) : 0,
-            secondsRemaining: round.seconds_remaining != null ? Number(round.seconds_remaining) : null,
-            perfTimeAtSync: performance.now(),
-        };
+        const receivedAt = performance.now();
+        const launchAt = receivedAt - flightMsAtSync(round);
+        clockRef.current = { launchAt, target: launchAt, bestTrip: Infinity, frameAt: receivedAt };
+        pressedRef.current = null;
 
         const tick = () => {
-            const snapshot = snapshotRef.current;
-            if (!snapshot) return;
-            const perfDeltaSeconds = (performance.now() - snapshot.perfTimeAtSync) / 1000;
+            const clock = clockRef.current;
+            if (!clock) return;
+            const now = performance.now();
+            const step = SLEW * (now - clock.frameAt);
+            clock.frameAt = now;
+            clock.launchAt += Math.max(-step, Math.min(step, clock.target - clock.launchAt));
 
             // An active round with no countdown left is in flight - report 0,
             // never null. `null` (IDLE_STATE only) then unambiguously means
             // "the loop hasn't produced a value for this round yet", which is
             // what RocketGame uses to pick the initial visual phase.
-            let secondsRemaining = 0;
-            let elapsedSeconds = snapshot.elapsedSeconds + perfDeltaSeconds;
-            if (snapshot.secondsRemaining != null) {
-                secondsRemaining = Math.max(0, snapshot.secondsRemaining - perfDeltaSeconds);
-                elapsedSeconds = secondsRemaining > 0 ? 0 : elapsedSeconds - snapshot.secondsRemaining;
-            }
+            const secondsRemaining = Math.max(0, (clock.launchAt - now) / 1000);
+            const elapsedSeconds = pressedRef.current ?? Math.max(0, (now - clock.launchAt) / 1000);
 
             frameCounterRef.current += 1;
             if (frameCounterRef.current % STATE_UPDATE_EVERY_N_FRAMES === 0) {
@@ -131,7 +155,10 @@ export function useRocketSync(
 
         const poll = async () => {
             try {
+                const sentAt = performance.now();
                 const latest = await rocketApi.getCurrent();
+                // Once Cash Out is pressed, its answer is the one that counts.
+                if (pressedRef.current !== null) return;
                 if (!latest || latest.round_id !== roundIdRef.current) return;
 
                 if (latest.status !== 'active') {
@@ -141,11 +168,16 @@ export function useRocketSync(
                     return;
                 }
 
-                snapshotRef.current = {
-                    elapsedSeconds: latest.elapsed_seconds != null ? Number(latest.elapsed_seconds) : 0,
-                    secondsRemaining: latest.seconds_remaining != null ? Number(latest.seconds_remaining) : null,
-                    perfTimeAtSync: performance.now(),
-                };
+                const clock = clockRef.current;
+                const now = performance.now();
+                if (clock && now - sentAt < clock.bestTrip) {
+                    // The server worked this out about halfway through the trip.
+                    const target = (sentAt + now) / 2 - flightMsAtSync(latest);
+                    const first = clock.bestTrip === Infinity;
+                    clock.target = target;
+                    clock.bestTrip = now - sentAt;
+                    if (first && Math.abs(target - clock.launchAt) > 1000) clock.launchAt = target;
+                }
                 pollTimerRef.current = window.setTimeout(poll, SYNC_INTERVAL_MS);
             } catch {
                 // Transient network hiccup - the RAF loop keeps the display
@@ -154,10 +186,30 @@ export function useRocketSync(
             }
         };
         pollTimerRef.current = window.setTimeout(poll, SYNC_INTERVAL_MS);
+        resumeRef.current = () => {
+            if (pollTimerRef.current !== null) window.clearTimeout(pollTimerRef.current);
+            pollTimerRef.current = window.setTimeout(poll, SYNC_INTERVAL_MS);
+        };
 
         return stopLoops;
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [round?.round_id, round?.status, config]);
 
-    return state;
+    const pressCashOut = useCallback(() => {
+        const clock = clockRef.current;
+        if (!clock) return null;
+        const elapsed = (performance.now() - clock.launchAt) / 1000;
+        if (elapsed <= 0) return null;
+        pressedRef.current = elapsed;
+        if (pollTimerRef.current !== null) window.clearTimeout(pollTimerRef.current);
+        return elapsed;
+    }, []);
+
+    const cancelCashOut = useCallback(() => {
+        if (pressedRef.current === null) return;
+        pressedRef.current = null;
+        resumeRef.current();
+    }, []);
+
+    return { ...state, pressCashOut, cancelCashOut };
 }

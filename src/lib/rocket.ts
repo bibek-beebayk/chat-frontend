@@ -14,8 +14,11 @@ export const rocketApi = {
         return apiClient.get<RocketRoundState | null>('/api/rocket/current/');
     },
 
-    cashOut(): Promise<RocketRoundState> {
-        return apiClient.post<RocketRoundState>('/api/rocket/cashout/', {});
+    /** `pressedElapsed`: seconds into the flight when the player pressed. */
+    cashOut(pressedElapsed: number): Promise<RocketRoundState> {
+        return apiClient.post<RocketRoundState>('/api/rocket/cashout/', {
+            pressed_elapsed_seconds: pressedElapsed.toFixed(3),
+        });
     },
 
     getHistory(): Promise<RocketHistoryItem[]> {

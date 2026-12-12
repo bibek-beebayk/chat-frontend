@@ -18,6 +18,14 @@ interface RocketDisplayProps {
     onToggleMute: () => void;
 }
 
+const STAGE_SPEED: Record<FlightStage, number> = {
+    launch: 1.6,
+    ascent: 2.2,
+    space: 2.8,
+    accelerating: 3.6,
+    extreme: 4.6,
+};
+
 function usePrefersReducedMotion(): boolean {
     const [reduced, setReduced] = useState(false);
     useEffect(() => {
@@ -79,7 +87,9 @@ export function RocketDisplay({ currentRound, resultRound, visualPhase, sync, hi
     // background scroll speed to intensity alone made flight look static
     // for the common case. Running flight gets its own speed floor instead,
     // set the moment launch happens, then ramps further with intensity.
-    const speedMult = isRunning ? 1.6 + intensity * 3.4 : 0.5;
+    // It changes only between stages: altering a running CSS animation's
+    // duration makes it jump.
+    const speedMult = isRunning ? STAGE_SPEED[stage] : 0.5;
 
     const stageStyle = useMemo(() => ({
         '--intensity': intensity,
