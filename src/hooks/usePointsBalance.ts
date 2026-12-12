@@ -16,6 +16,16 @@ export function emitPointsUpdated() {
 }
 
 /**
+ * Changes the shown balance ahead of the server, e.g. while a game animates a
+ * result it has already settled. Follow with emitPointsUpdated().
+ */
+export function adjustPointsBalance(delta: number) {
+    if (store.balance === null) return;
+    store.balance += delta;
+    notify();
+}
+
+/**
  * Module-level store so the balance survives page navigation. Every page
  * renders its own DashboardLayout/TopNav, so component state would reset to 0
  * (and refetch) on each route change. All usePointsBalance() callers share

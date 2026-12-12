@@ -11,7 +11,10 @@ interface PlinkoControlsProps {
     rows: PlinkoRows;
     riskLevel: PlinkoRiskLevel;
     wagerAmount: PlinkoWager;
+    /** Balls are falling or autoplay is running: rows and risk stay put. */
     disabled: boolean;
+    inPlay: number;
+    maxBalls: number;
     isValidWager: boolean;
     autoplayRemaining: number | null;
     autoplayMenuOpen: boolean;
@@ -39,6 +42,8 @@ export function PlinkoControls({
     riskLevel,
     wagerAmount,
     disabled,
+    inPlay,
+    maxBalls,
     isValidWager,
     autoplayRemaining,
     autoplayMenuOpen,
@@ -54,7 +59,7 @@ export function PlinkoControls({
     // While autoplay is running, the button must stay clickable (to stop
     // it) even though every other control is disabled - only gate opening
     // the picker on the normal disabled/wager-validity checks.
-    const autoplayButtonDisabled = !autoplayActive && (disabled || !isValidWager);
+    const autoplayButtonDisabled = !autoplayActive && (inPlay > 0 || !isValidWager);
 
     return (
         <div className={styles.controls}>
@@ -104,7 +109,7 @@ export function PlinkoControls({
                                 type="button"
                                 className={`${styles.optionBtn} ${wagerAmount === option ? styles.optionActive : ''}`}
                                 onClick={() => onWagerChange(option)}
-                                disabled={disabled}
+                                disabled={autoplayActive}
                             >
                                 {option}
                             </button>
@@ -114,8 +119,8 @@ export function PlinkoControls({
             </div>
 
             <div className={styles.actionRow}>
-                <button type="button" className={styles.dropButton} onClick={onDrop} disabled={disabled || !isValidWager}>
-                    {autoplayActive ? 'Autoplay...' : disabled ? 'Dropping...' : 'Drop'}
+                <button type="button" className={styles.dropButton} onClick={onDrop} disabled={autoplayActive || inPlay >= maxBalls || !isValidWager}>
+                    {autoplayActive ? 'Autoplay...' : inPlay > 0 ? `Drop another (${inPlay} falling)` : 'Drop'}
                 </button>
 
                 <button
