@@ -9,6 +9,7 @@ import { ChangePasswordModal } from '@/components/settings/ChangePasswordModal';
 import { UserAvatar } from '@/components/social/UserAvatar';
 import { Modal } from '@/components/ui/Modal';
 import { Toast } from '@/components/ui/Toast';
+import { useNotificationPrompt } from '@/components/notifications/NotificationPrompt';
 import { useAuth } from '@/contexts/AuthContext';
 import { ThemeMode, useTheme } from '@/contexts/ThemeContext';
 import { apiClient } from '@/lib/api';
@@ -17,6 +18,15 @@ import styles from './page.module.css';
 type ToastState = { message: string; type: 'success' | 'error' } | null;
 type SectionKey = 'account' | 'appearance' | 'security' | 'notifications';
 
+const PUSH_STATUS_LABELS = {
+    loading: 'Checking…',
+    on: 'On',
+    off: 'Off. Tap to turn on.',
+    blocked: 'Blocked. Tap to see how to fix it.',
+    'ios-install': 'Add Rollin to your Home Screen to turn these on.',
+    unsupported: 'Not available in this browser.',
+};
+
 export default function SettingsPage() {
     const router = useRouter();
     const { user, loading, logout, checkAuth, deleteAccount } = useAuth();
@@ -24,12 +34,7 @@ export default function SettingsPage() {
     const [toast, setToast] = useState<ToastState>(null);
     const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
     const [expandedSection, setExpandedSection] = useState<SectionKey | null>(null);
-    const [preferences, setPreferences] = useState({
-        emailUpdates: true,
-        communityAlerts: true,
-        directMessages: true,
-        weeklyDigest: false,
-    });
+    const { state: pushState, openPrompt } = useNotificationPrompt();
 
     const [isVerifyPasswordModalOpen, setIsVerifyPasswordModalOpen] = useState(false);
     const [isEmailEntryModalOpen, setIsEmailEntryModalOpen] = useState(false);
@@ -76,10 +81,6 @@ export default function SettingsPage() {
 
     const displayName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username;
     const isPasswordSetupMode = user.has_usable_password === false;
-
-    const togglePreference = (key: keyof typeof preferences) => {
-        setPreferences((current) => ({ ...current, [key]: !current[key] }));
-    };
 
     const toggleSection = (key: SectionKey) => {
         setExpandedSection((current) => (current === key ? null : key));
@@ -336,30 +337,13 @@ export default function SettingsPage() {
                     </button>
                     {expandedSection === 'notifications' && (
                         <div className={styles.expandedPanel}>
-                            <SettingToggle
-                                title="Email Updates"
-                                description="Announcements, events, and reward reminders."
-                                checked={preferences.emailUpdates}
-                                onClick={() => togglePreference('emailUpdates')}
-                            />
-                            <SettingToggle
-                                title="Community Alerts"
-                                description="Activity on pinned posts, tips, and discussions."
-                                checked={preferences.communityAlerts}
-                                onClick={() => togglePreference('communityAlerts')}
-                            />
-                            <SettingToggle
-                                title="Direct Messages"
-                                description="New chat and support message notifications."
-                                checked={preferences.directMessages}
-                                onClick={() => togglePreference('directMessages')}
-                            />
-                            <SettingToggle
-                                title="Weekly Digest"
-                                description="A weekly summary of popular community activity."
-                                checked={preferences.weeklyDigest}
-                                onClick={() => togglePreference('weeklyDigest')}
-                            />
+                            <button type="button" className={styles.actionRow} onClick={openPrompt}>
+                                <span>
+                                    <strong>Push notifications</strong>
+                                    <small>{PUSH_STATUS_LABELS[pushState]}</small>
+                                </span>
+                                <span aria-hidden="true">›</span>
+                            </button>
                         </div>
                     )}
 
@@ -566,30 +550,6 @@ export default function SettingsPage() {
                 )}
             </PageShell>
         </DashboardLayout>
-    );
-}
-
-function SettingToggle({
-    title,
-    description,
-    checked,
-    onClick,
-}: {
-    title: string;
-    description: string;
-    checked: boolean;
-    onClick: () => void;
-}) {
-    return (
-        <button type="button" className={styles.settingToggle} onClick={onClick} aria-pressed={checked}>
-            <span>
-                <strong>{title}</strong>
-                <small>{description}</small>
-            </span>
-            <span className={`${styles.switch} ${checked ? styles.switchActive : ''}`}>
-                <span />
-            </span>
-        </button>
     );
 }
 

@@ -120,6 +120,7 @@ m.content=tc;
 }catch(e){}})();`;
 
 import { NotificationProvider } from '@/contexts/NotificationContext';
+import { NotificationPromptProvider } from '@/components/notifications/NotificationPrompt';
 
 export default function RootLayout({
     children,
@@ -137,6 +138,7 @@ export default function RootLayout({
                     <ThemeProvider>
                         <AuthProvider>
                             <NotificationProvider>
+                              <NotificationPromptProvider>
                                 <OnboardingGuard>
                                     <Suspense fallback={null}>
                                         <RouteLoadingBar />
@@ -148,6 +150,7 @@ export default function RootLayout({
                                     <FloatingChat />
                                     <CelebrationManager />
                                 </OnboardingGuard>
+                              </NotificationPromptProvider>
                             </NotificationProvider>
                         </AuthProvider>
                     </ThemeProvider>

@@ -38,10 +38,20 @@ try {
 // Get this from Firebase Console > Project Settings > Cloud Messaging > Web Push certificates
 const VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || "YOUR_VALID_VAPID_KEY_HERE";
 
+/** Waits for the service worker, but not forever: `ready` never settles if registration failed. */
+function serviceWorkerReady(): Promise<ServiceWorkerRegistration> {
+    return Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Service worker not ready')), 10000)),
+    ]);
+}
+
+export type PermissionRequestResult = NotificationPermission | 'error';
+
 interface NotificationContextType {
     token: string | null;
     permission: NotificationPermission;
-    requestPermission: () => Promise<void>;
+    requestPermission: () => Promise<PermissionRequestResult>;
     notifications: any[]; // TODO: Define type
     unreadCount: number;
     clearNotifications: () => void;
@@ -50,7 +60,7 @@ interface NotificationContextType {
 const NotificationContext = createContext<NotificationContextType>({
     token: null,
     permission: 'default',
-    requestPermission: async () => { },
+    requestPermission: async () => 'error',
     notifications: [],
     unreadCount: 0,
     clearNotifications: () => { },
@@ -63,6 +73,15 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const [permission, setPermission] = useState<NotificationPermission>('default');
     const [notifications, setNotifications] = useState<any[]>([]);
     const { user } = useAuth(); // We need user to sync token
+
+    // Permission can be granted later from system settings, while we're in the background.
+    useEffect(() => {
+        const refresh = () => {
+            if ('Notification' in window) setPermission(Notification.permission);
+        };
+        document.addEventListener('visibilitychange', refresh);
+        return () => document.removeEventListener('visibilitychange', refresh);
+    }, []);
 
     useEffect(() => {
         if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -90,21 +109,22 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 })();
             }
         }
-    }, [user]); // Re-run if user changes (to sync with new user)
+    }, [user, permission]); // Re-run for a new user, or once permission is granted
 
-    const requestPermission = async () => {
+    const requestPermission = async (): Promise<PermissionRequestResult> => {
         if (typeof window === 'undefined' || !('Notification' in window)) {
             console.warn('Notifications not supported in this browser.');
-            return;
+            return 'error';
         }
         try {
             const permission = await Notification.requestPermission();
             setPermission(permission);
-            if (permission === 'granted' && messaging) {
+            if (permission === 'granted') {
+                if (!messaging) return 'error';
                 // Wait for Service Worker to be ready (PWA)
                 let registration;
                 if ('serviceWorker' in navigator) {
-                    registration = await navigator.serviceWorker.ready;
+                    registration = await serviceWorkerReady();
                 }
 
                 // Pass existing registration to getToken to avoid conflict
@@ -117,12 +137,14 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                     setToken(currentToken);
                     await syncToken(currentToken);
                 } else {
-                    alert("No Instance ID Token available.");
+                    console.error('No FCM token available.');
+                    return 'error';
                 }
             }
+            return permission;
         } catch (error) {
             console.error('Error requesting permission:', error);
-            alert("Error requesting permission: " + error);
+            return 'error';
         }
     };
 

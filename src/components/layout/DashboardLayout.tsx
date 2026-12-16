@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { NotificationBanner } from '@/components/notifications/NotificationPrompt';
 import styles from './DashboardLayout.module.css';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
@@ -13,6 +15,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children, rightSidebar, hideSidebar }: DashboardLayoutProps) {
     useStationHeartbeat();
+    const pathname = usePathname();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     useEffect(() => {
@@ -45,6 +48,7 @@ export function DashboardLayout({ children, rightSidebar, hideSidebar }: Dashboa
                 
                 <div className={styles.contentArea}>
                     <main className={styles.mainContent}>
+                        {pathname === '/' && <NotificationBanner />}
                         {children}
                     </main>
 
