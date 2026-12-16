@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { RightSidebar } from '@/components/layout/RightSidebar';
 import { PlayerHomePage } from '@/components/home/PlayerHomePage';
+import { HomeAnnouncements } from '@/components/home/HomeAnnouncements';
 import { StaffDashboard } from '@/components/staff/StaffDashboard';
 import { analyticsApi } from '@/lib/analytics';
 import { postApi } from '@/lib/posts';
@@ -193,6 +194,8 @@ export default function HomePage() {
                         </div>
                     </div>
                 </section>
+
+                <HomeAnnouncements />
 
                 <section className={styles.feedPanel}>
                     <header className={styles.feedHeader}>

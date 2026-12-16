@@ -23,6 +23,14 @@
     display: none;
 }
 
+.announcementsSlot {
+    grid-column: 1 / -1;
+}
+
+.announcementsSlot:empty {
+    display: none;
+}
+
 /* Row 1: Hero (8) + Rank (4) */
 .heroSlot {
     grid-column: span 8;
@@ -87,6 +95,10 @@
 
     .noticeSlot {
         grid-column: 1 / -1;
+        order: 0;
+    }
+
+    .announcementsSlot {
         order: 0;
     }
 

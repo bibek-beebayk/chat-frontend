@@ -5,6 +5,7 @@ import { usePlayerDashboardData } from '@/hooks/usePlayerDashboardData';
 import { buildRecentGameEntries } from './recentGames';
 import { IntroVideoCard } from '@/components/intro/IntroVideoCard';
 import { PasswordSetupNotice } from './PasswordSetupNotice';
+import { HomeAnnouncements } from './HomeAnnouncements';
 import { HeroSection } from './HeroSection';
 import { PlayerProgressCard } from './PlayerProgressCard';
 import { LoginStreakCard } from './LoginStreakCard';
@@ -48,6 +49,10 @@ export function PlayerHomePage() {
 
             <div className={styles.noticeSlot}>
                 <PasswordSetupNotice />
+            </div>
+
+            <div className={styles.announcementsSlot}>
+                <HomeAnnouncements />
             </div>
 
             <div className={styles.heroSlot}>
