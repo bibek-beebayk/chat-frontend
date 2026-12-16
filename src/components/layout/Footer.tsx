@@ -12,7 +12,7 @@ export const Footer: React.FC = () => {
     if (isChatPage || isAuthPage) return null;
 
     return (
-        <footer style={{
+        <footer data-app-footer="true" style={{
             marginTop: 'auto',
             textAlign: 'center',
             color: 'var(--color-text-muted)',

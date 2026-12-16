@@ -8,9 +8,11 @@
 .leftSidebar {
     width: 260px;
     flex-shrink: 0;
-    position: sticky;
+    /* Fixed rather than sticky: sticky stops at the end of .layoutContainer,
+       so the footer below it would drag the sidebar up. */
+    position: fixed;
     top: 0;
-    align-self: flex-start;
+    left: 0;
     height: 100vh;
     height: 100dvh;
     z-index: 50;
@@ -62,6 +64,18 @@
 
 .overlay {
     display: none;
+}
+
+/* Desktop: make room for the fixed sidebar, including in the footer, which
+   is rendered outside this layout. */
+@media (min-width: 1025px) {
+    .leftSidebar ~ .mainWrapper {
+        margin-left: 260px;
+    }
+
+    :global(body):has(.leftSidebar) :global(footer[data-app-footer]) {
+        margin-left: 260px;
+    }
 }
 
 /* Mobile responsive */
